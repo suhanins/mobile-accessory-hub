@@ -1,17 +1,24 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useState } from "react";
+import React, { useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { BACKEND_URL } from "../src/api/config";
+import AppIcon from "../src/components/AppIcon";
+import { ThemeToggleButton, useAppTheme } from "../src/context/ThemeContext";
 
 export default function LoginScreen({ navigation }) {
+  const { colors, isDark } = useAppTheme();
   const [identifier, setIdentifier] = useState("");
   const [pin, setPin] = useState("");
   const [showPin, setShowPin] = useState(false);
@@ -38,10 +45,10 @@ export default function LoginScreen({ navigation }) {
 
     setLoading(true);
     try {
-                 const response = await fetch(`${BACKEND_URL}/api/user/login`, {
+      const response = await fetch(`${BACKEND_URL}/api/user/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ phone: idTrim, password: pin }),
+        body: JSON.stringify({ phone: idTrim, password: pin }),
       });
       const text = await response.text();
       let data = {};
@@ -61,13 +68,13 @@ export default function LoginScreen({ navigation }) {
         setDebugMsg((data.message || "Not registered") + "\n" + hint);
         Alert.alert(
           "Not Registered",
-          (data.message || "Not registered") + "\n" + hint,
+          (data.message || "Not registered") + "\n" + hint
         );
       } else if (response.status === 401) {
         setDebugMsg(data.message || "Wrong PIN");
         Alert.alert(
           "Wrong PIN",
-          data.message || "Wrong PIN. Check your email or contact owner.",
+          data.message || "Wrong PIN. Check your email or contact owner."
         );
       } else {
         setDebugMsg(data.message || "Login failed");
@@ -76,128 +83,315 @@ export default function LoginScreen({ navigation }) {
     } catch (error) {
       Alert.alert(
         "Connection Error",
-        "Cannot connect to backend. Is the server running on port 8080?",
+        "Cannot connect to backend. Is the server running on port 8080?"
       );
     }
     setLoading(false);
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>📱 Mobile Accessory Hub</Text>
-      <Text style={styles.subtitle}>
-        Login with Phone or Name + PIN sent on Gmail
-      </Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Phone Number or Customer Name"
-        value={identifier}
-        onChangeText={setIdentifier}
-        autoCapitalize="none"
-      />
-
-      <View style={styles.pinRow}>
-        <TextInput
-          style={styles.pinInput}
-          placeholder="4-Digit PIN"
-          keyboardType="number-pad"
-          secureTextEntry={!showPin}
-          maxLength={4}
-          value={pin}
-          onChangeText={(t) => setPin(t.replace(/[^0-9]/g, ""))}
-        />
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      <View style={styles.topBar}>
         <TouchableOpacity
-          style={styles.eyeBtn}
-          onPress={() => setShowPin(!showPin)}
+          onPress={() => navigation.goBack()}
+          style={[
+            styles.backBtn,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
         >
-          <Text style={styles.eyeText}>{showPin ? "🙈" : "👁️"}</Text>
+          <AppIcon name="arrow-left" size={15} color={colors.text} style={{ marginRight: 6 }} />
+          <Text style={[styles.backText, { color: colors.text }]}>Back</Text>
         </TouchableOpacity>
+        <ThemeToggleButton />
       </View>
 
-      {debugMsg ? <Text style={styles.errorMsg}>{debugMsg}</Text> : null}
-
-      <TouchableOpacity
-        style={styles.button}
-        onPress={handleLogin}
-        disabled={loading}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Login</Text>
-        )}
-      </TouchableOpacity>
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View
+            style={[
+              styles.card,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                shadowColor: colors.shadow,
+              },
+            ]}
+          >
+            <View
+              style={[
+                styles.iconBadge,
+                {
+                  backgroundColor: colors.surfaceAlt,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <AppIcon name="user-check" size={22} color={colors.primary} />
+            </View>
 
-      <Text style={styles.hint}>Don't have login? Contact Shop Owner</Text>
-      <Text style={styles.hintSmall}>
-        You will receive PIN on your Gmail after owner creates your account
-      </Text>
+            <Text style={[styles.title, { color: colors.text }]}>
+              Customer 
+            </Text>
+            <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+              Sign in using your registered Phone or Name and 4-digit PIN
+            </Text>
 
-      <TouchableOpacity
-        onPress={() => navigation.goBack()}
-        style={{ marginTop: 20 }}
-      >
-        <Text style={styles.backLink}>← Back</Text>
-      </TouchableOpacity>
-    </View>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>
+              PHONE NUMBER OR CUSTOMER NAME
+            </Text>
+            <View
+              style={[
+                styles.inputBox,
+                {
+                  backgroundColor: colors.inputBg,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <AppIcon name="phone" size={16} color={colors.textMuted} style={{ marginRight: 10 }} />
+              <TextInput
+                style={[styles.inputField, { color: colors.text }]}
+                placeholder="e.g. 9686064550 or Store Name"
+                placeholderTextColor={colors.textMuted}
+                value={identifier}
+                onChangeText={setIdentifier}
+                autoCapitalize="none"
+              />
+            </View>
+
+            <Text style={[styles.label, { color: colors.textSecondary }]}>
+              4-DIGIT SECURITY PIN
+            </Text>
+            <View
+              style={[
+                styles.inputBox,
+                {
+                  backgroundColor: colors.inputBg,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <AppIcon name="lock" size={16} color={colors.textMuted} style={{ marginRight: 10 }} />
+              <TextInput
+                style={[styles.pinInput, { color: colors.text }]}
+                placeholder="••••"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="number-pad"
+                secureTextEntry={!showPin}
+                maxLength={4}
+                value={pin}
+                onChangeText={(t) => setPin(t.replace(/[^0-9]/g, ""))}
+                onSubmitEditing={handleLogin}
+              />
+              <TouchableOpacity
+                style={styles.eyeBtn}
+                onPress={() => setShowPin(!showPin)}
+              >
+                <AppIcon
+                  name={showPin ? "eye-off" : "eye"}
+                  size={18}
+                  color={colors.textMuted}
+                />
+              </TouchableOpacity>
+            </View>
+
+            {debugMsg ? (
+              <View
+                style={[
+                  styles.errorBox,
+                  {
+                    backgroundColor: colors.dangerSoft,
+                    borderColor: colors.danger,
+                  },
+                ]}
+              >
+                <Text style={[styles.errorMsg, { color: colors.danger }]}>
+                  {debugMsg}
+                </Text>
+              </View>
+            ) : null}
+
+            <TouchableOpacity
+              activeOpacity={0.85}
+              style={[styles.button, { backgroundColor: colors.primary }]}
+              onPress={handleLogin}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color={isDark ? "#0B1120" : "#FFFFFF"} />
+              ) : (
+                <Text
+                  style={[
+                    styles.buttonText,
+                    { color: isDark ? "#0B1120" : "#FFFFFF" },
+                  ]}
+                >
+                  Continue to Catalog
+                </Text>
+              )}
+            </TouchableOpacity>
+
+            <View
+              style={[
+                styles.infoNote,
+                {
+                  backgroundColor: colors.surfaceAlt,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <Text style={[styles.hint, { color: colors.text }]}>
+                Need an account?
+              </Text>
+              <Text style={[styles.hintSmall, { color: colors.textSecondary }]}>
+                Contact the shop owner to register your business. Your 4-digit PIN
+                will be sent directly to your registered Gmail.
+              </Text>
+            </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safe: {
     flex: 1,
+  },
+  topBar: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingTop: 16,
+  },
+  backBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  backText: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  scroll: {
+    flexGrow: 1,
     justifyContent: "center",
-    padding: 30,
-    backgroundColor: "#fff",
+    padding: 20,
+  },
+  card: {
+    maxWidth: 420,
+    width: "100%",
+    alignSelf: "center",
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 28,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 3,
+  },
+  iconBadge: {
+    width: 50,
+    height: 50,
+    borderRadius: 13,
+    borderWidth: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    alignSelf: "center",
+    marginBottom: 16,
   },
   title: {
     fontSize: 22,
-    fontWeight: "bold",
+    fontWeight: "700",
     textAlign: "center",
-    color: "#6200EE",
+    letterSpacing: -0.4,
   },
   subtitle: {
-    fontSize: 12,
-    color: "#666",
+    fontSize: 13,
     textAlign: "center",
-    marginBottom: 25,
-    marginTop: 5,
+    marginTop: 6,
+    marginBottom: 24,
+    lineHeight: 19,
   },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 10,
-    padding: 15,
-    marginBottom: 12,
-    fontSize: 16,
+  label: {
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 0.6,
+    marginBottom: 6,
   },
-  pinRow: {
+  inputBox: {
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#ddd",
     borderRadius: 10,
-    marginBottom: 12,
+    paddingHorizontal: 14,
+    marginBottom: 16,
   },
-  pinInput: { flex: 1, padding: 15, fontSize: 16 },
-  eyeBtn: { padding: 12 },
-  eyeText: { fontSize: 20 },
-  errorMsg: { color: "red", textAlign: "center", marginBottom: 10 },
-  button: {
-    backgroundColor: "#6200EE",
-    padding: 15,
+  inputField: {
+    flex: 1,
+    paddingVertical: 12,
+    fontSize: 15,
+    outlineStyle: "none",
+  },
+  pinInput: {
+    flex: 1,
+    paddingVertical: 12,
+    fontSize: 17,
+    letterSpacing: 4,
+    outlineStyle: "none",
+  },
+  eyeBtn: {
+    paddingLeft: 10,
+    paddingVertical: 10,
+  },
+  errorBox: {
+    borderWidth: 1,
     borderRadius: 10,
-    alignItems: "center",
-    marginTop: 5,
+    padding: 10,
+    marginBottom: 14,
   },
-  buttonText: { color: "#fff", fontSize: 18, fontWeight: "bold" },
-  hint: {
-    color: "#6200EE",
+  errorMsg: {
+    fontSize: 13,
     textAlign: "center",
-    marginTop: 20,
     fontWeight: "600",
   },
-  hintSmall: { color: "#888", textAlign: "center", fontSize: 11, marginTop: 5 },
-  backLink: { color: "#6200EE", textAlign: "center", fontWeight: "600" },
+  button: {
+    paddingVertical: 14,
+    borderRadius: 10,
+    alignItems: "center",
+    marginTop: 4,
+  },
+  buttonText: {
+    fontSize: 15,
+    fontWeight: "700",
+    letterSpacing: 0.2,
+  },
+  infoNote: {
+    marginTop: 22,
+    padding: 14,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  hint: {
+    textAlign: "center",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  hintSmall: {
+    textAlign: "center",
+    fontSize: 12,
+    marginTop: 4,
+    lineHeight: 17,
+  },
 });

@@ -3,7 +3,11 @@ package com.phoneaccessories.backend.service;
 import com.phoneaccessories.backend.entity.Address;
 import com.phoneaccessories.backend.entity.User;
 import com.phoneaccessories.backend.repository.AddressRepository;
+import com.phoneaccessories.backend.repository.CartRepository;
+import com.phoneaccessories.backend.repository.MessageRepository;
+import com.phoneaccessories.backend.repository.OrderRepository;
 import com.phoneaccessories.backend.repository.UserRepository;
+import com.phoneaccessories.backend.repository.WishlistRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -12,16 +16,16 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
-import com.phoneaccessories.backend.entity.Order;
-import com.phoneaccessories.backend.repository.CartRepository;
-import com.phoneaccessories.backend.repository.MessageRepository;
-import com.phoneaccessories.backend.repository.OrderRepository;
-import com.phoneaccessories.backend.repository.WishlistRepository;
+
 @Service
 public class UserService {
 
     @Autowired private UserRepository userRepository;
     @Autowired private AddressRepository addressRepository;
+    @Autowired private OrderRepository orderRepository;
+    @Autowired private CartRepository cartRepository;
+    @Autowired private WishlistRepository wishlistRepository;
+    @Autowired private MessageRepository messageRepository;
     @Autowired private EmailService emailService;
     @Autowired private PasswordEncoder passwordEncoder;
 
@@ -97,13 +101,6 @@ public class UserService {
         return saved;
     }
 
-    // Add these @Autowired fields inside UserService:
-    @Autowired private OrderRepository orderRepository;
-    @Autowired private CartRepository cartRepository;
-    @Autowired private WishlistRepository wishlistRepository;
-    @Autowired private MessageRepository messageRepository;
-
-    // Replace deleteUser(Long id) with this:
     @Transactional
     public void deleteUser(Long id) {
         if (!userRepository.existsById(id)) throw new RuntimeException("Customer not found");
@@ -114,12 +111,9 @@ public class UserService {
         messageRepository.deleteByUser_Id(id);
         addressRepository.deleteByUserId(id);
 
-        // 2. Detach past orders so order history stays intact without blocking deletion
-        List<Order> userOrders = orderRepository.findByUser_IdOrderByCreatedAtDesc(id);
-        for (Order order : userOrders) {
-            order.setUser(null);
-        }
-        orderRepository.saveAll(userOrders);
+        // 2. Delete customer's orders (cascades to order_items) since orders.user_id is NOT NULL
+        orderRepository.deleteByUser_Id(id);
+        orderRepository.flush();
 
         // 3. Delete the customer row completely (frees phone & email for re-adding later)
         userRepository.deleteById(id);

@@ -49,13 +49,6 @@ public class CustomerAuthController {
     public ResponseEntity<?> login(@RequestBody Map<String, String> req) {
         String identifier = req.get("identifier") != null ? req.get("identifier") : req.get("phone");
         String pin = req.get("pin") != null ? req.get("pin") : req.get("password");
-        String token = jwtUtils.generateToken(u.getPhone(), "CUSTOMER", u.getId());
-        Map<String, Object> result = toCustomerMap(u);
-        result.put("message", "Login successful");
-        result.put("token", token);
-        result.put("role", "CUSTOMER");
-        result.put("user", toCustomerMap(u));
-        return ResponseEntity.ok(result);
 
         Optional<User> opt = userService.loginWithPin(identifier, pin);
         if (opt.isEmpty()) {
@@ -66,8 +59,11 @@ public class CustomerAuthController {
             return ResponseEntity.status(403).body(Map.of("message", "Waiting for shop approval. Please contact owner."));
         }
 
+        String token = jwtUtils.generateToken(u.getPhone(), "CUSTOMER", u.getId());
         Map<String, Object> result = toCustomerMap(u);
         result.put("message", "Login successful");
+        result.put("token", token);
+        result.put("role", "CUSTOMER");
         result.put("user", toCustomerMap(u)); // safe for screens expecting data.user
         return ResponseEntity.ok(result);
     }

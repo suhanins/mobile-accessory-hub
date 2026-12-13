@@ -12,10 +12,13 @@ import {
   ScrollView,
 } from "react-native";
 import { API_BASE_URL } from "../constants/api";
+import AppIcon from "../src/components/AppIcon";
+import { useAppTheme } from "../src/context/ThemeContext";
 
 function timeOf(msg) {
   if (!msg.createdAt) return "";
   const d = new Date(msg.createdAt);
+  if (Number.isNaN(d.getTime())) return "";
   let h = d.getHours();
   const m = String(d.getMinutes()).padStart(2, "0");
   const ampm = h >= 12 ? "PM" : "AM";
@@ -24,6 +27,10 @@ function timeOf(msg) {
 }
 
 export default function OwnerChatScreen({ navigation }) {
+  const { colors, isDark } = useAppTheme();
+  const cardBorder = isDark ? "#0284C7" : colors.border;
+  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+
   const [inbox, setInbox] = useState([]);
   const [sent, setSent] = useState([]);
   const [tab, setTab] = useState("inbox");
@@ -37,12 +44,13 @@ export default function OwnerChatScreen({ navigation }) {
     try {
       const res = await fetch(`${API_BASE_URL}/api/chat/all`);
       if (!res.ok) return;
-      const allMsgs = await res.json();
+      const rawData = await res.json();
+      const allMsgs = Array.isArray(rawData) ? rawData : [];
 
       // Group messages by userId
       const byUser = {};
       for (const m of allMsgs) {
-        if (!m.userId) continue;
+        if (!m || !m.userId) continue;
         if (!byUser[m.userId]) {
           byUser[m.userId] = {
             userId: m.userId,
@@ -59,10 +67,39 @@ export default function OwnerChatScreen({ navigation }) {
       const sentList = [];
 
       Object.values(byUser).forEach((group) => {
-        const msgs = group.messages;
-        const pending = msgs.filter((m) => m.sender === "customer" && m.needsReply);
+        const msgs = [...group.messages].sort(
+          (a, b) =>
+            (new Date(a.createdAt || 0).getTime() || Number(a.id) || 0) -
+            (new Date(b.createdAt || 0).getTime() || Number(b.id) || 0)
+        );
+        group.messages = msgs;
+
+        const lastOwnerIdx = msgs.reduce(
+          (acc, m, idx) => (m.sender === "owner" ? idx : acc),
+          -1
+        );
+
+        const pending = msgs.filter((m, idx) => {
+          if (m.sender !== "customer") return false;
+          if (m.replied || idx < lastOwnerIdx) return false;
+          if (m.needsReply === true) return true;
+          const nextMsg = msgs[idx + 1];
+          if (!nextMsg) return true;
+          if (
+            nextMsg.sender === "bot" &&
+            (nextMsg.text || "").toLowerCase().includes("owner has been notified")
+          ) {
+            return true;
+          }
+          if (nextMsg.sender === "customer") return true;
+          return false;
+        });
+
         const ownerReplies = msgs.filter((m) => m.sender === "owner");
-        const repliedQuestions = msgs.filter((m) => m.sender === "customer" && m.replied);
+        const repliedQuestions = msgs.filter(
+          (m, idx) =>
+            m.sender === "customer" && (m.replied || idx < lastOwnerIdx)
+        );
 
         if (pending.length > 0) {
           const latestPending = pending[pending.length - 1];
@@ -87,8 +124,16 @@ export default function OwnerChatScreen({ navigation }) {
         }
       });
 
-      inboxList.sort((a, b) => new Date(b.lastTime) - new Date(a.lastTime));
-      sentList.sort((a, b) => new Date(b.lastTime) - new Date(a.lastTime));
+      inboxList.sort(
+        (a, b) =>
+          (new Date(b.lastTime || 0).getTime() || 0) -
+          (new Date(a.lastTime || 0).getTime() || 0)
+      );
+      sentList.sort(
+        (a, b) =>
+          (new Date(b.lastTime || 0).getTime() || 0) -
+          (new Date(a.lastTime || 0).getTime() || 0)
+      );
       setInbox(inboxList);
       setSent(sentList);
     } catch (e) {
@@ -98,7 +143,7 @@ export default function OwnerChatScreen({ navigation }) {
 
   useEffect(() => {
     loadAll();
-    const u = navigation.addListener("focus", loadAll);
+    const u = navigation?.addListener?.("focus", loadAll);
     return u;
   }, [navigation, loadAll]);
 
@@ -111,9 +156,14 @@ export default function OwnerChatScreen({ navigation }) {
   const openSent = (item) => {
     setSelected(item);
     setThreadType("sent");
-    // Show customer questions that were replied + owner replies in chronological order
+    const lastOwnerIdx = item.messages.reduce(
+      (acc, m, idx) => (m.sender === "owner" ? idx : acc),
+      -1
+    );
     const thread = item.messages.filter(
-      (m) => (m.sender === "customer" && m.replied) || m.sender === "owner"
+      (m, idx) =>
+        (m.sender === "customer" && (m.replied || idx < lastOwnerIdx)) ||
+        m.sender === "owner"
     );
     setDisplayMessages(thread);
   };
@@ -138,9 +188,11 @@ export default function OwnerChatScreen({ navigation }) {
         }),
       });
 
-      await fetch(`${API_BASE_URL}/api/chat/mark-replied/${selected.userId}`, {
-        method: "PUT",
-      });
+      try {
+        await fetch(`${API_BASE_URL}/api/chat/mark-replied/${selected.userId}`, {
+          method: "PUT",
+        });
+      } catch {}
 
       setInput("");
       setSelected(null);
@@ -157,18 +209,78 @@ export default function OwnerChatScreen({ navigation }) {
     const isBot = item.sender === "bot";
     return (
       <View style={[styles.row, isOwner ? styles.rowRight : styles.rowLeft]}>
-        <View style={[styles.bubble, isOwner ? styles.ownerBubble : isBot ? styles.botBubble : styles.customerBubble]}>
-          {!isOwner && <Text style={styles.who}>{isBot ? "🤖 Auto-reply" : "👤 Customer"}</Text>}
-          {isOwner && <Text style={styles.whoOwner}>🏪 You (Owner)</Text>}
+        <View
+          style={[
+            styles.bubble,
+            isOwner
+              ? { backgroundColor: colors.primary, borderBottomRightRadius: 4 }
+              : isBot
+              ? {
+                  backgroundColor: colors.surfaceAlt,
+                  borderColor: cardBorder,
+                  borderWidth: 1,
+                  borderBottomLeftRadius: 4,
+                }
+              : {
+                  backgroundColor: colors.surface,
+                  borderColor: cardBorder,
+                  borderWidth: 1.5,
+                  borderBottomLeftRadius: 4,
+                },
+          ]}
+        >
+          {!isOwner && (
+            <Text style={[styles.who, { color: colors.textSecondary }]}>
+              {isBot ? "Auto-reply" : "Customer"}
+            </Text>
+          )}
+          {isOwner && (
+            <Text style={[styles.whoOwner, { color: activeBtnText }]}>
+              You (Owner)
+            </Text>
+          )}
           {item.replyToText ? (
-            <View style={styles.quoteBox}>
-              <Text style={styles.quoteText} numberOfLines={2}>
-                ↩ {item.replyToText}
+            <View
+              style={[
+                styles.quoteBox,
+                {
+                  backgroundColor: isDark
+                    ? "rgba(0,0,0,0.2)"
+                    : "rgba(0,0,0,0.06)",
+                  borderLeftColor: isOwner ? activeBtnText : colors.primary,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.quoteText,
+                  { color: isOwner ? activeBtnText : colors.textSecondary },
+                ]}
+                numberOfLines={2}
+              >
+                {item.replyToText}
               </Text>
             </View>
           ) : null}
-          <Text style={[styles.text, isOwner ? styles.textOwner : styles.textOther]}>{item.text}</Text>
-          <Text style={[styles.time, isOwner ? styles.timeOwner : styles.timeOther]}>{timeOf(item)}</Text>
+          <Text
+            style={[
+              styles.text,
+              { color: isOwner ? activeBtnText : colors.text },
+            ]}
+          >
+            {item.text}
+          </Text>
+          <Text
+            style={[
+              styles.time,
+              {
+                color: isOwner ? activeBtnText : colors.textMuted,
+                opacity: isOwner ? 0.85 : 1,
+              },
+            ]}
+          >
+            {timeOf(item)}
+          </Text>
         </View>
       </View>
     );
@@ -176,23 +288,55 @@ export default function OwnerChatScreen({ navigation }) {
 
   if (selected) {
     return (
-      <SafeAreaView style={styles.safe}>
-        <View style={styles.header}>
-          <TouchableOpacity
-            onPress={() => {
-              setSelected(null);
-              setDisplayMessages([]);
-              loadAll();
-            }}
-          >
-            <Text style={{ color: "#fff", fontWeight: "bold" }}>← Back</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>{selected.name}</Text>
-          <Text style={styles.headerSub}>
-            🏪 {selected.shopName || ""} | 📞 {selected.phone || ""} |{" "}
-            {threadType === "pending" ? "Replying to pending question" : "Replied conversation"}
+      <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+        <View
+          style={[
+            styles.header,
+            {
+              backgroundColor: colors.surface,
+              borderBottomColor: cardBorder,
+            },
+          ]}
+        >
+          <View style={styles.headerTopRow}>
+            <TouchableOpacity
+              onPress={() => {
+                setSelected(null);
+                setDisplayMessages([]);
+                loadAll();
+              }}
+              style={[
+                styles.backBtn,
+                {
+                  backgroundColor: colors.surfaceAlt,
+                  borderColor: cardBorder,
+                },
+              ]}
+            >
+              <AppIcon
+                name="arrow-left"
+                size={15}
+                color={colors.text}
+                style={{ marginRight: 6 }}
+              />
+              <Text style={[styles.backText, { color: colors.text }]}>
+                Back
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <Text style={[styles.headerTitle, { color: colors.text }]}>
+            {selected.name}
+          </Text>
+          <Text style={[styles.headerSub, { color: colors.textSecondary }]}>
+            {selected.shopName ? `${selected.shopName} · ` : ""}
+            {selected.phone ? `${selected.phone} · ` : ""}
+            {threadType === "pending"
+              ? "Replying to pending question"
+              : "Replied conversation"}
           </Text>
         </View>
+
         <KeyboardAvoidingView
           style={{ flex: 1 }}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -203,31 +347,79 @@ export default function OwnerChatScreen({ navigation }) {
             data={displayMessages}
             keyExtractor={(m) => String(m.id)}
             renderItem={renderMsg}
-            contentContainerStyle={{ padding: 12 }}
-            onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
+            contentContainerStyle={styles.chatListContent}
+            onContentSizeChange={() =>
+              listRef.current?.scrollToEnd({ animated: false })
+            }
           />
           {threadType === "pending" ? (
-            <View style={styles.inputRow}>
-              <TextInput
-                style={styles.input}
-                placeholder={`Reply only to ${selected.name}...`}
-                placeholderTextColor="#98A2B3"
-                value={input}
-                onChangeText={setInput}
-                onSubmitEditing={sendReply}
-                returnKeyType="send"
-              />
-              <TouchableOpacity
-                style={[styles.sendBtn, !input.trim() && styles.sendDisabled]}
-                disabled={!input.trim()}
-                onPress={sendReply}
-              >
-                <Text style={styles.sendText}>Send</Text>
-              </TouchableOpacity>
+            <View
+              style={[
+                styles.inputRow,
+                {
+                  backgroundColor: colors.surface,
+                  borderTopColor: cardBorder,
+                },
+              ]}
+            >
+              <View style={styles.inputInner}>
+                <TextInput
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: colors.inputBg,
+                      borderColor: cardBorder,
+                      color: colors.text,
+                    },
+                  ]}
+                  placeholder={`Reply to ${selected.name}...`}
+                  placeholderTextColor={colors.textMuted}
+                  value={input}
+                  onChangeText={setInput}
+                  onSubmitEditing={sendReply}
+                  returnKeyType="send"
+                />
+                <TouchableOpacity
+                  style={[
+                    styles.sendBtn,
+                    {
+                      backgroundColor: input.trim()
+                        ? colors.primary
+                        : colors.surfaceAlt,
+                      borderColor: cardBorder,
+                    },
+                  ]}
+                  disabled={!input.trim()}
+                  onPress={sendReply}
+                >
+                  <Text
+                    style={[
+                      styles.sendText,
+                      {
+                        color: input.trim()
+                          ? activeBtnText
+                          : colors.textMuted,
+                      },
+                    ]}
+                  >
+                    Send
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
           ) : (
-            <View style={styles.sentNote}>
-              <Text style={{ color: "#666", fontSize: 12 }}>✓ Already replied. This conversation is in Sent.</Text>
+            <View
+              style={[
+                styles.sentNote,
+                {
+                  backgroundColor: colors.surface,
+                  borderTopColor: cardBorder,
+                },
+              ]}
+            >
+              <Text style={{ color: colors.badgeText, fontSize: 14, fontWeight: "600" }}>
+                Already replied. This conversation is in Sent.
+              </Text>
             </View>
           )}
         </KeyboardAvoidingView>
@@ -237,64 +429,227 @@ export default function OwnerChatScreen({ navigation }) {
 
   const list = tab === "inbox" ? inbox : sent;
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>💬 Chat Management</Text>
-        <Text style={styles.headerSub}>Inbox = need reply | Sent = already replied</Text>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      <View
+        style={[
+          styles.header,
+          {
+            backgroundColor: colors.surface,
+            borderBottomColor: cardBorder,
+          },
+        ]}
+      >
+        <View style={styles.headerTopRow}>
+          <TouchableOpacity
+            onPress={() => navigation?.goBack?.()}
+            style={[
+              styles.backBtn,
+              {
+                backgroundColor: colors.surfaceAlt,
+                borderColor: cardBorder,
+              },
+            ]}
+          >
+            <AppIcon
+              name="arrow-left"
+              size={15}
+              color={colors.text}
+              style={{ marginRight: 6 }}
+            />
+            <Text style={[styles.backText, { color: colors.text }]}>
+              Dashboard
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <Text style={[styles.headerTitle, { color: colors.text }]}>
+          Chat Management
+        </Text>
+        <Text style={[styles.headerSub, { color: colors.textSecondary }]}>
+          Inbox = need reply · Sent = already replied
+        </Text>
       </View>
-      <View style={styles.tabRow}>
-        <TouchableOpacity style={[styles.tab, tab === "inbox" && styles.tabActive]} onPress={() => setTab("inbox")}>
-          <Text style={[styles.tabText, tab === "inbox" && styles.tabTextActive]}>📥 Inbox ({inbox.length})</Text>
+
+      <View
+        style={[
+          styles.tabRow,
+          {
+            backgroundColor: colors.surface,
+            borderBottomColor: cardBorder,
+          },
+        ]}
+      >
+        <TouchableOpacity
+          style={[
+            styles.tab,
+            {
+              backgroundColor:
+                tab === "inbox" ? colors.primary : colors.surfaceAlt,
+              borderColor: tab === "inbox" ? colors.primary : cardBorder,
+            },
+          ]}
+          onPress={() => setTab("inbox")}
+        >
+          <Text
+            style={[
+              styles.tabText,
+              { color: tab === "inbox" ? activeBtnText : colors.text },
+            ]}
+          >
+            Inbox ({inbox.length})
+          </Text>
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.tab, tab === "sent" && styles.tabActive]} onPress={() => setTab("sent")}>
-          <Text style={[styles.tabText, tab === "sent" && styles.tabTextActive]}>📤 Sent ({sent.length})</Text>
+
+        <TouchableOpacity
+          style={[
+            styles.tab,
+            {
+              backgroundColor:
+                tab === "sent" ? colors.primary : colors.surfaceAlt,
+              borderColor: tab === "sent" ? colors.primary : cardBorder,
+            },
+          ]}
+          onPress={() => setTab("sent")}
+        >
+          <Text
+            style={[
+              styles.tabText,
+              { color: tab === "sent" ? activeBtnText : colors.text },
+            ]}
+          >
+            Sent ({sent.length})
+          </Text>
         </TouchableOpacity>
       </View>
+
       {list.length === 0 ? (
         <View style={styles.center}>
-          <Text style={{ fontSize: 50 }}>💬</Text>
-          <Text style={styles.emptyTitle}>{tab === "inbox" ? "No Questions Waiting" : "No Replied Chats Yet"}</Text>
-          <Text style={styles.muted}>
-            {tab === "inbox"
-              ? "New customer questions will appear here only. Bot-answered questions will not come here."
-              : "When you reply from Inbox, that chat will move here."}
-          </Text>
+          <View
+            style={[
+              styles.emptyCard,
+              {
+                backgroundColor: colors.surface,
+                borderColor: cardBorder,
+              },
+            ]}
+          >
+            <View
+              style={[
+                styles.emptyIconBox,
+                {
+                  backgroundColor: colors.surfaceAlt,
+                  borderColor: cardBorder,
+                },
+              ]}
+            >
+              <AppIcon name="chat" size={28} color={colors.primary} />
+            </View>
+            <Text style={[styles.emptyTitle, { color: colors.text }]}>
+              {tab === "inbox"
+                ? "No Questions Waiting"
+                : "No Replied Chats Yet"}
+            </Text>
+            <Text style={[styles.muted, { color: colors.textSecondary }]}>
+              {tab === "inbox"
+                ? "New customer questions will appear here. Auto-answered questions will not come here."
+                : "When you reply from Inbox, that chat will move here."}
+            </Text>
+          </View>
         </View>
       ) : (
-        <ScrollView>
+        <ScrollView contentContainerStyle={styles.listScroll}>
           {list.map((item, idx) => (
             <TouchableOpacity
               key={idx}
-              style={styles.inboxRow}
-              onPress={() => (tab === "inbox" ? openPending(item) : openSent(item))}
+              activeOpacity={0.85}
+              style={[
+                styles.inboxRow,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: cardBorder,
+                },
+              ]}
+              onPress={() =>
+                tab === "inbox" ? openPending(item) : openSent(item)
+              }
             >
-              <View style={styles.avatar}>
-                <Text style={{ fontSize: 20 }}>👤</Text>
+              <View
+                style={[
+                  styles.avatar,
+                  {
+                    backgroundColor: colors.surfaceAlt,
+                    borderColor: cardBorder,
+                  },
+                ]}
+              >
+                <AppIcon name="user" size={20} color={colors.primary} />
               </View>
+
               <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                  <Text style={{ fontWeight: "bold" }}>{item.name}</Text>
-                  <Text style={{ fontSize: 11, color: "#888" }}>
+                <View style={styles.rowHeader}>
+                  <Text style={[styles.customerName, { color: colors.text }]}>
+                    {item.name}
+                  </Text>
+                  <Text style={{ fontSize: 12, color: colors.textMuted }}>
                     {item.lastTime
-                      ? new Date(item.lastTime).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+                      ? new Date(item.lastTime).toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                        })
                       : ""}
                   </Text>
                 </View>
-                <Text style={{ fontSize: 12, color: "#6200EE", fontWeight: "600" }}>
-                  🏪 {item.shopName || "-"} | 📞 {item.phone || "-"}
+                <Text
+                  style={{
+                    fontSize: 13,
+                    color: colors.primary,
+                    fontWeight: "600",
+                    marginTop: 2,
+                  }}
+                >
+                  {item.shopName || "-"} · {item.phone || "-"}
                 </Text>
-                <Text numberOfLines={1} style={{ fontSize: 13, color: "#555", marginTop: 2 }}>
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    fontSize: 14,
+                    color: colors.textSecondary,
+                    marginTop: 4,
+                  }}
+                >
                   Q: {item.question?.text || ""}
                 </Text>
                 {tab === "sent" && item.reply ? (
-                  <Text numberOfLines={1} style={{ fontSize: 12, color: "#16A34A", marginTop: 2 }}>
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      fontSize: 13,
+                      color: colors.badgeText,
+                      fontWeight: "600",
+                      marginTop: 3,
+                    }}
+                  >
                     A: {item.reply.text}
                   </Text>
                 ) : null}
               </View>
+
               {tab === "inbox" && (
-                <View style={styles.unreadDot}>
-                  <Text style={{ color: "#fff", fontSize: 11, fontWeight: "bold" }}>{item.pendingCount || 1}</Text>
+                <View
+                  style={[
+                    styles.unreadDot,
+                    { backgroundColor: colors.danger },
+                  ]}
+                >
+                  <Text
+                    style={{
+                      color: "#FFFFFF",
+                      fontSize: 12,
+                      fontWeight: "700",
+                    }}
+                  >
+                    {item.pendingCount || 1}
+                  </Text>
                 </View>
               )}
             </TouchableOpacity>
@@ -306,42 +661,166 @@ export default function OwnerChatScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#F1F3F6" },
-  header: { backgroundColor: "#6200EE", padding: 16 },
-  headerTitle: { fontSize: 20, fontWeight: "bold", color: "#fff", marginTop: 6 },
-  headerSub: { fontSize: 12, color: "#E9D5FF", marginTop: 4 },
-  tabRow: { flexDirection: "row", gap: 8, padding: 12, backgroundColor: "#fff" },
-  tab: { flex: 1, paddingVertical: 10, borderRadius: 8, backgroundColor: "#E5E7EB", alignItems: "center" },
-  tabActive: { backgroundColor: "#6200EE" },
-  tabText: { fontWeight: "600", fontSize: 13, color: "#374151" },
-  tabTextActive: { color: "#fff", fontWeight: "bold" },
-  center: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24 },
-  muted: { marginTop: 8, fontSize: 13, color: "#667085", textAlign: "center", lineHeight: 19 },
-  emptyTitle: { marginTop: 8, fontSize: 17, fontWeight: "700" },
-  inboxRow: { flexDirection: "row", backgroundColor: "#fff", marginHorizontal: 10, marginBottom: 8, padding: 12, borderRadius: 10, alignItems: "center", gap: 10, borderWidth: 1, borderColor: "#E5E7EB" },
-  avatar: { width: 46, height: 46, borderRadius: 23, backgroundColor: "#F5F3FF", justifyContent: "center", alignItems: "center" },
-  unreadDot: { width: 24, height: 24, borderRadius: 12, backgroundColor: "#DC2626", justifyContent: "center", alignItems: "center" },
-  row: { flexDirection: "row", marginVertical: 5 },
+  safe: { flex: 1 },
+  header: {
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 14,
+    borderBottomWidth: 1.5,
+  },
+  headerTopRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 10,
+  },
+  backBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 20,
+    borderWidth: 1.2,
+  },
+  backText: { fontSize: 14, fontWeight: "600" },
+  headerTitle: { fontSize: 22, fontWeight: "700" },
+  headerSub: { fontSize: 13, marginTop: 4 },
+  tabRow: {
+    flexDirection: "row",
+    gap: 10,
+    padding: 12,
+    borderBottomWidth: 1.5,
+  },
+  tab: {
+    flex: 1,
+    paddingVertical: 11,
+    borderRadius: 10,
+    borderWidth: 1.2,
+    alignItems: "center",
+  },
+  tabText: { fontWeight: "700", fontSize: 15 },
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  emptyCard: {
+    width: "100%",
+    maxWidth: 420,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    padding: 28,
+    alignItems: "center",
+  },
+  emptyIconBox: {
+    width: 58,
+    height: 58,
+    borderRadius: 16,
+    borderWidth: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  muted: {
+    marginTop: 8,
+    fontSize: 14,
+    textAlign: "center",
+    lineHeight: 21,
+  },
+  emptyTitle: { marginTop: 14, fontSize: 19, fontWeight: "700" },
+  listScroll: {
+    paddingTop: 12,
+    paddingBottom: 30,
+    maxWidth: 680,
+    width: "100%",
+    alignSelf: "center",
+  },
+  inboxRow: {
+    flexDirection: "row",
+    marginHorizontal: 14,
+    marginBottom: 10,
+    padding: 14,
+    borderRadius: 14,
+    alignItems: "center",
+    gap: 12,
+    borderWidth: 1.5,
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    borderWidth: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  rowHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  customerName: {
+    fontWeight: "700",
+    fontSize: 16,
+  },
+  unreadDot: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  chatListContent: {
+    padding: 14,
+    maxWidth: 680,
+    width: "100%",
+    alignSelf: "center",
+  },
+  row: { flexDirection: "row", marginVertical: 6 },
   rowRight: { justifyContent: "flex-end" },
   rowLeft: { justifyContent: "flex-start" },
-  bubble: { maxWidth: "82%", borderRadius: 14, padding: 12 },
-  customerBubble: { backgroundColor: "#FFF", borderBottomLeftRadius: 3 },
-  botBubble: { backgroundColor: "#F3F4F6", borderBottomLeftRadius: 3, borderWidth: 1, borderColor: "#E5E7EB" },
-  ownerBubble: { backgroundColor: "#6200EE", borderBottomRightRadius: 3 },
-  who: { fontSize: 11, fontWeight: "700", color: "#667085", marginBottom: 4 },
-  whoOwner: { fontSize: 11, fontWeight: "700", color: "#E9D5FF", marginBottom: 4 },
-  quoteBox: { backgroundColor: "rgba(0,0,0,0.08)", borderLeftWidth: 3, borderLeftColor: "#6200EE", borderRadius: 6, padding: 6, marginBottom: 6 },
-  quoteText: { fontSize: 11, color: "#555", fontStyle: "italic" },
-  text: { fontSize: 15, lineHeight: 21 },
-  textOwner: { color: "#FFF" },
-  textOther: { color: "#212121" },
+  bubble: { maxWidth: "82%", borderRadius: 16, padding: 14 },
+  who: { fontSize: 12, fontWeight: "700", marginBottom: 4 },
+  whoOwner: { fontSize: 12, fontWeight: "700", marginBottom: 4 },
+  quoteBox: {
+    borderLeftWidth: 3,
+    borderRadius: 6,
+    padding: 8,
+    marginBottom: 8,
+  },
+  quoteText: { fontSize: 13, fontStyle: "italic" },
+  text: { fontSize: 16, lineHeight: 22 },
   time: { fontSize: 11, marginTop: 6, alignSelf: "flex-end" },
-  timeOwner: { color: "#DDD6FE" },
-  timeOther: { color: "#98A2B3" },
-  inputRow: { flexDirection: "row", alignItems: "center", padding: 10, backgroundColor: "#FFF", borderTopWidth: 1, borderTopColor: "#EAECF0" },
-  input: { flex: 1, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 22, backgroundColor: "#F2F4F7", fontSize: 15 },
-  sendBtn: { marginLeft: 8, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 22, backgroundColor: "#6200EE" },
-  sendDisabled: { backgroundColor: "#AAB4C5" },
-  sendText: { fontSize: 15, fontWeight: "700", color: "#FFF" },
-  sentNote: { padding: 12, backgroundColor: "#fff", alignItems: "center", borderTopWidth: 1, borderColor: "#EEE" },
+  inputRow: {
+    padding: 12,
+    borderTopWidth: 1.5,
+  },
+  inputInner: {
+    flexDirection: "row",
+    alignItems: "center",
+    maxWidth: 680,
+    width: "100%",
+    alignSelf: "center",
+  },
+  input: {
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    fontSize: 16,
+    outlineStyle: "none",
+  },
+  sendBtn: {
+    marginLeft: 10,
+    paddingHorizontal: 22,
+    paddingVertical: 13,
+    borderRadius: 12,
+    borderWidth: 1.2,
+  },
+  sendText: { fontSize: 16, fontWeight: "700" },
+  sentNote: {
+    padding: 14,
+    alignItems: "center",
+    borderTopWidth: 1.5,
+  },
 });

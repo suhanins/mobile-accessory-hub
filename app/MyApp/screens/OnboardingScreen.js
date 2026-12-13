@@ -1,77 +1,194 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React from "react";
+import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import AppIcon from "../src/components/AppIcon";
+import { ThemeToggleButton, useAppTheme } from "../src/context/ThemeContext";
 
 export default function OnboardingScreen({ navigation }) {
+  const { colors, isDark } = useAppTheme();
+  const cardBorder = isDark ? "#0284C7" : colors.border;
+
   const handleGetStarted = async () => {
     await AsyncStorage.setItem("hasSeenOnboarding", "true");
     navigation.replace("ChooseRoleScreen");
   };
 
-  return (
-    <View style={styles.container}>
-      <Text style={styles.icon}>📱</Text>
-      <Text style={styles.title}>Welcome to Mobile Accessory Hub</Text>
-      <Text style={styles.subtitle}>
-        Your trusted wholesale partner for mobile accessories
-      </Text>
+  const features = [
+    "Quality products",
+    "Wholesale prices",
+    "Fast delivery",
+    "Dedicated support",
+  ];
 
-      <View style={styles.features}>
-        <Text style={styles.feature}>✓ Quality products</Text>
-        <Text style={styles.feature}>✓ Wholesale prices</Text>
-        <Text style={styles.feature}>✓ Fast delivery</Text>
-        <Text style={styles.feature}>✓ Dedicated support</Text>
+  return (
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      <View style={styles.topBar}>
+        <ThemeToggleButton />
       </View>
 
-      <TouchableOpacity style={styles.button} onPress={handleGetStarted}>
-        <Text style={styles.buttonText}>Get Started</Text>
-      </TouchableOpacity>
-    </View>
+      <View style={styles.container}>
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: colors.surface,
+              borderColor: cardBorder,
+              shadowColor: colors.shadow,
+            },
+          ]}
+        >
+          <View
+            style={[
+              styles.brandMark,
+              { backgroundColor: colors.primary },
+            ]}
+          >
+            <AppIcon
+              name="smartphone"
+              size={28}
+              color={isDark ? "#0B1120" : "#FFFFFF"}
+            />
+          </View>
+
+          <Text style={[styles.title, { color: colors.text }]}>
+            Welcome to Mobile Accessory Hub
+          </Text>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+            Your trusted wholesale partner for mobile accessories
+          </Text>
+
+          <View
+            style={[
+              styles.featuresBox,
+              {
+                backgroundColor: colors.surfaceAlt,
+                borderColor: cardBorder,
+              },
+            ]}
+          >
+            {features.map((item, idx) => (
+              <View
+                key={item}
+                style={[
+                  styles.featureRow,
+                  idx !== features.length - 1 && {
+                    borderBottomWidth: 1,
+                    borderBottomColor: colors.border,
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.checkDot,
+                    { backgroundColor: colors.primary },
+                  ]}
+                />
+                <Text style={[styles.featureText, { color: colors.text }]}>
+                  {item}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          <TouchableOpacity
+            activeOpacity={0.85}
+            style={[styles.button, { backgroundColor: colors.primary }]}
+            onPress={handleGetStarted}
+          >
+            <Text
+              style={[
+                styles.buttonText,
+                { color: isDark ? "#0B1120" : "#FFFFFF" },
+              ]}
+            >
+              Get Started
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+  },
+  topBar: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    paddingHorizontal: 20,
+    paddingTop: 16,
+  },
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    justifyContent: "center",
+    padding: 20,
+    maxWidth: 460,
+    width: "100%",
+    alignSelf: "center",
+  },
+  card: {
+    borderRadius: 18,
+    borderWidth: 1.5,
+    padding: 28,
+    alignItems: "center",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.07,
+    shadowRadius: 14,
+    elevation: 3,
+  },
+  brandMark: {
+    width: 58,
+    height: 58,
+    borderRadius: 16,
     justifyContent: "center",
     alignItems: "center",
-    padding: 30,
-  },
-  icon: {
-    fontSize: 80,
-    marginBottom: 20,
+    marginBottom: 18,
   },
   title: {
-    fontSize: 26,
-    fontWeight: "bold",
-    color: "#6200EE",
+    fontSize: 24,
+    fontWeight: "700",
     textAlign: "center",
-    marginBottom: 10,
+    letterSpacing: -0.4,
   },
   subtitle: {
     fontSize: 15,
-    color: "#666",
     textAlign: "center",
-    marginBottom: 30,
+    marginTop: 8,
+    marginBottom: 24,
+    lineHeight: 22,
   },
-  features: {
-    marginBottom: 40,
-    alignItems: "flex-start",
+  featuresBox: {
+    width: "100%",
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 16,
+    marginBottom: 26,
   },
-  feature: {
+  featureRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 13,
+  },
+  checkDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginRight: 12,
+  },
+  featureText: {
     fontSize: 16,
-    color: "#333",
-    marginVertical: 5,
+    fontWeight: "600",
   },
   button: {
-    backgroundColor: "#6200EE",
+    width: "100%",
     paddingVertical: 15,
-    paddingHorizontal: 60,
-    borderRadius: 30,
+    borderRadius: 12,
+    alignItems: "center",
   },
   buttonText: {
-    color: "#fff",
     fontSize: 16,
-    fontWeight: "bold",
+    fontWeight: "700",
   },
 });

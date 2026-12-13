@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -11,54 +11,64 @@ import {
   StyleSheet,
   Platform,
   Alert,
-} from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
-import { productService } from '../services/productService';
-import { getImageUrl } from '../constants/api';
+} from "react-native";
+import * as ImagePicker from "expo-image-picker";
+import { productService } from "../services/productService";
+import { getImageUrl } from "../constants/api";
+import AppIcon from "../src/components/AppIcon";
+import CategoryIcon, {
+  CATEGORY_PRESETS,
+  normalizeCategoryKey,
+} from "../src/components/CategoryIcon";
+import { useAppTheme } from "../src/context/ThemeContext";
 
 const PRESET_PHONES = [
-  'iPhone 15',
-  'iPhone 14',
-  'Samsung S24',
-  'Samsung A55',
-  'OnePlus 12',
-  'Redmi Note 13',
-  'Pixel 8',
+  "iPhone 15",
+  "iPhone 14",
+  "Samsung S24",
+  "Samsung A55",
+  "OnePlus 12",
+  "Redmi Note 13",
+  "Pixel 8",
 ];
 
-const CATEGORY_ICONS = ['📱', '🛡️', '🔌', '🔋', '🎧', '⚡', '🧲', '⌚', '📷', '🎮'];
+const CATEGORY_ICON_KEYS = CATEGORY_PRESETS;
 
 export default function AdminProducts() {
+  const { colors, isDark } = useAppTheme();
+  const cardBorder = isDark ? "#0284C7" : colors.border;
+  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+
   // Tabs: 'add' | 'edit' | 'categories'
-  const [activeTab, setActiveTab] = useState('add');
+  const [activeTab, setActiveTab] = useState("add");
 
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploadingSlot, setUploadingSlot] = useState(null); // 1 or 2
-  const [statusMsg, setStatusMsg] = useState(null); // { type: 'ok' | 'err', text: '' }
+  const [statusMsg, setStatusMsg] = useState(null);
 
-  // Selected product in Edit Tab (null = show product list, object = show edit form)
+  // Selected product in Edit Tab
   const [editingProduct, setEditingProduct] = useState(null);
 
   // Scroll-up Category Picker Modal
   const [categoryModalVisible, setCategoryModalVisible] = useState(false);
 
-  // Product Form State (ONLY MRP - no separate price/discount!)
-  const [name, setName] = useState('');
-  const [category, setCategory] = useState('');
-  const [mrp, setMrp] = useState('');
-  const [brand, setBrand] = useState('');
-  const [stockQty, setStockQty] = useState('10');
-  const [image1, setImage1] = useState('');
-  const [image2, setImage2] = useState('');
-  const [selectedPhones, setSelectedPhones] = useState(['Universal']);
-  const [customPhone, setCustomPhone] = useState('');
-  const [description, setDescription] = useState('');
+  // Product Form State
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState("");
+  const [mrp, setMrp] = useState("");
+  const [brand, setBrand] = useState("");
+  const [stockQty, setStockQty] = useState("10");
+  const [image1, setImage1] = useState("");
+  const [image2, setImage2] = useState("");
+  const [selectedPhones, setSelectedPhones] = useState(["Universal"]);
+  const [customPhone, setCustomPhone] = useState("");
+  const [description, setDescription] = useState("");
 
   // Category Tab Form State
-  const [newCatName, setNewCatName] = useState('');
-  const [newCatIcon, setNewCatIcon] = useState('📱');
+  const [newCatName, setNewCatName] = useState("");
+  const [newCatIcon, setNewCatIcon] = useState("headphones");
 
   const showBanner = (type, text) => {
     setStatusMsg({ type, text });
@@ -75,7 +85,10 @@ export default function AdminProducts() {
       setProducts(prodData);
       setCategories(catData);
     } catch (e) {
-      showBanner('err', 'Could not reach backend (Check IntelliJ is running on 8080)');
+      showBanner(
+        "err",
+        "Could not reach backend (Check IntelliJ is running on 8080)"
+      );
     } finally {
       setLoading(false);
     }
@@ -86,51 +99,51 @@ export default function AdminProducts() {
   }, []);
 
   const resetForm = () => {
-    setName('');
-    setCategory('');
-    setMrp('');
-    setBrand('');
-    setStockQty('10');
-    setImage1('');
-    setImage2('');
-    setSelectedPhones(['Universal']);
-    setCustomPhone('');
-    setDescription('');
+    setName("");
+    setCategory("");
+    setMrp("");
+    setBrand("");
+    setStockQty("10");
+    setImage1("");
+    setImage2("");
+    setSelectedPhones(["Universal"]);
+    setCustomPhone("");
+    setDescription("");
   };
 
-  // Switch tabs cleanly
   const handleTabSwitch = (tab) => {
     setStatusMsg(null);
     setActiveTab(tab);
-    if (tab === 'add') {
+    if (tab === "add") {
       setEditingProduct(null);
       resetForm();
-    } else if (tab === 'edit') {
+    } else if (tab === "edit") {
       setEditingProduct(null);
       loadAll();
-    } else if (tab === 'categories') {
+    } else if (tab === "categories") {
       loadAll();
     }
   };
 
-  // Load clicked product into Edit form
   const startEditingProduct = (item) => {
     setEditingProduct(item);
-    setName(item.name || '');
-    setCategory(item.category || '');
-    setMrp((item.mrp ?? item.price ?? '').toString());
-    setBrand(item.brand || '');
+    setName(item.name || "");
+    setCategory(item.category || "");
+    setMrp((item.mrp ?? item.price ?? "").toString());
+    setBrand(item.brand || "");
     setStockQty((item.stockQty ?? 0).toString());
-    setImage1(item.image1 || '');
-    setImage2(item.image2 || '');
-        const phones = item.compatiblePhones
-      ? item.compatiblePhones.split(',').map((s) => s.trim()).filter(Boolean)
+    setImage1(item.image1 || "");
+    setImage2(item.image2 || "");
+    const phones = item.compatiblePhones
+      ? item.compatiblePhones
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
       : [];
     setSelectedPhones(phones);
-    setDescription(item.description || '');
+    setDescription(item.description || "");
   };
 
-  // Pick & Upload real image from device
   const pickAndUploadImage = async (slot) => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
@@ -138,7 +151,8 @@ export default function AdminProducts() {
         quality: 0.75,
       });
 
-      if (result.canceled || !result.assets || result.assets.length === 0) return;
+      if (result.canceled || !result.assets || result.assets.length === 0)
+        return;
 
       setUploadingSlot(slot);
       const uploadedPath = await productService.uploadImage(result.assets[0]);
@@ -146,15 +160,14 @@ export default function AdminProducts() {
       if (slot === 1) setImage1(uploadedPath);
       else setImage2(uploadedPath);
 
-      showBanner('ok', `Photo ${slot} uploaded!`);
+      showBanner("ok", `Photo ${slot} uploaded.`);
     } catch (e) {
-      showBanner('err', 'Image upload failed: ' + (e.message || 'Check backend'));
+      showBanner("err", "Image upload failed: " + (e.message || "Check backend"));
     } finally {
       setUploadingSlot(null);
     }
   };
 
-  // Toggle compatible phone chip
   const togglePhoneModel = (model) => {
     if (selectedPhones.includes(model)) {
       setSelectedPhones(selectedPhones.filter((m) => m !== model));
@@ -169,63 +182,65 @@ export default function AdminProducts() {
     if (!selectedPhones.includes(clean)) {
       setSelectedPhones([...selectedPhones, clean]);
     }
-    setCustomPhone('');
+    setCustomPhone("");
   };
 
-  // Save (Create or Update) Product
   const handleSaveProduct = async () => {
-    if (!name.trim()) return showBanner('err', 'Please enter Product Name');
-    if (!category.trim()) return showBanner('err', 'Please select a Category');
+    if (!name.trim()) return showBanner("err", "Please enter Product Name");
+    if (!category.trim()) return showBanner("err", "Please select a Category");
     if (!mrp || isNaN(Number(mrp)) || Number(mrp) <= 0) {
-      return showBanner('err', 'Please enter a valid MRP amount');
+      return showBanner("err", "Please enter a valid MRP amount");
     }
 
     const numericMrp = Number(mrp);
-    const numericStock = Math.max(0, parseInt(stockQty || '0', 10) || 0);
+    const numericStock = Math.max(0, parseInt(stockQty || "0", 10) || 0);
 
     const payload = {
       name: name.trim(),
       category: category.trim(),
       mrp: numericMrp,
-      price: numericMrp, // Synced behind the scenes for Cart compatibility
+      price: numericMrp,
       discount: 0,
-      brand: brand.trim() || 'Generic',
+      brand: brand.trim() || "Generic",
       stockQty: numericStock,
       inStock: numericStock > 0,
       image1: image1 || null,
       image2: image2 || null,
-      compatiblePhones: selectedPhones.join(', '),
+      compatiblePhones: selectedPhones.join(", "),
       description: description.trim(),
     };
 
     try {
       setLoading(true);
-      if (activeTab === 'edit' && editingProduct) {
+      if (activeTab === "edit" && editingProduct) {
         await productService.updateProduct(editingProduct.id, payload);
-        showBanner('ok', `✅ "${payload.name}" updated! Live on Customer Home.`);
+        showBanner("ok", `"${payload.name}" updated.`);
         setEditingProduct(null);
       } else {
         await productService.createProduct(payload);
-        showBanner('ok', `✅ "${payload.name}" added! Live on Customer Home.`);
+        showBanner("ok", `"${payload.name}" added to store.`);
         resetForm();
       }
       await loadAll();
     } catch (e) {
-      showBanner('err', 'Save failed: ' + (e.response?.data || e.message));
+      showBanner("err", "Save failed: " + (e.response?.data || e.message));
     } finally {
       setLoading(false);
     }
   };
 
-  // Delete Product
   const handleDeleteProduct = async (item) => {
     const confirmDelete =
-      Platform.OS === 'web'
+      Platform.OS === "web"
         ? window.confirm(`Delete "${item.name}" permanently?`)
         : await new Promise((resolve) =>
-            Alert.alert('Delete Product', `Delete "${item.name}"?`, [
-              { text: 'Cancel', onPress: () => resolve(false), style: 'cancel' },
-              { text: 'Delete', onPress: () => resolve(true), style: 'destructive' },
+            Alert.alert("Delete Product", `Delete "${item.name}"?`, [
+              { text: "Cancel", onPress: () => resolve(false), style: "cancel" },
+              {
+                text: "Delete",
+                onPress: () => resolve(true),
+                style: "destructive",
+              },
             ])
           );
 
@@ -234,124 +249,217 @@ export default function AdminProducts() {
     try {
       setLoading(true);
       await productService.deleteProduct(item.id);
-      showBanner('ok', `🗑️ "${item.name}" deleted`);
+      showBanner("ok", `"${item.name}" deleted.`);
       setEditingProduct(null);
       await loadAll();
     } catch (e) {
-      showBanner('err', 'Delete failed');
+      showBanner("err", "Delete failed");
     } finally {
       setLoading(false);
     }
   };
 
-  // Add Category
   const handleAddCategory = async () => {
-    if (!newCatName.trim()) return showBanner('err', 'Enter a category name first');
+    if (!newCatName.trim())
+      return showBanner("err", "Enter a category name first");
     try {
       setLoading(true);
       await productService.createCategory(newCatName.trim(), newCatIcon);
-      showBanner('ok', `📂 Category "${newCatName.trim()}" added!`);
-      setNewCatName('');
+      showBanner("ok", `Category "${newCatName.trim()}" added.`);
+      setNewCatName("");
       await loadAll();
     } catch (e) {
-      showBanner('err', 'Could not add category');
+      showBanner("err", "Could not add category");
     } finally {
       setLoading(false);
     }
   };
 
-  // Delete Category
   const handleDeleteCategory = async (cat) => {
     try {
       setLoading(true);
       await productService.deleteCategory(cat.id);
-      showBanner('ok', `🗑️ Category "${cat.name}" removed`);
+      showBanner("ok", `Category "${cat.name}" removed.`);
       await loadAll();
     } catch (e) {
-      showBanner('err', 'Could not delete category');
+      showBanner("err", "Could not delete category");
     } finally {
       setLoading(false);
     }
   };
 
-  // Helper for Idea A: Stock Badge Preview
   const getStockBadge = (qty) => {
-    const n = parseInt(qty || '0', 10) || 0;
-    if (n <= 0) return { label: 'Out of Stock', bg: '#FEE2E2', color: '#DC2626' };
-    if (n <= 5) return { label: `Only ${n} left!`, bg: '#FEF3C7', color: '#D97706' };
-    return { label: `In Stock (${n})`, bg: '#DCFCE7', color: '#16A34A' };
+    const n = parseInt(qty || "0", 10) || 0;
+    if (n <= 0)
+      return {
+        label: "Out of Stock",
+        bg: colors.dangerSoft,
+        color: colors.danger,
+      };
+    if (n <= 5)
+      return {
+        label: `Only ${n} left`,
+        bg: colors.warningSoft,
+        color: colors.warning,
+      };
+    return {
+      label: `In Stock (${n})`,
+      bg: colors.badgeBg,
+      color: colors.badgeText,
+    };
   };
 
-  // Shared Product Form (used in Add Tab AND when a product is clicked in Edit Tab)
   const renderProductForm = (isEditMode) => {
     const stockBadge = getStockBadge(stockQty);
-    const allPhoneChips = Array.from(new Set([...PRESET_PHONES, ...selectedPhones]));
+    const allPhoneChips = Array.from(
+      new Set([...PRESET_PHONES, ...selectedPhones])
+    );
 
     return (
-      <View style={styles.formCard}>
+      <View
+        style={[
+          styles.formCard,
+          {
+            backgroundColor: colors.surface,
+            borderColor: cardBorder,
+            shadowColor: colors.shadow,
+          },
+        ]}
+      >
         {isEditMode && (
           <TouchableOpacity
-            style={styles.backToListBtn}
+            style={[
+              styles.backToListBtn,
+              {
+                backgroundColor: colors.surfaceAlt,
+                borderColor: cardBorder,
+              },
+            ]}
             onPress={() => setEditingProduct(null)}
           >
-            <Text style={styles.backToListText}>← Back to Product List</Text>
+            <AppIcon
+              name="arrow-left"
+              size={15}
+              color={colors.text}
+              style={{ marginRight: 6 }}
+            />
+            <Text style={[styles.backToListText, { color: colors.text }]}>
+              Back to Product List
+            </Text>
           </TouchableOpacity>
         )}
 
-        <Text style={styles.sectionTitle}>
-          {isEditMode ? `✏️ Edit: ${editingProduct?.name}` : '➕ Add New Product'}
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          {isEditMode ? `Edit: ${editingProduct?.name}` : "Add New Product"}
         </Text>
 
         {/* 1. PRODUCT NAME */}
-        <Text style={styles.label}>Product Name *</Text>
+        <Text style={[styles.label, { color: colors.textSecondary }]}>
+          Product Name *
+        </Text>
         <TextInput
-          style={styles.input}
-          placeholder="Enter product name (e.g., MagSafe Clear Shockproof Case)"
+          style={[
+            styles.input,
+            {
+              backgroundColor: colors.inputBg,
+              borderColor: cardBorder,
+              color: colors.text,
+            },
+          ]}
+          placeholder="e.g. MagSafe Clear Shockproof Case"
+          placeholderTextColor={colors.textMuted}
           value={name}
           onChangeText={setName}
         />
 
-        {/* 2. SCROLL-UP CATEGORY SELECTOR */}
-        <Text style={styles.label}>Category * (Tap to choose)</Text>
+        {/* 2. CATEGORY SELECTOR */}
+        <Text style={[styles.label, { color: colors.textSecondary }]}>
+          Category * (Tap to choose)
+        </Text>
         <TouchableOpacity
-          style={styles.selectorBox}
+          style={[
+            styles.selectorBox,
+            {
+              backgroundColor: colors.inputBg,
+              borderColor: colors.primary,
+            },
+          ]}
           onPress={() => setCategoryModalVisible(true)}
         >
-          <Text style={category ? styles.selectorValue : styles.selectorPlaceholder}>
-            {category ? `📂 ${category}` : 'Tap here to select an existing category...'}
+          <Text
+            style={[
+              category ? styles.selectorValue : styles.selectorPlaceholder,
+              { color: category ? colors.text : colors.textMuted },
+            ]}
+          >
+            {category || "Tap here to select a category"}
           </Text>
-          <Text style={styles.selectorArrow}>▲</Text>
+          <Text style={[styles.selectorArrow, { color: colors.primary }]}>
+            Select
+          </Text>
         </TouchableOpacity>
 
-        {/* 3. ONLY MRP & BRAND */}
+        {/* 3. MRP & BRAND */}
         <View style={styles.row}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.label}>MRP (₹) *</Text>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>
+              MRP (₹) *
+            </Text>
             <TextInput
-              style={styles.input}
-                            placeholder="Enter MRP (e.g., 499)"
+              style={[
+                styles.input,
+                {
+                  backgroundColor: colors.inputBg,
+                  borderColor: cardBorder,
+                  color: colors.text,
+                },
+              ]}
+              placeholder="e.g. 499"
+              placeholderTextColor={colors.textMuted}
               keyboardType="numeric"
               value={mrp}
               onChangeText={setMrp}
             />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.label}>Brand</Text>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>
+              Brand
+            </Text>
             <TextInput
-              style={styles.input}
-                            placeholder="Enter brand (e.g., Spigen / Anker)"
+              style={[
+                styles.input,
+                {
+                  backgroundColor: colors.inputBg,
+                  borderColor: cardBorder,
+                  color: colors.text,
+                },
+              ]}
+              placeholder="e.g. Spigen / Anker"
+              placeholderTextColor={colors.textMuted}
               value={brand}
               onChangeText={setBrand}
             />
           </View>
         </View>
 
-        {/* 4. STOCK QUANTITY + LIVE BADGE PREVIEW (Idea A) */}
-        <Text style={styles.label}>Stock Quantity (Auto-updates Customer Badge)</Text>
+        {/* 4. STOCK QUANTITY */}
+        <Text style={[styles.label, { color: colors.textSecondary }]}>
+          Stock Quantity
+        </Text>
         <View style={styles.stockRow}>
           <TextInput
-            style={[styles.input, { flex: 1, marginBottom: 0 }]}
-            placeholder="Enter stock qty (e.g., 50)"
+            style={[
+              styles.input,
+              {
+                flex: 1,
+                marginBottom: 0,
+                backgroundColor: colors.inputBg,
+                borderColor: cardBorder,
+                color: colors.text,
+              },
+            ]}
+            placeholder="e.g. 50"
+            placeholderTextColor={colors.textMuted}
             keyboardType="numeric"
             value={stockQty}
             onChangeText={setStockQty}
@@ -363,71 +471,117 @@ export default function AdminProducts() {
           </View>
         </View>
 
-        {/* 5. REAL DEVICE IMAGE UPLOAD (No URL input!) */}
-        <Text style={styles.label}>Product Photos (Upload from Device)</Text>
+        {/* 5. PRODUCT PHOTOS */}
+        <Text style={[styles.label, { color: colors.textSecondary }]}>
+          Product Photos (Upload from Device)
+        </Text>
         <View style={styles.photoRow}>
-          {/* Main Photo */}
           <View style={styles.photoBoxWrapper}>
             <TouchableOpacity
-              style={styles.photoUploadBox}
+              style={[
+                styles.photoUploadBox,
+                {
+                  backgroundColor: colors.inputBg,
+                  borderColor: cardBorder,
+                },
+              ]}
               onPress={() => pickAndUploadImage(1)}
             >
               {uploadingSlot === 1 ? (
-                <ActivityIndicator color="#2563EB" />
+                <ActivityIndicator color={colors.primary} />
               ) : image1 ? (
-                <Image source={{ uri: getImageUrl(image1) }} style={styles.uploadedImg} />
+                <Image
+                  source={{ uri: getImageUrl(image1) }}
+                  style={styles.uploadedImg}
+                />
               ) : (
-                <View style={{ alignItems: 'center' }}>
-                  <Text style={{ fontSize: 26 }}>📷</Text>
-                                  <Text style={styles.uploadHint}>Tap to Upload Main Photo</Text>
+                <View style={{ alignItems: "center", paddingHorizontal: 8 }}>
+                  <AppIcon name="smartphone" size={24} color={colors.primary} />
+                  <Text style={[styles.uploadHint, { color: colors.primary }]}>
+                    Main Photo
+                  </Text>
                 </View>
               )}
             </TouchableOpacity>
             {image1 ? (
-              <TouchableOpacity onPress={() => setImage1('')}>
-                <Text style={styles.removePhotoText}>✕ Remove</Text>
+              <TouchableOpacity onPress={() => setImage1("")}>
+                <Text style={[styles.removePhotoText, { color: colors.danger }]}>
+                  Remove
+                </Text>
               </TouchableOpacity>
             ) : null}
           </View>
 
-          {/* Optional 2nd Photo */}
           <View style={styles.photoBoxWrapper}>
             <TouchableOpacity
-              style={styles.photoUploadBox}
+              style={[
+                styles.photoUploadBox,
+                {
+                  backgroundColor: colors.inputBg,
+                  borderColor: cardBorder,
+                },
+              ]}
               onPress={() => pickAndUploadImage(2)}
             >
               {uploadingSlot === 2 ? (
-                <ActivityIndicator color="#2563EB" />
+                <ActivityIndicator color={colors.primary} />
               ) : image2 ? (
-                <Image source={{ uri: getImageUrl(image2) }} style={styles.uploadedImg} />
+                <Image
+                  source={{ uri: getImageUrl(image2) }}
+                  style={styles.uploadedImg}
+                />
               ) : (
-                <View style={{ alignItems: 'center' }}>
-                  <Text style={{ fontSize: 26 }}>🖼️</Text>
-                  <Text style={styles.uploadHint}>2nd Photo (Optional)</Text>
+                <View style={{ alignItems: "center", paddingHorizontal: 8 }}>
+                  <AppIcon name="box" size={24} color={colors.textSecondary} />
+                  <Text
+                    style={[styles.uploadHint, { color: colors.textSecondary }]}
+                  >
+                    2nd Photo (Optional)
+                  </Text>
                 </View>
               )}
             </TouchableOpacity>
             {image2 ? (
-              <TouchableOpacity onPress={() => setImage2('')}>
-                <Text style={styles.removePhotoText}>✕ Remove</Text>
+              <TouchableOpacity onPress={() => setImage2("")}>
+                <Text style={[styles.removePhotoText, { color: colors.danger }]}>
+                  Remove
+                </Text>
               </TouchableOpacity>
             ) : null}
           </View>
         </View>
 
-        {/* 6. COMPATIBLE PHONE MODELS (Idea B) */}
-        <Text style={styles.label}>Compatible Phone Models (Tap to select)</Text>
+        {/* 6. COMPATIBLE PHONE MODELS */}
+        <Text style={[styles.label, { color: colors.textSecondary }]}>
+          Compatible Phone Models (Tap to select)
+        </Text>
         <View style={styles.chipWrap}>
           {allPhoneChips.map((model) => {
             const active = selectedPhones.includes(model);
             return (
               <TouchableOpacity
                 key={model}
-                style={[styles.chip, active && styles.chipActive]}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: active
+                      ? colors.primarySoft
+                      : colors.surfaceAlt,
+                    borderColor: active ? colors.primary : cardBorder,
+                  },
+                ]}
                 onPress={() => togglePhoneModel(model)}
               >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                  {active ? '✓ ' : '+ '}
+                <Text
+                  style={[
+                    styles.chipText,
+                    {
+                      color: active ? colors.primary : colors.text,
+                      fontWeight: active ? "700" : "500",
+                    },
+                  ]}
+                >
+                  {active ? "✓ " : "+ "}
                   {model}
                 </Text>
               </TouchableOpacity>
@@ -436,47 +590,90 @@ export default function AdminProducts() {
         </View>
         <View style={styles.customPhoneRow}>
           <TextInput
-            style={[styles.input, { flex: 1, marginBottom: 0 }]}
-            placeholder="Add other phone model (e.g. Vivo V30)"
+            style={[
+              styles.input,
+              {
+                flex: 1,
+                marginBottom: 0,
+                backgroundColor: colors.inputBg,
+                borderColor: cardBorder,
+                color: colors.text,
+              },
+            ]}
+            placeholder="Add other phone (e.g. Vivo V30)"
+            placeholderTextColor={colors.textMuted}
             value={customPhone}
             onChangeText={setCustomPhone}
           />
-          <TouchableOpacity style={styles.addSmallBtn} onPress={addCustomPhoneModel}>
-            <Text style={{ color: '#fff', fontWeight: 'bold' }}>+ Add</Text>
+          <TouchableOpacity
+            style={[
+              styles.addSmallBtn,
+              {
+                backgroundColor: colors.surfaceAlt,
+                borderColor: cardBorder,
+              },
+            ]}
+            onPress={addCustomPhoneModel}
+          >
+            <Text style={{ color: colors.text, fontWeight: "700", fontSize: 14 }}>
+              + Add
+            </Text>
           </TouchableOpacity>
         </View>
 
         {/* 7. DESCRIPTION */}
-        <Text style={styles.label}>Product Description</Text>
+        <Text style={[styles.label, { color: colors.textSecondary }]}>
+          Product Description
+        </Text>
         <TextInput
-          style={[styles.input, { height: 80, textAlignVertical: 'top' }]}
+          style={[
+            styles.input,
+            {
+              height: 86,
+              textAlignVertical: "top",
+              backgroundColor: colors.inputBg,
+              borderColor: cardBorder,
+              color: colors.text,
+            },
+          ]}
           multiline
           placeholder="Write key features, material, warranty..."
+          placeholderTextColor={colors.textMuted}
           value={description}
           onChangeText={setDescription}
         />
 
         {/* SAVE / DELETE BUTTONS */}
         <TouchableOpacity
-          style={styles.saveBtn}
+          activeOpacity={0.85}
+          style={[styles.saveBtn, { backgroundColor: colors.primary }]}
           onPress={handleSaveProduct}
           disabled={loading}
         >
-          <Text style={styles.saveBtnText}>
+          <Text style={[styles.saveBtnText, { color: activeBtnText }]}>
             {loading
-              ? 'Saving...'
+              ? "Saving..."
               : isEditMode
-              ? '💾 Save Changes'
-              : '✅ Add Product to Store'}
+              ? "Save Changes"
+              : "Add Product to Store"}
           </Text>
         </TouchableOpacity>
 
         {isEditMode && (
           <TouchableOpacity
-            style={styles.deleteFullBtn}
+            activeOpacity={0.85}
+            style={[
+              styles.deleteFullBtn,
+              {
+                backgroundColor: colors.dangerSoft,
+                borderColor: colors.danger,
+              },
+            ]}
             onPress={() => handleDeleteProduct(editingProduct)}
           >
-            <Text style={styles.deleteFullBtnText}>🗑️ Delete This Product</Text>
+            <Text style={[styles.deleteFullBtnText, { color: colors.danger }]}>
+              Delete This Product
+            </Text>
           </TouchableOpacity>
         )}
       </View>
@@ -484,37 +681,46 @@ export default function AdminProducts() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* TOP 3-TAB BAR */}
-      <View style={styles.tabBar}>
-        <TouchableOpacity
-          style={[styles.tabBtn, activeTab === 'add' && styles.tabBtnActive]}
-          onPress={() => handleTabSwitch('add')}
-        >
-          <Text style={[styles.tabText, activeTab === 'add' && styles.tabTextActive]}>
-            ➕ Add
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.tabBtn, activeTab === 'edit' && styles.tabBtnActive]}
-          onPress={() => handleTabSwitch('edit')}
-        >
-          <Text style={[styles.tabText, activeTab === 'edit' && styles.tabTextActive]}>
-            ✏️ Edit ({products.length})
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.tabBtn, activeTab === 'categories' && styles.tabBtnActive]}
-          onPress={() => handleTabSwitch('categories')}
-        >
-          <Text
-            style={[styles.tabText, activeTab === 'categories' && styles.tabTextActive]}
-          >
-            📂 Categories ({categories.length})
-          </Text>
-        </TouchableOpacity>
+      <View
+        style={[
+          styles.tabBar,
+          {
+            backgroundColor: colors.surface,
+            borderBottomColor: cardBorder,
+          },
+        ]}
+      >
+        {[
+          { key: "add", label: "Add" },
+          { key: "edit", label: `Edit (${products.length})` },
+          { key: "categories", label: `Categories (${categories.length})` },
+        ].map((tab) => {
+          const active = activeTab === tab.key;
+          return (
+            <TouchableOpacity
+              key={tab.key}
+              style={[
+                styles.tabBtn,
+                {
+                  backgroundColor: active ? colors.primary : colors.surfaceAlt,
+                  borderColor: active ? colors.primary : cardBorder,
+                },
+              ]}
+              onPress={() => handleTabSwitch(tab.key)}
+            >
+              <Text
+                style={[
+                  styles.tabText,
+                  { color: active ? activeBtnText : colors.text },
+                ]}
+              >
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       {/* STATUS BANNER */}
@@ -522,13 +728,20 @@ export default function AdminProducts() {
         <View
           style={[
             styles.banner,
-            { backgroundColor: statusMsg.type === 'ok' ? '#DCFCE7' : '#FEE2E2' },
+            {
+              backgroundColor:
+                statusMsg.type === "ok" ? colors.badgeBg : colors.dangerSoft,
+              borderColor:
+                statusMsg.type === "ok" ? colors.primary : colors.danger,
+            },
           ]}
         >
           <Text
             style={{
-              color: statusMsg.type === 'ok' ? '#166534' : '#991B1B',
-              fontWeight: 'bold',
+              color:
+                statusMsg.type === "ok" ? colors.badgeText : colors.danger,
+              fontWeight: "700",
+              fontSize: 14,
             }}
           >
             {statusMsg.text}
@@ -536,27 +749,42 @@ export default function AdminProducts() {
         </View>
       )}
 
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 50 }}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+      >
         {/* ================= TAB 1: ADD PRODUCT ================= */}
-        {activeTab === 'add' && renderProductForm(false)}
+        {activeTab === "add" && renderProductForm(false)}
 
         {/* ================= TAB 2: EDIT PRODUCTS ================= */}
-        {activeTab === 'edit' &&
+        {activeTab === "edit" &&
           (editingProduct ? (
             renderProductForm(true)
           ) : (
             <View>
-              <Text style={styles.helperHeading}>
-                Tap any product below to view & edit its details:
+              <Text style={[styles.helperHeading, { color: colors.textSecondary }]}>
+                Tap any product below to edit its details:
               </Text>
               {products.length === 0 ? (
-                <View style={styles.emptyBox}>
-                  <Text style={styles.emptyText}>No products in database yet.</Text>
+                <View
+                  style={[
+                    styles.emptyBox,
+                    { backgroundColor: colors.surface, borderColor: cardBorder },
+                  ]}
+                >
+                  <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+                    No products in database yet.
+                  </Text>
                   <TouchableOpacity
-                    style={[styles.saveBtn, { marginTop: 12 }]}
-                    onPress={() => handleTabSwitch('add')}
+                    style={[
+                      styles.saveBtn,
+                      { backgroundColor: colors.primary, marginTop: 14, paddingHorizontal: 20 },
+                    ]}
+                    onPress={() => handleTabSwitch("add")}
                   >
-                    <Text style={styles.saveBtnText}>➕ Add Your First Product</Text>
+                    <Text style={[styles.saveBtnText, { color: activeBtnText }]}>
+                      Add Your First Product
+                    </Text>
                   </TouchableOpacity>
                 </View>
               ) : (
@@ -566,35 +794,69 @@ export default function AdminProducts() {
                   return (
                     <TouchableOpacity
                       key={item.id}
-                      style={styles.productRowCard}
+                      activeOpacity={0.85}
+                      style={[
+                        styles.productRowCard,
+                        {
+                          backgroundColor: colors.surface,
+                          borderColor: cardBorder,
+                        },
+                      ]}
                       onPress={() => startEditingProduct(item)}
                     >
                       {imgUri ? (
-                        <Image source={{ uri: imgUri }} style={styles.rowThumb} />
+                        <Image
+                          source={{ uri: imgUri }}
+                          style={[styles.rowThumb, { backgroundColor: colors.surfaceAlt }]}
+                        />
                       ) : (
-                        <View style={[styles.rowThumb, styles.noThumb]}>
-                          <Text style={{ fontSize: 22 }}>📱</Text>
+                        <View
+                          style={[
+                            styles.rowThumb,
+                            styles.noThumb,
+                            { backgroundColor: colors.surfaceAlt },
+                          ]}
+                        >
+                          <AppIcon
+                            name="smartphone"
+                            size={22}
+                            color={colors.textMuted}
+                          />
                         </View>
                       )}
 
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.rowTitle}>{item.name}</Text>
-                        <Text style={styles.rowMeta}>
-                          {item.category} • MRP: ₹{item.mrp ?? item.price}
+                        <Text style={[styles.rowTitle, { color: colors.text }]}>
+                          {item.name}
                         </Text>
-                        <View style={{ flexDirection: 'row', gap: 6, marginTop: 4 }}>
-                          <View style={[styles.miniBadge, { backgroundColor: badge.bg }]}>
-                            <Text style={{ fontSize: 11, color: badge.color, fontWeight: '700' }}>
+                        <Text style={[styles.rowMeta, { color: colors.textSecondary }]}>
+                          {item.category} · MRP: ₹{item.mrp ?? item.price}
+                        </Text>
+                        <View style={{ flexDirection: "row", marginTop: 6 }}>
+                          <View
+                            style={[styles.miniBadge, { backgroundColor: badge.bg }]}
+                          >
+                            <Text
+                              style={{
+                                fontSize: 12,
+                                color: badge.color,
+                                fontWeight: "700",
+                              }}
+                            >
                               {badge.label}
                             </Text>
                           </View>
                         </View>
                       </View>
 
-                      <View style={{ alignItems: 'flex-end', gap: 8 }}>
-                        <Text style={styles.editLink}>✏️ Edit</Text>
+                      <View style={{ alignItems: "flex-end", gap: 10 }}>
+                        <Text style={[styles.editLink, { color: colors.primary }]}>
+                          Edit
+                        </Text>
                         <TouchableOpacity onPress={() => handleDeleteProduct(item)}>
-                          <Text style={styles.delLink}>🗑️ Delete</Text>
+                          <Text style={[styles.delLink, { color: colors.danger }]}>
+                            Delete
+                          </Text>
                         </TouchableOpacity>
                       </View>
                     </TouchableOpacity>
@@ -605,58 +867,150 @@ export default function AdminProducts() {
           ))}
 
         {/* ================= TAB 3: CATEGORIES ================= */}
-        {activeTab === 'categories' && (
+        {activeTab === "categories" && (
           <View>
-            <View style={styles.formCard}>
-              <Text style={styles.sectionTitle}>📂 Add New Category</Text>
-              <Text style={styles.label}>Pick an Icon</Text>
+            <View
+              style={[
+                styles.formCard,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: cardBorder,
+                  shadowColor: colors.shadow,
+                },
+              ]}
+            >
+              <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                Add New Category
+              </Text>
+              <Text style={[styles.label, { color: colors.textSecondary }]}>
+                Select Icon
+              </Text>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                style={{ marginBottom: 12 }}
+                style={{ marginBottom: 14 }}
               >
-                {CATEGORY_ICONS.map((ic) => (
-                  <TouchableOpacity
-                    key={ic}
-                    style={[
-                      styles.iconOption,
-                      newCatIcon === ic && styles.iconOptionActive,
-                    ]}
-                    onPress={() => setNewCatIcon(ic)}
-                  >
-                    <Text style={{ fontSize: 22 }}>{ic}</Text>
-                  </TouchableOpacity>
-                ))}
+                {CATEGORY_ICON_KEYS.map((ic) => {
+                  const active = newCatIcon === ic.key;
+                  return (
+                    <TouchableOpacity
+                      key={ic.key}
+                      style={[
+                        styles.iconOption,
+                        {
+                          backgroundColor: active
+                            ? colors.primarySoft
+                            : colors.surfaceAlt,
+                          borderColor: active ? colors.primary : cardBorder,
+                        },
+                      ]}
+                      onPress={() => setNewCatIcon(ic.key)}
+                    >
+                      <CategoryIcon
+                        category={ic.key}
+                        icon={ic.key}
+                        size={20}
+                        color={active ? colors.primary : colors.textSecondary}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 11,
+                          marginTop: 3,
+                          fontWeight: active ? "700" : "500",
+                          color: active ? colors.primary : colors.textSecondary,
+                        }}
+                        numberOfLines={1}
+                      >
+                        {ic.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </ScrollView>
 
-              <Text style={styles.label}>Category Name *</Text>
+              <Text style={[styles.label, { color: colors.textSecondary }]}>
+                Category Name *
+              </Text>
               <TextInput
-                style={styles.input}
-                             placeholder="Enter category name (e.g., Fast Chargers)"
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: colors.inputBg,
+                    borderColor: cardBorder,
+                    color: colors.text,
+                  },
+                ]}
+                placeholder="e.g. Fast Chargers, Power Bank, Headphones"
+                placeholderTextColor={colors.textMuted}
                 value={newCatName}
-                onChangeText={setNewCatName}
+                onChangeText={(txt) => {
+                  setNewCatName(txt);
+                  const matched = normalizeCategoryKey(txt);
+                  if (matched !== "accessory") {
+                    setNewCatIcon(matched);
+                  }
+                }}
               />
 
-              <TouchableOpacity style={styles.saveBtn} onPress={handleAddCategory}>
-                <Text style={styles.saveBtnText}>➕ Add Category</Text>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={[styles.saveBtn, { backgroundColor: colors.primary }]}
+                onPress={handleAddCategory}
+              >
+                <Text style={[styles.saveBtnText, { color: activeBtnText }]}>
+                  Add Category
+                </Text>
               </TouchableOpacity>
             </View>
 
-            <Text style={[styles.helperHeading, { marginTop: 18 }]}>
+            <Text
+              style={[
+                styles.helperHeading,
+                { color: colors.textSecondary, marginTop: 20 },
+              ]}
+            >
               Live Categories on Customer Home ({categories.length}):
             </Text>
 
             {categories.map((cat) => (
-              <View key={cat.id} style={styles.catRow}>
-                <Text style={{ fontSize: 24, marginRight: 12 }}>{cat.icon || '📱'}</Text>
+              <View
+                key={cat.id}
+                style={[
+                  styles.catRow,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: cardBorder,
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.catIconBadge,
+                    {
+                      backgroundColor: colors.surfaceAlt,
+                      borderColor: cardBorder,
+                    },
+                  ]}
+                >
+                  <CategoryIcon
+                    category={cat.name}
+                    icon={cat.icon}
+                    size={20}
+                    color={colors.primary}
+                  />
+                </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.rowTitle}>{cat.name}</Text>
-                  <Text style={styles.rowMeta}>
+                  <Text style={[styles.rowTitle, { color: colors.text }]}>
+                    {cat.name}
+                  </Text>
+                  <Text style={[styles.rowMeta, { color: colors.textSecondary }]}>
                     {cat.productCount || 0} product(s) in this category
                   </Text>
                 </View>
                 <TouchableOpacity onPress={() => handleDeleteCategory(cat)}>
-                  <Text style={styles.delLink}>🗑️ Remove</Text>
+                  <Text style={[styles.delLink, { color: colors.danger }]}>
+                    Remove
+                  </Text>
                 </TouchableOpacity>
               </View>
             ))}
@@ -664,7 +1018,7 @@ export default function AdminProducts() {
         )}
       </ScrollView>
 
-      {/* ================= SCROLL-UP CATEGORY PICKER MODAL ================= */}
+      {/* ================= CATEGORY PICKER MODAL ================= */}
       <Modal
         visible={categoryModalVisible}
         transparent
@@ -672,18 +1026,30 @@ export default function AdminProducts() {
         onRequestClose={() => setCategoryModalVisible(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalSheet}>
+          <View
+            style={[
+              styles.modalSheet,
+              {
+                backgroundColor: colors.surface,
+                borderColor: cardBorder,
+              },
+            ]}
+          >
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Select a Category</Text>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>
+                Select a Category
+              </Text>
               <TouchableOpacity onPress={() => setCategoryModalVisible(false)}>
-                <Text style={styles.modalClose}>✕ Close</Text>
+                <Text style={[styles.modalClose, { color: colors.textSecondary }]}>
+                  Close
+                </Text>
               </TouchableOpacity>
             </View>
 
             {categories.length === 0 ? (
-              <View style={{ padding: 20, alignItems: 'center' }}>
-                <Text style={styles.emptyText}>
-                  No categories created yet! Add one first.
+              <View style={{ padding: 20, alignItems: "center" }}>
+                <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+                  No categories created yet. Add one first.
                 </Text>
               </View>
             ) : (
@@ -695,26 +1061,40 @@ export default function AdminProducts() {
                       key={cat.id}
                       style={[
                         styles.modalCatItem,
-                        selected && styles.modalCatItemActive,
+                        {
+                          borderBottomColor: colors.border,
+                          backgroundColor: selected
+                            ? colors.primarySoft
+                            : "transparent",
+                        },
                       ]}
                       onPress={() => {
                         setCategory(cat.name);
                         setCategoryModalVisible(false);
                       }}
                     >
-                      <Text style={{ fontSize: 22, marginRight: 12 }}>
-                        {cat.icon || '📱'}
-                      </Text>
+                      <CategoryIcon
+                        category={cat.name}
+                        icon={cat.icon}
+                        size={20}
+                        color={selected ? colors.primary : colors.textSecondary}
+                      />
+                      <View style={{ width: 12 }} />
                       <Text
                         style={[
                           styles.modalCatText,
-                          selected && { color: '#2563EB', fontWeight: 'bold' },
+                          {
+                            color: selected ? colors.primary : colors.text,
+                            fontWeight: selected ? "700" : "500",
+                          },
                         ]}
                       >
                         {cat.name}
                       </Text>
                       {selected && (
-                        <Text style={{ color: '#2563EB', fontWeight: 'bold' }}>✓</Text>
+                        <Text style={{ color: colors.primary, fontWeight: "700" }}>
+                          ✓
+                        </Text>
                       )}
                     </TouchableOpacity>
                   );
@@ -723,13 +1103,19 @@ export default function AdminProducts() {
             )}
 
             <TouchableOpacity
-              style={styles.modalAddCatBtn}
+              style={[
+                styles.modalAddCatBtn,
+                {
+                  backgroundColor: colors.surfaceAlt,
+                  borderColor: cardBorder,
+                },
+              ]}
               onPress={() => {
                 setCategoryModalVisible(false);
-                handleTabSwitch('categories');
+                handleTabSwitch("categories");
               }}
             >
-              <Text style={styles.modalAddCatText}>
+              <Text style={[styles.modalAddCatText, { color: colors.primary }]}>
                 + Need a new category? Go to Categories Tab
               </Text>
             </TouchableOpacity>
@@ -741,217 +1127,225 @@ export default function AdminProducts() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F3F4F6' },
+  container: { flex: 1 },
   tabBar: {
-    flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    padding: 8,
+    flexDirection: "row",
+    padding: 10,
     gap: 8,
-    borderBottomWidth: 1,
-    borderColor: '#E5E7EB',
+    borderBottomWidth: 1.5,
   },
   tabBtn: {
     flex: 1,
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignItems: 'center',
-    backgroundColor: '#F3F4F6',
+    paddingVertical: 11,
+    borderRadius: 10,
+    borderWidth: 1.2,
+    alignItems: "center",
   },
-  tabBtnActive: { backgroundColor: '#2563EB' },
-  tabText: { fontWeight: '600', color: '#374151', fontSize: 13 },
-  tabTextActive: { color: '#FFFFFF', fontWeight: 'bold' },
-  banner: { padding: 12, marginHorizontal: 16, marginTop: 12, borderRadius: 8 },
-  formCard: {
-    backgroundColor: '#FFFFFF',
+  tabText: { fontWeight: "700", fontSize: 14 },
+  banner: {
+    padding: 12,
+    marginHorizontal: 16,
+    marginTop: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  scrollContent: {
     padding: 16,
-    borderRadius: 12,
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
+    paddingBottom: 50,
+    maxWidth: 680,
+    width: "100%",
+    alignSelf: "center",
+  },
+  formCard: {
+    padding: 20,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
     elevation: 2,
   },
-  sectionTitle: { fontSize: 18, fontWeight: 'bold', color: '#111827', marginBottom: 14 },
-  label: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6, marginTop: 6 },
+  sectionTitle: { fontSize: 20, fontWeight: "700", marginBottom: 14 },
+  label: { fontSize: 14, fontWeight: "600", marginBottom: 6, marginTop: 8 },
   input: {
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    backgroundColor: '#FAFAFA',
+    borderWidth: 1.5,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 16,
     marginBottom: 10,
+    outlineStyle: "none",
   },
-  row: { flexDirection: 'row', gap: 12 },
+  row: { flexDirection: "row", gap: 12 },
   selectorBox: {
-    borderWidth: 1,
-    borderColor: '#2563EB',
-    backgroundColor: '#EFF6FF',
-    borderRadius: 8,
-    padding: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    borderWidth: 1.5,
+    borderRadius: 10,
+    padding: 13,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 10,
   },
-  selectorValue: { fontSize: 15, fontWeight: '600', color: '#1E40AF' },
-  selectorPlaceholder: { fontSize: 14, color: '#6B7280' },
-  selectorArrow: { fontSize: 13, color: '#2563EB', fontWeight: 'bold' },
-  stockRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 },
-  badge: { paddingHorizontal: 12, paddingVertical: 10, borderRadius: 8 },
-  badgeText: { fontWeight: 'bold', fontSize: 13 },
-  photoRow: { flexDirection: 'row', gap: 12, marginBottom: 12 },
-  photoBoxWrapper: { flex: 1, alignItems: 'center' },
+  selectorValue: { fontSize: 16, fontWeight: "600" },
+  selectorPlaceholder: { fontSize: 15 },
+  selectorArrow: { fontSize: 14, fontWeight: "700" },
+  stockRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginBottom: 10,
+  },
+  badge: { paddingHorizontal: 12, paddingVertical: 11, borderRadius: 10 },
+  badgeText: { fontWeight: "700", fontSize: 14 },
+  photoRow: { flexDirection: "row", gap: 12, marginBottom: 12 },
+  photoBoxWrapper: { flex: 1, alignItems: "center" },
   photoUploadBox: {
-    width: '100%',
+    width: "100%",
     height: 130,
     borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: '#93C5FD',
-    borderRadius: 10,
-    backgroundColor: '#F8FAFC',
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'hidden',
+    borderStyle: "dashed",
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    overflow: "hidden",
   },
-  uploadedImg: { width: '100%', height: '100%', resizeMode: 'cover' },
-  uploadHint: { fontSize: 12, color: '#2563EB', marginTop: 6, fontWeight: '600' },
-  removePhotoText: { color: '#DC2626', fontSize: 12, marginTop: 4, fontWeight: '600' },
-  chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 },
+  uploadedImg: { width: "100%", height: "100%", resizeMode: "cover" },
+  uploadHint: { fontSize: 13, marginTop: 8, fontWeight: "600", textAlign: "center" },
+  removePhotoText: { fontSize: 13, marginTop: 6, fontWeight: "600" },
+  chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 10 },
   chip: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
     borderRadius: 20,
-    backgroundColor: '#F3F4F6',
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderWidth: 1.2,
   },
-  chipActive: { backgroundColor: '#DBEAFE', borderColor: '#2563EB' },
-  chipText: { fontSize: 12, color: '#374151' },
-  chipTextActive: { color: '#1D4ED8', fontWeight: 'bold' },
-  customPhoneRow: { flexDirection: 'row', gap: 8, marginBottom: 12, alignItems: 'center' },
+  chipText: { fontSize: 13 },
+  customPhoneRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 12,
+    alignItems: "center",
+  },
   addSmallBtn: {
-    backgroundColor: '#374151',
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    borderRadius: 8,
-  },
-  switchCard: {
-    backgroundColor: '#F9FAFB',
-    padding: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-    marginVertical: 8,
-  },
-  switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  switchLabel: { fontSize: 13, fontWeight: '600', color: '#1F2937' },
-  saveBtn: {
-    backgroundColor: '#16A34A',
-    paddingVertical: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  saveBtnText: { color: '#FFFFFF', fontWeight: 'bold', fontSize: 15 },
-  deleteFullBtn: {
-    backgroundColor: '#FEE2E2',
+    paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 10,
-    alignItems: 'center',
-    marginTop: 10,
+    borderWidth: 1.2,
   },
-  deleteFullBtnText: { color: '#DC2626', fontWeight: 'bold', fontSize: 14 },
+  saveBtn: {
+    paddingVertical: 15,
+    borderRadius: 12,
+    alignItems: "center",
+    marginTop: 14,
+  },
+  saveBtnText: { fontWeight: "700", fontSize: 16 },
+  deleteFullBtn: {
+    paddingVertical: 13,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    alignItems: "center",
+    marginTop: 12,
+  },
+  deleteFullBtnText: { fontWeight: "700", fontSize: 15 },
   backToListBtn: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#E5E7EB',
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
-    marginBottom: 12,
+    paddingVertical: 7,
+    borderRadius: 8,
+    borderWidth: 1,
+    marginBottom: 14,
   },
-  backToListText: { fontWeight: '600', color: '#111827', fontSize: 13 },
-  helperHeading: { fontSize: 14, fontWeight: '600', color: '#4B5563', marginBottom: 10 },
+  backToListText: { fontWeight: "600", fontSize: 14 },
+  helperHeading: { fontSize: 15, fontWeight: "600", marginBottom: 12 },
   productRowCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: 12,
-    borderRadius: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    marginBottom: 12,
+    gap: 12,
+  },
+  rowThumb: { width: 62, height: 62, borderRadius: 10 },
+  noThumb: { justifyContent: "center", alignItems: "center" },
+  rowTitle: { fontSize: 16, fontWeight: "700" },
+  rowMeta: { fontSize: 14, marginTop: 3 },
+  miniBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+  editLink: { fontWeight: "700", fontSize: 15 },
+  delLink: { fontWeight: "600", fontSize: 14 },
+  catRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1.5,
     marginBottom: 10,
     gap: 12,
   },
-  rowThumb: { width: 58, height: 58, borderRadius: 8, backgroundColor: '#F3F4F6' },
-  noThumb: { justifyContent: 'center', alignItems: 'center' },
-  rowTitle: { fontSize: 15, fontWeight: 'bold', color: '#111827' },
-  rowMeta: { fontSize: 13, color: '#6B7280', marginTop: 2 },
-  miniBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 },
-  tagPill: {
-    fontSize: 11,
-    backgroundColor: '#FEF3C7',
-    color: '#B45309',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-    fontWeight: '600',
-  },
-  editLink: { color: '#2563EB', fontWeight: 'bold', fontSize: 13 },
-  delLink: { color: '#DC2626', fontWeight: '600', fontSize: 12 },
-  catRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: 14,
+  catIconBadge: {
+    width: 40,
+    height: 40,
     borderRadius: 10,
-    marginBottom: 8,
+    borderWidth: 1,
+    justifyContent: "center",
+    alignItems: "center",
   },
   iconOption: {
-    padding: 10,
+    minWidth: 68,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
     borderRadius: 10,
-    backgroundColor: '#F3F4F6',
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+    marginRight: 10,
+    borderWidth: 1.5,
+    justifyContent: "center",
+    alignItems: "center",
   },
-  iconOptionActive: { backgroundColor: '#DBEAFE', borderColor: '#2563EB' },
-  emptyBox: { backgroundColor: '#FFFFFF', padding: 24, borderRadius: 12, alignItems: 'center' },
-  emptyText: { color: '#6B7280', fontSize: 14 },
+  emptyBox: {
+    padding: 28,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    alignItems: "center",
+  },
+  emptyText: { fontSize: 15 },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    justifyContent: 'flex-end',
+    backgroundColor: "rgba(0,0,0,0.55)",
+    justifyContent: "flex-end",
   },
   modalSheet: {
-    backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    padding: 18,
+    borderWidth: 1.5,
+    padding: 20,
+    maxWidth: 680,
+    width: "100%",
+    alignSelf: "center",
   },
   modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 14,
   },
-  modalTitle: { fontSize: 17, fontWeight: 'bold', color: '#111827' },
-  modalClose: { fontSize: 14, color: '#6B7280', fontWeight: 'bold' },
+  modalTitle: { fontSize: 18, fontWeight: "700" },
+  modalClose: { fontSize: 15, fontWeight: "700" },
   modalCatItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingVertical: 14,
     paddingHorizontal: 12,
     borderBottomWidth: 1,
-    borderColor: '#F3F4F6',
     borderRadius: 8,
   },
-  modalCatItemActive: { backgroundColor: '#EFF6FF' },
-  modalCatText: { flex: 1, fontSize: 15, color: '#1F2937' },
+  modalCatText: { flex: 1, fontSize: 16 },
   modalAddCatBtn: {
     marginTop: 14,
-    padding: 12,
-    backgroundColor: '#F3F4F6',
-    borderRadius: 8,
-    alignItems: 'center',
+    padding: 13,
+    borderRadius: 10,
+    borderWidth: 1,
+    alignItems: "center",
   },
-  modalAddCatText: { color: '#2563EB', fontWeight: 'bold', fontSize: 13 },
+  modalAddCatText: { fontWeight: "700", fontSize: 14 },
 });

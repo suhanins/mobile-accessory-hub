@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { useShop } from "../src/context/ShopContext";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -8,16 +7,21 @@ import {
   Image,
   StyleSheet,
   ActivityIndicator,
-} from 'react-native';
-import { productService } from '../services/productService';
-import { COLORS } from '../constants/colors';
-import { getImageUrl } from '../constants/api';
+} from "react-native";
+import { productService } from "../services/productService";
+import { getImageUrl } from "../constants/api";
+import AppIcon from "../src/components/AppIcon";
+import { useAppTheme } from "../src/context/ThemeContext";
 
 export default function ProductsScreen({ route, navigation }) {
+  const { colors, isDark } = useAppTheme();
+  const cardBorder = isDark ? "#0284C7" : colors.border;
+  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+
   const { category } = route.params || {};
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [sortBy, setSortBy] = useState('newest');
+  const [sortBy, setSortBy] = useState("newest");
 
   useEffect(() => {
     fetchProducts();
@@ -30,7 +34,7 @@ export default function ProductsScreen({ route, navigation }) {
         category: category,
         sort: sortBy,
       });
-      setProducts(data);
+      setProducts(Array.isArray(data) ? data : []);
       setLoading(false);
     } catch (err) {
       console.log(err);
@@ -40,37 +44,65 @@ export default function ProductsScreen({ route, navigation }) {
 
   if (loading) {
     return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
+      <View
+        style={[styles.centerContainer, { backgroundColor: colors.background }]}
+      >
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
 
-  // Stock badge: Red = Out, Green = Available
   const getStockBadge = (qty) => {
     const n = Number(qty ?? 0);
-    if (n <= 0) return { label: 'Out of Stock', bg: '#FEE2E2', color: '#DC2626' };
-    return { label: 'In Stock', bg: '#DCFCE7', color: '#16A34A' };
+    if (n <= 0) {
+      return {
+        label: "Out of Stock",
+        bg: colors.dangerSoft,
+        color: colors.danger,
+      };
+    }
+    return {
+      label: "In Stock",
+      bg: colors.badgeBg,
+      color: colors.badgeText,
+    };
   };
 
   const ProductCard = ({ item }) => {
-    const imgUri = getImageUrl(item.image1);
+    const imgUri = item.image1 ? getImageUrl(item.image1) : null;
     const stock = getStockBadge(item.stockQty);
     const displayMrp = item.mrp ?? item.price ?? 0;
 
     return (
       <TouchableOpacity
-        style={styles.productCard}
+        activeOpacity={0.85}
+        style={[
+          styles.productCard,
+          {
+            backgroundColor: colors.surface,
+            borderColor: cardBorder,
+          },
+        ]}
         onPress={() =>
-          navigation.navigate('ProductDetail', { productId: item.id })
+          navigation.navigate("ProductDetail", { productId: item.id })
         }
       >
-        <View style={styles.imageWrapper}>
+        <View
+          style={[styles.imageWrapper, { backgroundColor: colors.surfaceAlt }]}
+        >
           {imgUri ? (
-            <Image source={{ uri: imgUri }} style={styles.productImage} resizeMode="contain" />
+            <Image
+              source={{ uri: imgUri }}
+              style={styles.productImage}
+              resizeMode="contain"
+            />
           ) : (
             <View style={styles.noImage}>
-              <Text style={{ fontSize: 30 }}>📱</Text>
+              <AppIcon
+                name="smartphone"
+                size={32}
+                color={colors.textMuted}
+              />
             </View>
           )}
           <View style={[styles.stockPill, { backgroundColor: stock.bg }]}>
@@ -80,64 +112,106 @@ export default function ProductsScreen({ route, navigation }) {
           </View>
         </View>
 
-        <Text style={styles.productName} numberOfLines={2}>
+        <Text
+          style={[styles.productName, { color: colors.text }]}
+          numberOfLines={2}
+        >
           {item.name}
         </Text>
 
         <View style={styles.priceRow}>
-          <Text style={styles.currentPrice}>MRP: ₹{displayMrp}</Text>
+          <Text style={[styles.currentPrice, { color: colors.primary }]}>
+            MRP: ₹{displayMrp}
+          </Text>
         </View>
-
-        {/* ❌ Rating removed */}
       </TouchableOpacity>
     );
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>{category || 'All Products'}</Text>
-        <Text style={styles.headerSubtitle}>{products.length} products</Text>
+      <View
+        style={[
+          styles.header,
+          {
+            backgroundColor: colors.surface,
+            borderBottomColor: cardBorder,
+          },
+        ]}
+      >
+        <Text style={[styles.headerTitle, { color: colors.text }]}>
+          {category || "All Products"}
+        </Text>
+        <Text
+          style={[styles.headerSubtitle, { color: colors.textSecondary }]}
+        >
+          {products.length} products
+        </Text>
       </View>
 
-      {/* Sort Buttons — ❌ Rating removed */}
-      <View style={styles.sortContainer}>
+      {/* Sort Buttons */}
+      <View
+        style={[
+          styles.sortContainer,
+          {
+            backgroundColor: colors.surface,
+            borderBottomColor: cardBorder,
+          },
+        ]}
+      >
         {[
-          { key: 'newest', label: '🆕 Newest' },
-          { key: 'price-low', label: '💰 Low Price' },
-          { key: 'price-high', label: '💎 High Price' },
-        ].map((option) => (
-          <TouchableOpacity
-            key={option.key}
-            style={[
-              styles.sortButton,
-              {
-                backgroundColor:
-                  sortBy === option.key ? COLORS.primary : COLORS.lightGray,
-              },
-            ]}
-            onPress={() => setSortBy(option.key)}
-          >
-            <Text
+          { key: "newest", label: "Newest" },
+          { key: "price-low", label: "Low Price" },
+          { key: "price-high", label: "High Price" },
+        ].map((option) => {
+          const active = sortBy === option.key;
+          return (
+            <TouchableOpacity
+              key={option.key}
               style={[
-                styles.sortButtonText,
+                styles.sortButton,
                 {
-                  color:
-                    sortBy === option.key ? 'white' : COLORS.textPrimary,
+                  backgroundColor: active
+                    ? colors.primary
+                    : colors.surfaceAlt,
+                  borderColor: active ? colors.primary : cardBorder,
                 },
               ]}
+              onPress={() => setSortBy(option.key)}
             >
-              {option.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
+              <Text
+                style={[
+                  styles.sortButtonText,
+                  {
+                    color: active ? activeBtnText : colors.text,
+                  },
+                ]}
+              >
+                {option.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       {/* Products Grid */}
       {products.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Text style={styles.emptyText}>No products found</Text>
+          <View
+            style={[
+              styles.emptyCard,
+              {
+                backgroundColor: colors.surface,
+                borderColor: cardBorder,
+              },
+            ]}
+          >
+            <AppIcon name="box" size={30} color={colors.primary} />
+            <Text style={[styles.emptyText, { color: colors.text }]}>
+              No products found
+            </Text>
+          </View>
         </View>
       ) : (
         <FlatList
@@ -154,91 +228,101 @@ export default function ProductsScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+  container: { flex: 1 },
   centerContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: COLORS.background,
+    justifyContent: "center",
+    alignItems: "center",
   },
   header: {
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 15,
-    paddingVertical: 15,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderBottomWidth: 1.5,
   },
-  headerTitle: { fontSize: 20, fontWeight: 'bold', color: 'white' },
+  headerTitle: { fontSize: 21, fontWeight: "700" },
   headerSubtitle: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.7)',
+    fontSize: 13,
     marginTop: 4,
   },
   sortContainer: {
-    paddingHorizontal: 15,
+    paddingHorizontal: 16,
     paddingVertical: 10,
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 8,
-    flexWrap: 'wrap',
-    backgroundColor: 'white',
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    flexWrap: "wrap",
+    borderBottomWidth: 1.5,
   },
-  sortButton: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6 },
-  sortButtonText: { fontSize: 12, fontWeight: 'bold' },
+  sortButton: {
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 10,
+    borderWidth: 1.2,
+  },
+  sortButtonText: { fontSize: 14, fontWeight: "700" },
   productCard: {
     flex: 1,
     margin: 8,
-    backgroundColor: 'white',
-    borderRadius: 8,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    borderRadius: 14,
+    overflow: "hidden",
+    borderWidth: 1.5,
   },
   imageWrapper: {
-    width: '100%',
-    height: 150,
-    backgroundColor: '#F9FAFB',
-    position: 'relative',
+    width: "100%",
+    height: 155,
+    position: "relative",
   },
   productImage: {
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
   },
   noImage: {
-    width: '100%',
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
+    width: "100%",
+    height: "100%",
+    justifyContent: "center",
+    alignItems: "center",
   },
   stockPill: {
-    position: 'absolute',
-    top: 6,
-    left: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 5,
+    position: "absolute",
+    top: 8,
+    left: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
   },
-  stockPillText: { fontSize: 9, fontWeight: 'bold' },
+  stockPillText: { fontSize: 10, fontWeight: "700" },
   productName: {
-    fontSize: 13,
-    fontWeight: 'bold',
-    color: COLORS.textPrimary,
-    padding: 10,
-    paddingBottom: 4,
+    fontSize: 15,
+    fontWeight: "700",
+    padding: 12,
+    paddingBottom: 6,
+    lineHeight: 20,
   },
   priceRow: {
-    flexDirection: 'row',
-    paddingHorizontal: 10,
-    paddingBottom: 10,
-    alignItems: 'center',
+    flexDirection: "row",
+    paddingHorizontal: 12,
+    paddingBottom: 12,
+    alignItems: "center",
   },
-  currentPrice: { fontSize: 14, fontWeight: 'bold', color: COLORS.primary },
-  /* ❌ rating style removed */
-  columnWrapper: { paddingHorizontal: 8 },
-  contentContainer: { paddingBottom: 20 },
+  currentPrice: { fontSize: 15, fontWeight: "700" },
+  columnWrapper: {
+    paddingHorizontal: 8,
+    maxWidth: 680,
+    width: "100%",
+    alignSelf: "center",
+  },
+  contentContainer: { paddingTop: 6, paddingBottom: 24 },
   emptyContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
   },
-  emptyText: { fontSize: 16, color: COLORS.textSecondary },
+  emptyCard: {
+    padding: 28,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    alignItems: "center",
+    gap: 12,
+  },
+  emptyText: { fontSize: 17, fontWeight: "700" },
 });

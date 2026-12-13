@@ -16,6 +16,8 @@ import * as ImagePicker from "expo-image-picker";
 import * as FileSystem from "expo-file-system/legacy";
 import { BACKEND_URL } from "../api/config";
 import { useShop } from "../context/ShopContext";
+import AppIcon from "../components/AppIcon";
+import { useAppTheme } from "../context/ThemeContext";
 
 const REASONS = [
   "Defective Product",
@@ -26,12 +28,6 @@ const REASONS = [
   "Other",
 ];
 
-const REQUEST_STATUS = {
-  submitted: { label: "Waiting for shop review", color: "#F79009", bg: "#FFFAEB" },
-  approved: { label: "Approved", color: "#12B76A", bg: "#ECFDF3" },
-  rejected: { label: "Rejected", color: "#D92D20", bg: "#FEF3F2" },
-};
-
 function notify(title, message) {
   if (Platform.OS === "web") {
     window.alert(`${title}\n\n${message}`);
@@ -40,15 +36,15 @@ function notify(title, message) {
   Alert.alert(title, message);
 }
 
-// Orders from MySQL store items as TEXT. This handles text, lists, and itemsJson safely.
 function itemsText(order) {
   if (Array.isArray(order.items)) return order.items.join(", ");
-  if (typeof order.items === "string" && order.items.trim() !== "") return order.items;
+  if (typeof order.items === "string" && order.items.trim() !== "")
+    return order.items;
   if (order.itemsJson) {
     try {
       const arr = JSON.parse(order.itemsJson);
       if (Array.isArray(arr)) {
-        return arr.map((i) => `${i.name} Ã—${i.quantity}`).join(", ");
+        return arr.map((i) => `${i.name} × ${i.quantity}`).join(", ");
       }
     } catch (e) {
       // ignore and fall through
@@ -74,13 +70,22 @@ async function imageToBase64(uri) {
 }
 
 export default function ReturnScreen({ route, navigation }) {
+  const { colors, isDark } = useAppTheme();
+  const cardBorder = isDark ? "#0284C7" : colors.border;
+  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+
   const { customer, orders } = useShop();
 
-  const deliveredOrders = (orders || []).filter((o) => o.status === "delivered");
+  const deliveredOrders = (orders || []).filter(
+    (o) => o.status === "delivered"
+  );
   const preselectId = route.params?.orderId ?? null;
 
   const [selectedOrderId, setSelectedOrderId] = useState(() => {
-    if (preselectId != null && deliveredOrders.some((o) => o.id === preselectId)) {
+    if (
+      preselectId != null &&
+      deliveredOrders.some((o) => o.id === preselectId)
+    ) {
       return preselectId;
     }
     return deliveredOrders.length > 0 ? deliveredOrders[0].id : null;
@@ -94,6 +99,24 @@ export default function ReturnScreen({ route, navigation }) {
 
   const [myRequests, setMyRequests] = useState([]);
   const [reqLoading, setReqLoading] = useState(true);
+
+  const REQUEST_STATUS_THEME = {
+    submitted: {
+      label: "Waiting for shop review",
+      color: isDark ? "#FACC15" : "#B45309",
+      bg: isDark ? "rgba(250, 204, 21, 0.14)" : "#FEF3C7",
+    },
+    approved: {
+      label: "Approved",
+      color: colors.badgeText,
+      bg: colors.badgeBg,
+    },
+    rejected: {
+      label: "Rejected",
+      color: colors.danger,
+      bg: colors.dangerSoft,
+    },
+  };
 
   const loadRequests = useCallback(async () => {
     if (!customer?.token) {
@@ -155,7 +178,10 @@ export default function ReturnScreen({ route, navigation }) {
 
   const handleSubmit = async () => {
     if (!customer?.token) {
-      notify("Please wait", "Your account is still loading. Try again in a moment.");
+      notify(
+        "Please wait",
+        "Your account is still loading. Try again in a moment."
+      );
       return;
     }
     if (!selectedOrderId) {
@@ -163,7 +189,10 @@ export default function ReturnScreen({ route, navigation }) {
       return;
     }
     if (!reason) {
-      notify("Choose the issue", "Please tap the reason that matches your problem.");
+      notify(
+        "Choose the issue",
+        "Please tap the reason that matches your problem."
+      );
       return;
     }
 
@@ -214,25 +243,85 @@ export default function ReturnScreen({ route, navigation }) {
   // ---------- success view ----------
   if (successInfo) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
         <ScrollView contentContainerStyle={styles.box}>
-          <View style={styles.successCard}>
-            <Text style={styles.successIcon}>âœ…</Text>
-            <Text style={styles.successTitle}>
-              {successInfo.actionType === "exchange" ? "Exchange request sent" : "Return request sent"}
+          <View
+            style={[
+              styles.successCard,
+              {
+                backgroundColor: colors.surface,
+                borderColor: cardBorder,
+              },
+            ]}
+          >
+            <View
+              style={[
+                styles.successCircle,
+                {
+                  backgroundColor: colors.badgeBg,
+                  borderColor: colors.primary,
+                },
+              ]}
+            >
+              <Text style={[styles.successTick, { color: colors.primary }]}>
+                ✓
+              </Text>
+            </View>
+            <Text style={[styles.successTitle, { color: colors.primary }]}>
+              {successInfo.actionType === "exchange"
+                ? "Exchange Request Sent"
+                : "Return Request Sent"}
             </Text>
-            <Text style={styles.successBody}>
-              Order {successInfo.orderCode} Â· Reason: {successInfo.reason}
+            <Text style={[styles.successBody, { color: colors.text }]}>
+              Order {successInfo.orderCode} · Reason: {successInfo.reason}
             </Text>
-            <Text style={styles.pendingBadge}>Waiting for shop review</Text>
-            <Text style={styles.muted}>
-              The shop will approve or reject it. You will see the decision below and in Notifications.
+            <View
+              style={[
+                styles.pendingBadge,
+                { backgroundColor: REQUEST_STATUS_THEME.submitted.bg },
+              ]}
+            >
+              <Text
+                style={{
+                  color: REQUEST_STATUS_THEME.submitted.color,
+                  fontWeight: "700",
+                  fontSize: 13,
+                }}
+              >
+                Waiting for shop review
+              </Text>
+            </View>
+            <Text
+              style={[
+                styles.muted,
+                {
+                  color: colors.textSecondary,
+                  textAlign: "center",
+                  marginTop: 12,
+                },
+              ]}
+            >
+              The shop will approve or reject it. You will see the decision
+              below and in Notifications.
             </Text>
-            <TouchableOpacity style={styles.primaryBtn} onPress={() => navigation.navigate("Notifications")}>
-              <Text style={styles.primaryBtnText}>Open Notifications</Text>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+              onPress={() => navigation.navigate("Notifications")}
+            >
+              <Text style={[styles.primaryBtnText, { color: activeBtnText }]}>
+                Open Notifications
+              </Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.secondaryBtn} onPress={() => setSuccessInfo(null)}>
-              <Text style={styles.secondaryBtnText}>Back to my requests</Text>
+            <TouchableOpacity
+              style={styles.secondaryBtn}
+              onPress={() => setSuccessInfo(null)}
+            >
+              <Text
+                style={[styles.secondaryBtnText, { color: colors.primary }]}
+              >
+                Back to my requests
+              </Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -242,145 +331,407 @@ export default function ReturnScreen({ route, navigation }) {
 
   // ---------- main form ----------
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.box}>
-        <Text style={styles.title}>Return / Exchange</Text>
-        <Text style={styles.muted}>Only delivered orders can be returned or exchanged.</Text>
+        <Text style={[styles.title, { color: colors.text }]}>
+          Return / Exchange
+        </Text>
+        <Text style={[styles.muted, { color: colors.textSecondary }]}>
+          Only delivered orders can be returned or exchanged.
+        </Text>
 
         {deliveredOrders.length === 0 ? (
-          <View style={styles.card}>
-            <Text style={styles.body}>You have no delivered orders yet.</Text>
+          <View
+            style={[
+              styles.card,
+              {
+                backgroundColor: colors.surface,
+                borderColor: cardBorder,
+              },
+            ]}
+          >
+            <Text style={[styles.body, { color: colors.textSecondary }]}>
+              You have no delivered orders yet.
+            </Text>
           </View>
         ) : (
           <>
-            <Text style={styles.sectionLabel}>1. Select the order</Text>
+            <Text
+              style={[styles.sectionLabel, { color: colors.textSecondary }]}
+            >
+              1. Select the order
+            </Text>
             {deliveredOrders.map((order) => {
               const selected = selectedOrderId === order.id;
               return (
                 <TouchableOpacity
                   key={String(order.id)}
-                  style={[styles.orderCard, selected && styles.orderCardSelected]}
+                  activeOpacity={0.85}
+                  style={[
+                    styles.orderCard,
+                    {
+                      backgroundColor: selected
+                        ? colors.primarySoft
+                        : colors.surface,
+                      borderColor: selected ? colors.primary : cardBorder,
+                    },
+                  ]}
                   onPress={() => setSelectedOrderId(order.id)}
                 >
                   <View style={styles.rowBetween}>
-                    <Text style={styles.orderCode}>
-                      {selected ? "ðŸ”˜" : "âšª"} {order.orderCode}
+                    <View style={styles.radioRow}>
+                      <View
+                        style={[
+                          styles.radioOuter,
+                          {
+                            borderColor: selected
+                              ? colors.primary
+                              : colors.textMuted,
+                          },
+                        ]}
+                      >
+                        {selected && (
+                          <View
+                            style={[
+                              styles.radioInner,
+                              { backgroundColor: colors.primary },
+                            ]}
+                          />
+                        )}
+                      </View>
+                      <Text style={[styles.orderCode, { color: colors.text }]}>
+                        {order.orderCode}
+                      </Text>
+                    </View>
+                    <Text
+                      style={[
+                        styles.priceText,
+                        { color: colors.primary },
+                      ]}
+                    >
+                      ₹{order.total}
                     </Text>
-                    <Text style={styles.body}>â‚¹{order.total}</Text>
                   </View>
-                  <Text style={styles.body}>{itemsText(order)}</Text>
-                  <Text style={styles.muted}>Ordered on {order.orderDate}</Text>
-                </TouchableOpacity>
-              );
-            })}
-
-            <Text style={styles.sectionLabel}>2. What do you want?</Text>
-            <View style={styles.rowGap}>
-              <TouchableOpacity
-                style={[styles.choiceBtn, actionType === "return" && styles.choiceBtnActive]}
-                onPress={() => setActionType("return")}
-              >
-                <Text style={[styles.choiceText, actionType === "return" && styles.choiceTextActive]}>
-                  ðŸ“¦ Return
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.choiceBtn, actionType === "exchange" && styles.choiceBtnActive]}
-                onPress={() => setActionType("exchange")}
-              >
-                <Text style={[styles.choiceText, actionType === "exchange" && styles.choiceTextActive]}>
-                  ðŸ”„ Exchange
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            <Text style={styles.sectionLabel}>3. What is the issue? (tap one)</Text>
-            {REASONS.map((r) => {
-              const selected = reason === r;
-              return (
-                <TouchableOpacity
-                  key={r}
-                  style={[styles.reasonCard, selected && styles.reasonCardSelected]}
-                  onPress={() => setReason(r)}
-                >
-                  <Text style={[styles.body, selected && styles.reasonTextSelected]}>
-                    {selected ? "ðŸ”˜" : "âšª"} {r}
+                  <Text style={[styles.body, { color: colors.text }]}>
+                    {itemsText(order)}
+                  </Text>
+                  <Text
+                    style={[styles.muted, { color: colors.textSecondary }]}
+                  >
+                    Ordered on {order.orderDate}
                   </Text>
                 </TouchableOpacity>
               );
             })}
 
-            <Text style={styles.sectionLabel}>4. Tell us more (optional)</Text>
+            <Text
+              style={[styles.sectionLabel, { color: colors.textSecondary }]}
+            >
+              2. What do you want?
+            </Text>
+            <View style={styles.rowGap}>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={[
+                  styles.choiceBtn,
+                  {
+                    backgroundColor:
+                      actionType === "return"
+                        ? colors.primary
+                        : colors.surface,
+                    borderColor:
+                      actionType === "return" ? colors.primary : cardBorder,
+                  },
+                ]}
+                onPress={() => setActionType("return")}
+              >
+                <Text
+                  style={[
+                    styles.choiceText,
+                    {
+                      color:
+                        actionType === "return"
+                          ? activeBtnText
+                          : colors.text,
+                    },
+                  ]}
+                >
+                  Return
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={[
+                  styles.choiceBtn,
+                  {
+                    backgroundColor:
+                      actionType === "exchange"
+                        ? colors.primary
+                        : colors.surface,
+                    borderColor:
+                      actionType === "exchange" ? colors.primary : cardBorder,
+                  },
+                ]}
+                onPress={() => setActionType("exchange")}
+              >
+                <Text
+                  style={[
+                    styles.choiceText,
+                    {
+                      color:
+                        actionType === "exchange"
+                          ? activeBtnText
+                          : colors.text,
+                    },
+                  ]}
+                >
+                  Exchange
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text
+              style={[styles.sectionLabel, { color: colors.textSecondary }]}
+            >
+              3. What is the issue? (tap one)
+            </Text>
+            {REASONS.map((r) => {
+              const selected = reason === r;
+              return (
+                <TouchableOpacity
+                  key={r}
+                  activeOpacity={0.85}
+                  style={[
+                    styles.reasonCard,
+                    {
+                      backgroundColor: selected
+                        ? colors.primarySoft
+                        : colors.surface,
+                      borderColor: selected ? colors.primary : cardBorder,
+                    },
+                  ]}
+                  onPress={() => setReason(r)}
+                >
+                  <View style={styles.radioRow}>
+                    <View
+                      style={[
+                        styles.radioOuter,
+                        {
+                          borderColor: selected
+                            ? colors.primary
+                            : colors.textMuted,
+                        },
+                      ]}
+                    >
+                      {selected && (
+                        <View
+                          style={[
+                            styles.radioInner,
+                            { backgroundColor: colors.primary },
+                          ]}
+                        />
+                      )}
+                    </View>
+                    <Text
+                      style={[
+                        styles.reasonText,
+                        {
+                          color: selected ? colors.primary : colors.text,
+                          fontWeight: selected ? "700" : "500",
+                        },
+                      ]}
+                    >
+                      {r}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+
+            <Text
+              style={[styles.sectionLabel, { color: colors.textSecondary }]}
+            >
+              4. Tell us more (optional)
+            </Text>
             <TextInput
-              style={styles.detailsInput}
+              style={[
+                styles.detailsInput,
+                {
+                  backgroundColor: colors.inputBg,
+                  borderColor: cardBorder,
+                  color: colors.text,
+                },
+              ]}
               placeholder="Describe the problem in a few words..."
-              placeholderTextColor="#98A2B3"
+              placeholderTextColor={colors.textMuted}
               value={details}
               onChangeText={setDetails}
               multiline
               maxLength={1000}
             />
 
-            <Text style={styles.sectionLabel}>5. Photo of the product (optional)</Text>
+            <Text
+              style={[styles.sectionLabel, { color: colors.textSecondary }]}
+            >
+              5. Photo of the product (optional)
+            </Text>
             <View style={styles.rowGap}>
-              <TouchableOpacity style={styles.photoBtn} onPress={pickFromGallery}>
-                <Text style={styles.photoBtnText}>ðŸ“ Gallery</Text>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={[
+                  styles.photoBtn,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: cardBorder,
+                  },
+                ]}
+                onPress={pickFromGallery}
+              >
+                <AppIcon name="image" size={18} color={colors.primary} />
+                <Text style={[styles.photoBtnText, { color: colors.primary }]}>
+                  Gallery
+                </Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.photoBtn} onPress={takeWithCamera}>
-                <Text style={styles.photoBtnText}>ðŸ“· Camera</Text>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={[
+                  styles.photoBtn,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: cardBorder,
+                  },
+                ]}
+                onPress={takeWithCamera}
+              >
+                <AppIcon name="camera" size={18} color={colors.primary} />
+                <Text style={[styles.photoBtnText, { color: colors.primary }]}>
+                  Camera
+                </Text>
               </TouchableOpacity>
             </View>
 
             {photo ? (
               <View style={styles.previewBox}>
-                <Image source={{ uri: photo.uri }} style={styles.previewImage} />
+                <Image
+                  source={{ uri: photo.uri }}
+                  style={[
+                    styles.previewImage,
+                    {
+                      backgroundColor: colors.surfaceAlt,
+                      borderColor: cardBorder,
+                    },
+                  ]}
+                />
                 <TouchableOpacity onPress={() => setPhoto(null)}>
-                  <Text style={styles.removePhoto}>âœ• Remove photo</Text>
+                  <Text
+                    style={[styles.removePhoto, { color: colors.danger }]}
+                  >
+                    Remove photo
+                  </Text>
                 </TouchableOpacity>
               </View>
             ) : (
-              <Text style={styles.muted}>A photo helps the shop decide faster.</Text>
+              <Text style={[styles.muted, { color: colors.textSecondary }]}>
+                A photo helps the shop decide faster.
+              </Text>
             )}
 
             <TouchableOpacity
-              style={[styles.submitBtn, (!selectedOrderId || !reason || submitting) && styles.disabled]}
+              activeOpacity={0.85}
+              style={[
+                styles.submitBtn,
+                {
+                  backgroundColor:
+                    !selectedOrderId || !reason || submitting
+                      ? colors.surfaceAlt
+                      : colors.primary,
+                },
+              ]}
               disabled={!selectedOrderId || !reason || submitting}
               onPress={handleSubmit}
             >
-              <Text style={styles.submitBtnText}>
+              <Text
+                style={[
+                  styles.submitBtnText,
+                  {
+                    color:
+                      !selectedOrderId || !reason || submitting
+                        ? colors.textMuted
+                        : activeBtnText,
+                  },
+                ]}
+              >
                 {submitting
                   ? "Sending..."
-                  : `Submit ${actionType === "exchange" ? "Exchange" : "Return"} Request`}
+                  : `Submit ${
+                      actionType === "exchange" ? "Exchange" : "Return"
+                    } Request`}
               </Text>
             </TouchableOpacity>
           </>
         )}
 
-        <Text style={styles.sectionLabel}>My requests</Text>
+        <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
+          My requests
+        </Text>
         {reqLoading ? (
-          <ActivityIndicator color="#2457C5" />
+          <ActivityIndicator color={colors.primary} />
         ) : myRequests.length === 0 ? (
-          <Text style={styles.muted}>You have not requested any return or exchange yet.</Text>
+          <Text style={[styles.muted, { color: colors.textSecondary }]}>
+            You have not requested any return or exchange yet.
+          </Text>
         ) : (
           myRequests.map((r) => {
-            const cfg = REQUEST_STATUS[r.status] || REQUEST_STATUS.submitted;
+            const cfg =
+              REQUEST_STATUS_THEME[r.status] || REQUEST_STATUS_THEME.submitted;
             return (
-              <View key={String(r.id)} style={styles.card}>
+              <View
+                key={String(r.id)}
+                style={[
+                  styles.card,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: cardBorder,
+                  },
+                ]}
+              >
                 <View style={styles.rowBetween}>
-                  <Text style={styles.orderCode}>
-                    {r.actionType === "exchange" ? "ðŸ”„ Exchange" : "ðŸ“¦ Return"} Â· {r.orderCode}
+                  <Text style={[styles.orderCode, { color: colors.text }]}>
+                    {r.actionType === "exchange" ? "Exchange" : "Return"} ·{" "}
+                    {r.orderCode}
                   </Text>
                   <View style={[styles.badge, { backgroundColor: cfg.bg }]}>
-                    <Text style={[styles.badgeText, { color: cfg.color }]}>{cfg.label}</Text>
+                    <Text style={[styles.badgeText, { color: cfg.color }]}>
+                      {cfg.label}
+                    </Text>
                   </View>
                 </View>
-                <Text style={styles.body}>Reason: {r.reason}</Text>
-                {r.details ? <Text style={styles.muted}>{r.details}</Text> : null}
-                {r.hasPhoto ? (
-                  <Image source={{ uri: BACKEND_URL + r.photoUrl }} style={styles.requestThumb} />
+                <Text style={[styles.body, { color: colors.text }]}>
+                  Reason: {r.reason}
+                </Text>
+                {r.details ? (
+                  <Text
+                    style={[styles.muted, { color: colors.textSecondary }]}
+                  >
+                    {r.details}
+                  </Text>
                 ) : null}
-                {r.adminNote ? <Text style={styles.adminNote}>Shop note: {r.adminNote}</Text> : null}
-                <Text style={styles.muted}>Requested on {r.requestDate}</Text>
+                {r.hasPhoto ? (
+                  <Image
+                    source={{ uri: BACKEND_URL + r.photoUrl }}
+                    style={styles.requestThumb}
+                  />
+                ) : null}
+                {r.adminNote ? (
+                  <Text
+                    style={[styles.adminNote, { color: colors.primary }]}
+                  >
+                    Shop note: {r.adminNote}
+                  </Text>
+                ) : null}
+                <Text style={[styles.muted, { color: colors.textMuted }]}>
+                  Requested on {r.requestDate}
+                </Text>
               </View>
             );
           })
@@ -391,121 +742,154 @@ export default function ReturnScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#F1F3F6" },
-  box: { padding: 16, paddingBottom: 40 },
-  title: { fontSize: 24, fontWeight: "700", color: "#212121" },
-  muted: { marginTop: 4, fontSize: 13, color: "#667085" },
-  body: { fontSize: 14, color: "#475467", marginTop: 4 },
+  safe: { flex: 1 },
+  box: {
+    padding: 16,
+    paddingBottom: 42,
+    maxWidth: 680,
+    width: "100%",
+    alignSelf: "center",
+  },
+  title: { fontSize: 23, fontWeight: "700" },
+  muted: { marginTop: 4, fontSize: 14, lineHeight: 20 },
+  body: { fontSize: 15, marginTop: 6, lineHeight: 21 },
   sectionLabel: {
-    marginTop: 18,
+    marginTop: 20,
     marginBottom: 8,
     fontSize: 13,
     fontWeight: "700",
-    color: "#667085",
     textTransform: "uppercase",
+    letterSpacing: 0.4,
   },
-  card: { backgroundColor: "#FFFFFF", borderRadius: 10, padding: 14, marginTop: 10 },
+  card: {
+    borderRadius: 16,
+    borderWidth: 1.5,
+    padding: 16,
+    marginTop: 10,
+  },
   orderCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 10,
-    padding: 14,
-    marginBottom: 8,
-    borderWidth: 2,
-    borderColor: "#D0D5DD",
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 10,
+    borderWidth: 1.5,
   },
-  orderCardSelected: { borderColor: "#2457C5", backgroundColor: "#EFF4FF" },
-  rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  orderCode: { fontSize: 16, fontWeight: "700", color: "#212121" },
-  rowGap: { flexDirection: "row", gap: 8 },
-  choiceBtn: {
-    flex: 1,
-    padding: 14,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: "#D0D5DD",
-    backgroundColor: "#FFFFFF",
+  rowBetween: {
+    flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
   },
-  choiceBtnActive: { borderColor: "#2457C5", backgroundColor: "#2457C5" },
-  choiceText: { fontSize: 14, fontWeight: "700", color: "#475467" },
-  choiceTextActive: { color: "#FFFFFF" },
-  reasonCard: {
-    padding: 14,
+  radioRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  radioOuter: {
+    width: 20,
+    height: 20,
     borderRadius: 10,
+    borderWidth: 2,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  radioInner: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
+  orderCode: { fontSize: 16, fontWeight: "700" },
+  priceText: { fontSize: 16, fontWeight: "700" },
+  rowGap: { flexDirection: "row", gap: 10 },
+  choiceBtn: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: "#D0D5DD",
-    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+  },
+  choiceText: { fontSize: 15, fontWeight: "700" },
+  reasonCard: {
+    padding: 15,
+    borderRadius: 12,
+    borderWidth: 1.5,
     marginBottom: 8,
   },
-  reasonCardSelected: { borderColor: "#2457C5", backgroundColor: "#EFF4FF" },
-  reasonTextSelected: { color: "#2457C5", fontWeight: "700" },
+  reasonText: { fontSize: 15 },
   detailsInput: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#D0D5DD",
-    padding: 12,
-    minHeight: 80,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    padding: 13,
+    minHeight: 84,
     textAlignVertical: "top",
-    fontSize: 14,
-    color: "#212121",
+    fontSize: 16,
+    outlineStyle: "none",
   },
   photoBtn: {
     flex: 1,
-    padding: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "#2457C5",
-    backgroundColor: "#FFFFFF",
+    flexDirection: "row",
+    justifyContent: "center",
     alignItems: "center",
-  },
-  photoBtnText: { color: "#2457C5", fontWeight: "700" },
-  previewBox: { alignItems: "center", marginTop: 12 },
-  previewImage: { width: 200, height: 150, borderRadius: 8, backgroundColor: "#E4E7EC" },
-  removePhoto: { marginTop: 8, color: "#D92D20", fontWeight: "700" },
-  submitBtn: {
-    marginTop: 20,
-    padding: 16,
-    borderRadius: 10,
-    alignItems: "center",
-    backgroundColor: "#12B76A",
-  },
-  disabled: { backgroundColor: "#AAB4C5" },
-  submitBtnText: { color: "#FFFFFF", fontWeight: "700", fontSize: 16 },
-  successCard: {
-    backgroundColor: "#FFFFFF",
+    gap: 8,
+    paddingVertical: 13,
     borderRadius: 12,
-    padding: 20,
+    borderWidth: 1.5,
+  },
+  photoBtnText: { fontWeight: "700", fontSize: 15 },
+  previewBox: { alignItems: "center", marginTop: 12 },
+  previewImage: {
+    width: 200,
+    height: 150,
+    borderRadius: 10,
+    borderWidth: 1.2,
+  },
+  removePhoto: { marginTop: 8, fontWeight: "700", fontSize: 14 },
+  submitBtn: {
+    marginTop: 22,
+    paddingVertical: 16,
+    borderRadius: 12,
+    alignItems: "center",
+  },
+  submitBtnText: { fontWeight: "700", fontSize: 16 },
+  successCard: {
+    borderRadius: 16,
+    borderWidth: 1.5,
+    padding: 24,
     alignItems: "center",
     marginTop: 20,
   },
-  successIcon: { fontSize: 52 },
-  successTitle: { marginTop: 10, fontSize: 20, fontWeight: "700", color: "#12B76A" },
-  successBody: { marginTop: 8, fontSize: 14, color: "#475467", textAlign: "center" },
-  pendingBadge: {
-    marginTop: 10,
-    backgroundColor: "#FFFAEB",
-    color: "#B54708",
+  successCircle: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    borderWidth: 3,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  successTick: { fontSize: 46, fontWeight: "700", lineHeight: 54 },
+  successTitle: {
+    marginTop: 14,
+    fontSize: 21,
     fontWeight: "700",
-    paddingHorizontal: 12,
+    textAlign: "center",
+  },
+  successBody: { marginTop: 8, fontSize: 15, textAlign: "center" },
+  pendingBadge: {
+    marginTop: 12,
+    paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 8,
-    overflow: "hidden",
-    fontSize: 13,
   },
   primaryBtn: {
-    marginTop: 18,
+    marginTop: 20,
     alignSelf: "stretch",
-    padding: 14,
-    borderRadius: 10,
-    backgroundColor: "#2457C5",
+    paddingVertical: 15,
+    borderRadius: 12,
     alignItems: "center",
   },
-  primaryBtnText: { color: "#FFFFFF", fontWeight: "700" },
-  secondaryBtn: { marginTop: 10, padding: 12, alignItems: "center" },
-  secondaryBtnText: { color: "#2457C5", fontWeight: "700" },
-  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6 },
-  badgeText: { fontSize: 11, fontWeight: "700" },
-  requestThumb: { width: 120, height: 90, borderRadius: 8, marginTop: 8 },
-  adminNote: { marginTop: 6, fontSize: 13, color: "#212121", fontWeight: "600" },
+  primaryBtnText: { fontWeight: "700", fontSize: 16 },
+  secondaryBtn: { marginTop: 12, padding: 12, alignItems: "center" },
+  secondaryBtnText: { fontWeight: "700", fontSize: 15 },
+  badge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
+  badgeText: { fontSize: 12, fontWeight: "700" },
+  requestThumb: { width: 120, height: 90, borderRadius: 8, marginTop: 10 },
+  adminNote: { marginTop: 8, fontSize: 14, fontWeight: "700" },
 });

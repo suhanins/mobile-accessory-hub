@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Alert,
   FlatList,
   KeyboardAvoidingView,
   Platform,
@@ -13,6 +14,8 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL } from "../../constants/api";
+import AppIcon from "../components/AppIcon";
+import { useAppTheme } from "../context/ThemeContext";
 
 const QUICK = [
   "When will my order arrive?",
@@ -65,8 +68,27 @@ const WELCOME_MSG = {
   createdAt: new Date().toISOString(),
 };
 
+async function getStoredUserId() {
+  for (const key of ["user", "userData", "customer", "currentUser"]) {
+    const raw = await AsyncStorage.getItem(key);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        const uid = parsed?.id || parsed?.userId || parsed?.user?.id;
+        if (uid) return uid;
+      } catch {}
+    }
+  }
+  const directId = await AsyncStorage.getItem("userId");
+  return directId ? Number(directId) : null;
+}
+
 export default function ChatScreen({ navigation }) {
-  const [messages, setMessages] = useState([]);
+  const { colors, isDark } = useAppTheme();
+  const cardBorder = isDark ? "#0284C7" : colors.border;
+  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+
+  const [messages, setMessages] = useState([WELCOME_MSG]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(true);
   const [typing, setTyping] = useState(false);
@@ -75,9 +97,7 @@ export default function ChatScreen({ navigation }) {
 
   const load = useCallback(async () => {
     try {
-      const s = await AsyncStorage.getItem("user");
-      const u = s ? JSON.parse(s) : {};
-      const uid = u.id || u.userId;
+      const uid = await getStoredUserId();
       userIdRef.current = uid;
       if (!uid) {
         setMessages([WELCOME_MSG]);
@@ -97,29 +117,58 @@ export default function ChatScreen({ navigation }) {
 
   useEffect(() => {
     load();
-    const unsub = navigation.addListener("focus", load);
+    const unsub = navigation?.addListener?.("focus", load);
     return unsub;
   }, [load, navigation]);
 
   const postMessage = async (payload) => {
-    const res = await fetch(`${API_BASE_URL}/api/chat/send`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    return res.ok ? await res.json() : null;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/chat/send`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        console.log("Chat send failed:", res.status, errText);
+        return null;
+      }
+      return await res.json();
+    } catch (e) {
+      console.log("Chat network error:", e);
+      return null;
+    }
   };
 
   const sendText = async (text) => {
     const clean = (text || "").trim();
-    const uid = userIdRef.current;
-    if (!clean || !uid) return;
-    setInput("");
+    if (!clean) return;
 
+    let uid = userIdRef.current || (await getStoredUserId());
+    userIdRef.current = uid;
+
+    if (!uid) {
+      if (Platform.OS === "web") {
+        window.alert("Login Required: Customer ID not found. Please log out and log in again.");
+      } else {
+        Alert.alert("Login Required", "Customer ID not found. Please log out and log in again.");
+      }
+      return;
+    }
+
+    setInput("");
     const botAnswer = getBotReply(clean);
     const needsReply = !botAnswer;
 
-    // 1. Save customer message to backend
+    const tempId = `temp-${Date.now()}`;
+    const optimisticMsg = {
+      id: tempId,
+      sender: "customer",
+      text: clean,
+      createdAt: new Date().toISOString(),
+    };
+    setMessages((prev) => [...prev.filter((m) => m.id !== "welcome"), optimisticMsg]);
+
     const savedCustomerMsg = await postMessage({
       userId: uid,
       sender: "customer",
@@ -129,7 +178,7 @@ export default function ChatScreen({ navigation }) {
     });
 
     if (savedCustomerMsg) {
-      setMessages((prev) => [...prev.filter((m) => m.id !== "welcome"), savedCustomerMsg]);
+      setMessages((prev) => prev.map((m) => (m.id === tempId ? savedCustomerMsg : m)));
     }
 
     setTyping(true);
@@ -138,7 +187,6 @@ export default function ChatScreen({ navigation }) {
         botAnswer ||
         "Thank you for your message. The shop owner has been notified and will reply here soon. Please check this chat after some time.";
 
-      // 2. Save bot response to backend
       const savedBotMsg = await postMessage({
         userId: uid,
         sender: "bot",
@@ -149,9 +197,15 @@ export default function ChatScreen({ navigation }) {
         replyToText: clean,
       });
 
-      if (savedBotMsg) {
-        setMessages((prev) => [...prev, savedBotMsg]);
-      }
+      const botDisplayMsg = savedBotMsg || {
+        id: `bot-${Date.now()}`,
+        sender: "bot",
+        text: replyText,
+        replyToText: clean,
+        createdAt: new Date().toISOString(),
+      };
+
+      setMessages((prev) => [...prev, botDisplayMsg]);
       setTyping(false);
       setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 250);
     }, 600);
@@ -162,24 +216,79 @@ export default function ChatScreen({ navigation }) {
     const isBot = item.sender === "bot";
     return (
       <View style={[styles.row, isCustomer ? styles.rowRight : styles.rowLeft]}>
-        <View style={[styles.bubble, isCustomer ? styles.me : styles.other]}>
-          {!isCustomer && <Text style={styles.who}>{isBot ? "🤖 Auto-reply" : "🏪 Shop Owner"}</Text>}
+        <View
+          style={[
+            styles.bubble,
+            isCustomer
+              ? {
+                  backgroundColor: colors.primary,
+                  borderBottomRightRadius: 4,
+                }
+              : {
+                  backgroundColor: colors.surface,
+                  borderColor: cardBorder,
+                  borderWidth: 1.5,
+                  borderBottomLeftRadius: 4,
+                },
+          ]}
+        >
+          {!isCustomer && (
+            <Text style={[styles.who, { color: colors.primary }]}>
+              {isBot ? "Auto-reply" : "Shop Owner"}
+            </Text>
+          )}
           {item.replyToText ? (
-            <View style={styles.quoteBox}>
-              <Text style={styles.quoteText} numberOfLines={2}>
-                ↩ {item.replyToText}
+            <View
+              style={[
+                styles.quoteBox,
+                {
+                  backgroundColor: isCustomer
+                    ? "rgba(0,0,0,0.12)"
+                    : colors.surfaceAlt,
+                  borderLeftColor: isCustomer ? activeBtnText : colors.primary,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.quoteText,
+                  { color: isCustomer ? activeBtnText : colors.textSecondary },
+                ]}
+                numberOfLines={2}
+              >
+                {item.replyToText}
               </Text>
             </View>
           ) : null}
-          <Text style={[styles.text, isCustomer ? styles.textMe : styles.textOther]}>{item.text}</Text>
-          <Text style={[styles.time, isCustomer ? styles.timeMe : styles.timeOther]}>{timeOf(item)}</Text>
+          <Text
+            style={[
+              styles.text,
+              { color: isCustomer ? activeBtnText : colors.text },
+            ]}
+          >
+            {item.text}
+          </Text>
+          <Text
+            style={[
+              styles.time,
+              {
+                color: isCustomer
+                  ? isDark
+                    ? "rgba(11,17,32,0.75)"
+                    : "rgba(255,255,255,0.8)"
+                  : colors.textMuted,
+              },
+            ]}
+          >
+            {timeOf(item)}
+          </Text>
         </View>
       </View>
     );
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -187,8 +296,20 @@ export default function ChatScreen({ navigation }) {
       >
         {loading ? (
           <View style={styles.center}>
-            <Text style={{ fontSize: 40 }}>💬</Text>
-            <Text style={styles.muted}>Loading...</Text>
+            <View
+              style={[
+                styles.loadingIconBox,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: cardBorder,
+                },
+              ]}
+            >
+              <AppIcon name="chat" size={28} color={colors.primary} />
+            </View>
+            <Text style={[styles.muted, { color: colors.textSecondary }]}>
+              Loading messages...
+            </Text>
           </View>
         ) : (
           <FlatList
@@ -196,38 +317,109 @@ export default function ChatScreen({ navigation }) {
             data={messages}
             keyExtractor={(m) => String(m.id)}
             renderItem={renderItem}
-            contentContainerStyle={{ padding: 12 }}
-            onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
-            ListFooterComponent={typing ? <Text style={styles.typing}>Shop is typing...</Text> : null}
+            contentContainerStyle={styles.listContent}
+            onContentSizeChange={() =>
+              listRef.current?.scrollToEnd({ animated: false })
+            }
+            ListFooterComponent={
+              typing ? (
+                <Text style={[styles.typing, { color: colors.textSecondary }]}>
+                  Shop is typing...
+                </Text>
+              ) : null
+            }
           />
         )}
-        <View style={styles.quickBox}>
-          <Text style={styles.quickTitle}>Tap a question:</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12 }}>
-            {QUICK.map((q) => (
-              <TouchableOpacity key={q} style={styles.chip} onPress={() => sendText(q)}>
-                <Text style={styles.chipText}>{q}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
+
+        <View
+          style={[
+            styles.quickBox,
+            {
+              backgroundColor: colors.surface,
+              borderTopColor: cardBorder,
+            },
+          ]}
+        >
+          <View style={styles.quickInner}>
+            <Text style={[styles.quickTitle, { color: colors.textSecondary }]}>
+              Tap a question:
+            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ paddingHorizontal: 12 }}
+            >
+              {QUICK.map((q) => (
+                <TouchableOpacity
+                  key={q}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: colors.surfaceAlt,
+                      borderColor: cardBorder,
+                    },
+                  ]}
+                  onPress={() => sendText(q)}
+                >
+                  <Text style={[styles.chipText, { color: colors.primary }]}>
+                    {q}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
         </View>
-        <View style={styles.inputRow}>
-          <TextInput
-            style={styles.input}
-            placeholder="Type your message..."
-            placeholderTextColor="#98A2B3"
-            value={input}
-            onChangeText={setInput}
-            onSubmitEditing={() => sendText(input)}
-            returnKeyType="send"
-          />
-          <TouchableOpacity
-            style={[styles.sendBtn, !input.trim() && styles.sendDisabled]}
-            disabled={!input.trim()}
-            onPress={() => sendText(input)}
-          >
-            <Text style={styles.sendText}>Send</Text>
-          </TouchableOpacity>
+
+        <View
+          style={[
+            styles.inputRow,
+            {
+              backgroundColor: colors.surface,
+              borderTopColor: colors.border,
+            },
+          ]}
+        >
+          <View style={styles.inputInner}>
+            <TextInput
+              style={[
+                styles.input,
+                {
+                  backgroundColor: colors.inputBg,
+                  borderColor: cardBorder,
+                  color: colors.text,
+                },
+              ]}
+              placeholder="Type your message..."
+              placeholderTextColor={colors.textMuted}
+              value={input}
+              onChangeText={setInput}
+              onSubmitEditing={() => sendText(input)}
+              returnKeyType="send"
+              editable={true}
+            />
+            <TouchableOpacity
+              style={[
+                styles.sendBtn,
+                {
+                  backgroundColor: input.trim()
+                    ? colors.primary
+                    : colors.surfaceAlt,
+                  borderColor: input.trim() ? colors.primary : cardBorder,
+                },
+              ]}
+              disabled={!input.trim()}
+              onPress={() => sendText(input)}
+            >
+              <Text
+                style={[
+                  styles.sendText,
+                  { color: input.trim() ? activeBtnText : colors.textMuted },
+                ]}
+              >
+                Send
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -235,32 +427,100 @@ export default function ChatScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#F1F3F6" },
-  center: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24 },
-  muted: { marginTop: 8, fontSize: 13, color: "#667085", textAlign: "center" },
-  typing: { color: "#667085", fontSize: 12, marginLeft: 8, marginTop: 4, fontStyle: "italic" },
-  row: { flexDirection: "row", marginVertical: 5 },
+  safe: { flex: 1 },
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  loadingIconBox: {
+    width: 58,
+    height: 58,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  muted: { marginTop: 12, fontSize: 15, textAlign: "center" },
+  listContent: {
+    padding: 14,
+    maxWidth: 680,
+    width: "100%",
+    alignSelf: "center",
+  },
+  typing: {
+    fontSize: 13,
+    marginLeft: 8,
+    marginTop: 6,
+    fontStyle: "italic",
+  },
+  row: { flexDirection: "row", marginVertical: 6 },
   rowRight: { justifyContent: "flex-end" },
   rowLeft: { justifyContent: "flex-start" },
-  bubble: { maxWidth: "80%", borderRadius: 14, padding: 12 },
-  me: { backgroundColor: "#2457C5", borderBottomRightRadius: 3 },
-  other: { backgroundColor: "#FFF", borderBottomLeftRadius: 3 },
-  who: { fontSize: 11, fontWeight: "700", color: "#667085", marginBottom: 4 },
-  quoteBox: { backgroundColor: "rgba(0,0,0,0.08)", borderLeftWidth: 3, borderLeftColor: "#2457C5", borderRadius: 6, padding: 6, marginBottom: 6 },
-  quoteText: { fontSize: 11, color: "#555", fontStyle: "italic" },
-  text: { fontSize: 15, lineHeight: 21 },
-  textMe: { color: "#FFF" },
-  textOther: { color: "#212121" },
+  bubble: { maxWidth: "82%", borderRadius: 16, padding: 14 },
+  who: { fontSize: 12, fontWeight: "700", marginBottom: 4 },
+  quoteBox: {
+    borderLeftWidth: 3,
+    borderRadius: 6,
+    padding: 7,
+    marginBottom: 8,
+  },
+  quoteText: { fontSize: 12, fontStyle: "italic" },
+  text: { fontSize: 15, lineHeight: 22 },
   time: { fontSize: 11, marginTop: 6, alignSelf: "flex-end" },
-  timeMe: { color: "#C7D7FE" },
-  timeOther: { color: "#98A2B3" },
-  quickBox: { paddingTop: 8, paddingBottom: 6, backgroundColor: "#FFF", borderTopWidth: 1, borderTopColor: "#EAECF0" },
-  quickTitle: { marginLeft: 12, marginBottom: 6, fontSize: 12, fontWeight: "600", color: "#667085" },
-  chip: { marginRight: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, backgroundColor: "#EFF4FF" },
-  chipText: { fontSize: 13, fontWeight: "600", color: "#2457C5" },
-  inputRow: { flexDirection: "row", alignItems: "center", padding: 10, backgroundColor: "#FFF" },
-  input: { flex: 1, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 22, backgroundColor: "#F2F4F7", fontSize: 15 },
-  sendBtn: { marginLeft: 8, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 22, backgroundColor: "#2457C5" },
-  sendDisabled: { backgroundColor: "#AAB4C5" },
-  sendText: { fontSize: 15, fontWeight: "700", color: "#FFF" },
+  quickBox: {
+    paddingTop: 10,
+    paddingBottom: 8,
+    borderTopWidth: 1.5,
+  },
+  quickInner: {
+    maxWidth: 680,
+    width: "100%",
+    alignSelf: "center",
+  },
+  quickTitle: {
+    marginLeft: 14,
+    marginBottom: 8,
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  chip: {
+    marginRight: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 20,
+    borderWidth: 1.2,
+  },
+  chipText: { fontSize: 14, fontWeight: "700" },
+  inputRow: {
+    padding: 10,
+    borderTopWidth: 1,
+    zIndex: 10,
+  },
+  inputInner: {
+    flexDirection: "row",
+    alignItems: "center",
+    maxWidth: 680,
+    width: "100%",
+    alignSelf: "center",
+  },
+  input: {
+    flex: 1,
+    minHeight: 46,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    fontSize: 16,
+    outlineStyle: "none",
+  },
+  sendBtn: {
+    marginLeft: 8,
+    paddingHorizontal: 22,
+    paddingVertical: 13,
+    borderRadius: 22,
+    borderWidth: 1.2,
+  },
+  sendText: { fontSize: 15, fontWeight: "700" },
 });

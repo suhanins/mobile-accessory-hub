@@ -48,6 +48,10 @@ public class JwtUtils {
         return extractAllClaims(token).getSubject();
     }
 
+    public String getPhoneFromToken(String token) {
+        return getSubjectFromToken(token);
+    }
+
     public String getRoleFromToken(String token) {
         Object role = extractAllClaims(token).get("role");
         return role != null ? role.toString() : "CUSTOMER";

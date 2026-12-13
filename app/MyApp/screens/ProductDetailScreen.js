@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -13,22 +13,28 @@ import {
   Modal,
   FlatList,
   Dimensions,
-} from 'react-native';
-import { productService } from '../services/productService';
-import { COLORS } from '../constants/colors';
-import { getImageUrl } from '../constants/api';
-import { useShop } from '../src/context/ShopContext';
+  Platform,
+} from "react-native";
+import { productService } from "../services/productService";
+import { getImageUrl } from "../constants/api";
+import { useShop } from "../src/context/ShopContext";
+import AppIcon from "../src/components/AppIcon";
+import { useAppTheme } from "../src/context/ThemeContext";
 
-const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
+const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
 
 export default function ProductDetailScreen({ route, navigation }) {
+  const { colors, isDark } = useAppTheme();
+  const cardBorder = isDark ? "#0284C7" : colors.border;
+  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+
   const { productId } = route.params;
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
-  const [quantity, setQuantity] = useState('10');
-  const [customQuantity, setCustomQuantity] = useState('');
-  const [qtyError, setQtyError] = useState('');
+  const [quantity, setQuantity] = useState("10");
+  const [customQuantity, setCustomQuantity] = useState("");
+  const [qtyError, setQtyError] = useState("");
   const [cartLoading, setCartLoading] = useState(false);
   const [viewerVisible, setViewerVisible] = useState(false);
   const [viewerIndex, setViewerIndex] = useState(0);
@@ -60,16 +66,22 @@ export default function ProductDetailScreen({ route, navigation }) {
 
   if (loading) {
     return (
-      <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
+      <View
+        style={[styles.centerContainer, { backgroundColor: colors.background }]}
+      >
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
 
   if (!product) {
     return (
-      <View style={styles.centerContainer}>
-        <Text>Product not found</Text>
+      <View
+        style={[styles.centerContainer, { backgroundColor: colors.background }]}
+      >
+        <Text style={{ color: colors.text, fontSize: 16 }}>
+          Product not found
+        </Text>
       </View>
     );
   }
@@ -88,27 +100,31 @@ export default function ProductDetailScreen({ route, navigation }) {
   const handleQuantitySelect = (qty) => {
     const numQty = parseInt(qty);
     if (numQty > stockQty) {
-      setQtyError(`Only ${stockQty} pieces are available. Please choose ${stockQty} or less.`);
+      setQtyError(
+        `Only ${stockQty} pieces are available. Please choose ${stockQty} or less.`
+      );
       return;
     }
     setQuantity(qty.toString());
-    setCustomQuantity('');
-    setQtyError('');
+    setCustomQuantity("");
+    setQtyError("");
   };
 
   const handleCustomQuantity = (text) => {
-    const cleanText = text.replace(/[^0-9]/g, '');
+    const cleanText = text.replace(/[^0-9]/g, "");
     setCustomQuantity(cleanText);
-    setQuantity('');
+    setQuantity("");
     if (text !== cleanText) {
-      setQtyError('Only numbers can be entered here');
+      setQtyError("Only numbers can be entered here");
       return;
     }
     const numQty = parseInt(cleanText);
     if (!isNaN(numQty) && numQty > stockQty) {
-      setQtyError(`Only ${stockQty} pieces are available. Please enter ${stockQty} or less.`);
+      setQtyError(
+        `Only ${stockQty} pieces are available. Please enter ${stockQty} or less.`
+      );
     } else {
-      setQtyError('');
+      setQtyError("");
     }
   };
 
@@ -118,33 +134,33 @@ export default function ProductDetailScreen({ route, navigation }) {
   const handleAddToCart = () => {
     const numQty = parseInt(finalQuantity);
     if (!finalQuantity || numQty <= 0) {
-      setQtyError('Please enter a valid quantity');
+      setQtyError("Please enter a valid quantity");
       return;
     }
     if (numQty > stockQty) {
       setQtyError(`Only ${stockQty} pieces are available.`);
       return;
     }
-    setQtyError('');
+    setQtyError("");
     setCartLoading(true);
     shopAddToCart(product, numQty);
     setCartLoading(false);
-    navigation.navigate('Cart');
+    navigation.navigate("Cart");
   };
 
   // ===== BUY NOW =====
   const handleBuyNow = () => {
     const numQty = parseInt(finalQuantity);
     if (!finalQuantity || numQty <= 0) {
-      setQtyError('Please enter a valid quantity');
+      setQtyError("Please enter a valid quantity");
       return;
     }
     if (numQty > stockQty) {
       setQtyError(`Only ${stockQty} pieces are available.`);
       return;
     }
-    setQtyError('');
-    navigation.navigate('BuyScreen', {
+    setQtyError("");
+    navigation.navigate("BuyScreen", {
       product,
       quantity: numQty,
     });
@@ -155,13 +171,16 @@ export default function ProductDetailScreen({ route, navigation }) {
     try {
       if (isInWishlist) {
         await removeFromWishlist(product.id);
-        Alert.alert('Removed', 'Removed from wishlist');
+        if (Platform.OS === "web") window.alert("Removed from wishlist");
+        else Alert.alert("Removed", "Removed from wishlist");
       } else {
         await addToWishlist(product);
-        Alert.alert('Added ❤️', 'Added to wishlist!');
+        if (Platform.OS === "web") window.alert("Added to wishlist");
+        else Alert.alert("Added", "Added to wishlist");
       }
     } catch (err) {
-      Alert.alert('Error', 'Failed to update wishlist');
+      if (Platform.OS === "web") window.alert("Failed to update wishlist");
+      else Alert.alert("Error", "Failed to update wishlist");
     }
   };
 
@@ -170,10 +189,11 @@ export default function ProductDetailScreen({ route, navigation }) {
     try {
       await Share.share({
         message: `Check out ${product.name} - ₹${product.price}. ${product.description}`,
-        title: 'Share Product',
+        title: "Share Product",
       });
     } catch (err) {
-      Alert.alert('Error', 'Failed to share');
+      if (Platform.OS === "web") window.alert("Failed to share");
+      else Alert.alert("Error", "Failed to share");
     }
   };
 
@@ -183,22 +203,56 @@ export default function ProductDetailScreen({ route, navigation }) {
   };
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
+    >
       {/* IMAGE */}
-      <View style={styles.imageSection}>
-        <TouchableOpacity activeOpacity={0.9} onPress={() => openViewer(selectedImage)}>
-          <Image
-            source={{ uri: productImages[selectedImage] || null }}
-            style={styles.mainImage}
-            resizeMode="contain"
-          />
+      <View
+        style={[
+          styles.imageSection,
+          {
+            backgroundColor: colors.surface,
+            borderBottomColor: cardBorder,
+          },
+        ]}
+      >
+        <TouchableOpacity
+          activeOpacity={0.9}
+          onPress={() => openViewer(selectedImage)}
+        >
+          {productImages[selectedImage] ? (
+            <Image
+              source={{ uri: productImages[selectedImage] }}
+              style={styles.mainImage}
+              resizeMode="contain"
+            />
+          ) : (
+            <View style={styles.noImagePlaceholder}>
+              <AppIcon
+                name="smartphone"
+                size={48}
+                color={colors.textMuted}
+              />
+            </View>
+          )}
         </TouchableOpacity>
+
         {productImages.length > 1 && (
           <View style={styles.imageIndicators}>
             {productImages.map((img, idx) => (
               <TouchableOpacity
                 key={idx}
-                style={[styles.indicator, selectedImage === idx && styles.indicatorActive]}
+                style={[
+                  styles.indicator,
+                  {
+                    backgroundColor: colors.surfaceAlt,
+                    borderColor:
+                      selectedImage === idx ? colors.primary : cardBorder,
+                    borderWidth: selectedImage === idx ? 2.5 : 1.2,
+                  },
+                ]}
                 onPress={() => setSelectedImage(idx)}
               >
                 <Image source={{ uri: img }} style={styles.indicatorImage} />
@@ -206,9 +260,18 @@ export default function ProductDetailScreen({ route, navigation }) {
             ))}
           </View>
         )}
+
         {productImages.length > 1 && (
-          <View style={styles.imageCounter}>
-            <Text style={styles.imageCounterText}>
+          <View
+            style={[
+              styles.imageCounter,
+              {
+                backgroundColor: colors.surfaceAlt,
+                borderColor: cardBorder,
+              },
+            ]}
+          >
+            <Text style={[styles.imageCounterText, { color: colors.text }]}>
               {selectedImage + 1} / {productImages.length}
             </Text>
           </View>
@@ -217,94 +280,186 @@ export default function ProductDetailScreen({ route, navigation }) {
 
       {/* PRODUCT INFO */}
       <View style={styles.infoSection}>
-        <Text style={styles.productName}>{product.name}</Text>
+        <Text style={[styles.productName, { color: colors.text }]}>
+          {product.name}
+        </Text>
 
-        <View style={styles.priceContainer}>
-          <Text style={styles.sellingPrice}>₹{product.price}</Text>
+        <View
+          style={[
+            styles.priceContainer,
+            {
+              backgroundColor: colors.surface,
+              borderColor: cardBorder,
+              borderLeftColor: colors.primary,
+            },
+          ]}
+        >
+          <Text style={[styles.sellingPrice, { color: colors.primary }]}>
+            ₹{product.price}
+          </Text>
           {product.mrp > product.price && (
-            <Text style={styles.mrp}>MRP: ₹{product.mrp}</Text>
+            <Text style={[styles.mrp, { color: colors.textSecondary }]}>
+              MRP: ₹{product.mrp}
+            </Text>
           )}
         </View>
 
         <View
           style={[
             styles.statusContainer,
-            { borderColor: isOutOfStock ? COLORS.danger : COLORS.success },
+            {
+              backgroundColor: isOutOfStock
+                ? colors.dangerSoft
+                : colors.badgeBg,
+              borderColor: isOutOfStock ? colors.danger : colors.primary,
+            },
           ]}
         >
           <Text
             style={[
               styles.statusLabel,
-              { color: isOutOfStock ? COLORS.danger : COLORS.success },
+              { color: isOutOfStock ? colors.danger : colors.badgeText },
             ]}
           >
-            {isOutOfStock ? '❌ Out of Stock' : '✅ In Stock'}
+            {isOutOfStock ? "Out of Stock" : "In Stock"}
           </Text>
-          <Text style={styles.stockCount}>
-            {stockQty > 0 ? `${stockQty} units available` : 'No stock'}
+          <Text style={[styles.stockCount, { color: colors.textSecondary }]}>
+            {stockQty > 0 ? `${stockQty} units available` : "No stock"}
           </Text>
         </View>
 
-        <View style={styles.descriptionSection}>
-          <Text style={styles.sectionTitle}>Description</Text>
-          <Text style={styles.descriptionText}>{product.description}</Text>
+        <View
+          style={[
+            styles.descriptionSection,
+            {
+              backgroundColor: colors.surface,
+              borderColor: cardBorder,
+            },
+          ]}
+        >
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Description
+          </Text>
+          <Text
+            style={[styles.descriptionText, { color: colors.textSecondary }]}
+          >
+            {product.description}
+          </Text>
         </View>
 
         {/* QUANTITY */}
         {!isOutOfStock && (
-          <View style={styles.quantitySection}>
-            <Text style={styles.sectionTitle}>Select Quantity (Bulk Pricing)</Text>
+          <View
+            style={[
+              styles.quantitySection,
+              {
+                backgroundColor: colors.surface,
+                borderColor: cardBorder,
+              },
+            ]}
+          >
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              Select Quantity (Bulk Pricing)
+            </Text>
 
             <View style={styles.quickSelectContainer}>
-              {['10', '15', '20', '30', '40'].map((qty) => (
-                <TouchableOpacity
-                  key={qty}
-                  style={[
-                    styles.quickSelectButton,
-                    quantity === qty && styles.quickSelectButtonActive,
-                  ]}
-                  onPress={() => handleQuantitySelect(qty)}
-                >
-                  <Text
+              {["10", "15", "20", "30", "40"].map((qty) => {
+                const active = quantity === qty;
+                return (
+                  <TouchableOpacity
+                    key={qty}
                     style={[
-                      styles.quickSelectText,
-                      quantity === qty && styles.quickSelectTextActive,
+                      styles.quickSelectButton,
+                      {
+                        backgroundColor: active
+                          ? colors.primary
+                          : colors.surfaceAlt,
+                        borderColor: active ? colors.primary : cardBorder,
+                      },
                     ]}
+                    onPress={() => handleQuantitySelect(qty)}
                   >
-                    {qty}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+                    <Text
+                      style={[
+                        styles.quickSelectText,
+                        { color: active ? activeBtnText : colors.text },
+                      ]}
+                    >
+                      {qty}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
 
             <View style={styles.customQuantityContainer}>
-              <Text style={styles.customQuantityLabel}>
+              <Text
+                style={[
+                  styles.customQuantityLabel,
+                  { color: colors.textSecondary },
+                ]}
+              >
                 Or enter custom quantity:
               </Text>
               <TextInput
                 style={[
                   styles.customQuantityInput,
-                  qtyError && styles.customQuantityInputError,
+                  {
+                    backgroundColor: colors.inputBg,
+                    borderColor: qtyError ? colors.danger : cardBorder,
+                    color: colors.text,
+                  },
                 ]}
                 placeholder="Enter the quantity you want"
                 keyboardType="number-pad"
                 value={customQuantity}
                 onChangeText={handleCustomQuantity}
-                placeholderTextColor={COLORS.textSecondary}
+                placeholderTextColor={colors.textMuted}
               />
               {qtyError ? (
-                <Text style={styles.qtyErrorText}>{qtyError}</Text>
+                <Text style={[styles.qtyErrorText, { color: colors.danger }]}>
+                  {qtyError}
+                </Text>
               ) : null}
             </View>
 
-            <View style={styles.selectedQuantityContainer}>
+            <View
+              style={[
+                styles.selectedQuantityContainer,
+                {
+                  backgroundColor: colors.surfaceAlt,
+                  borderColor: colors.primary,
+                },
+              ]}
+            >
               <View>
-                <Text style={styles.selectedQuantityLabel}>Selected Quantity:</Text>
-                <Text style={styles.selectedQuantityValue}>{finalQuantity} units</Text>
+                <Text
+                  style={[
+                    styles.selectedQuantityLabel,
+                    { color: colors.textSecondary },
+                  ]}
+                >
+                  Selected Quantity:
+                </Text>
+                <Text
+                  style={[
+                    styles.selectedQuantityValue,
+                    { color: colors.primary },
+                  ]}
+                >
+                  {finalQuantity} units
+                </Text>
               </View>
               <View style={styles.totalPriceBox}>
-                <Text style={styles.totalPriceLabel}>Total:</Text>
-                <Text style={styles.totalPrice}>
+                <Text
+                  style={[
+                    styles.totalPriceLabel,
+                    { color: colors.textSecondary },
+                  ]}
+                >
+                  Total:
+                </Text>
+                <Text style={[styles.totalPrice, { color: colors.primary }]}>
                   ₹{(parseInt(finalQuantity) || 0) * product.price}
                 </Text>
               </View>
@@ -314,46 +469,123 @@ export default function ProductDetailScreen({ route, navigation }) {
       </View>
 
       {/* ===== 4 BUTTONS ===== */}
-      <View style={styles.buttonSection}>
+      <View
+        style={[
+          styles.buttonSection,
+          {
+            backgroundColor: colors.surface,
+            borderColor: cardBorder,
+          },
+        ]}
+      >
         <View style={styles.mainButtonsRow}>
           <TouchableOpacity
+            activeOpacity={0.85}
             style={[
               styles.addToCartButton,
-              isOutOfStock && styles.disabledButton,
+              {
+                backgroundColor: isOutOfStock
+                  ? colors.surfaceAlt
+                  : colors.surfaceAlt,
+                borderColor: isOutOfStock ? cardBorder : colors.primary,
+              },
               cartLoading && { opacity: 0.6 },
             ]}
             onPress={handleAddToCart}
             disabled={isOutOfStock || cartLoading}
           >
-            <Text style={styles.addToCartButtonText}>
-              {isOutOfStock ? 'Out of Stock' : '🛒 Add to Cart'}
+            {!isOutOfStock && (
+              <AppIcon
+                name="cart"
+                size={18}
+                color={colors.primary}
+                style={{ marginRight: 6 }}
+              />
+            )}
+            <Text
+              style={[
+                styles.addToCartButtonText,
+                { color: isOutOfStock ? colors.textMuted : colors.primary },
+              ]}
+            >
+              {isOutOfStock ? "Out of Stock" : "Add to Cart"}
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.buyNowButton, isOutOfStock && styles.disabledButton]}
+            activeOpacity={0.85}
+            style={[
+              styles.buyNowButton,
+              {
+                backgroundColor: isOutOfStock
+                  ? colors.surfaceAlt
+                  : colors.primary,
+              },
+            ]}
             onPress={handleBuyNow}
             disabled={isOutOfStock}
           >
-            <Text style={styles.buyNowButtonText}>⚡ Buy Now</Text>
+            <Text
+              style={[
+                styles.buyNowButtonText,
+                { color: isOutOfStock ? colors.textMuted : activeBtnText },
+              ]}
+            >
+              Buy Now
+            </Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.secondaryButtons}>
           <TouchableOpacity
+            activeOpacity={0.85}
             style={[
               styles.wishlistButton,
-              isInWishlist && styles.wishlistButtonActive,
+              {
+                backgroundColor: isInWishlist
+                  ? colors.dangerSoft
+                  : colors.surfaceAlt,
+                borderColor: isInWishlist ? colors.danger : cardBorder,
+              },
             ]}
             onPress={handleWishlist}
           >
-            <Text style={styles.wishlistButtonText}>
-              {isInWishlist ? '❤️' : '🤍'}
+            <AppIcon
+              name="heart"
+              size={18}
+              color={isInWishlist ? colors.danger : colors.textSecondary}
+              style={{ marginRight: 8 }}
+            />
+            <Text
+              style={[
+                styles.secondaryBtnLabel,
+                { color: isInWishlist ? colors.danger : colors.text },
+              ]}
+            >
+              {isInWishlist ? "Saved" : "Wishlist"}
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.shareButton} onPress={handleShare}>
-            <Text style={styles.shareButtonText}>📤</Text>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            style={[
+              styles.shareButton,
+              {
+                backgroundColor: colors.surfaceAlt,
+                borderColor: cardBorder,
+              },
+            ]}
+            onPress={handleShare}
+          >
+            <AppIcon
+              name="send"
+              size={18}
+              color={colors.textSecondary}
+              style={{ marginRight: 8 }}
+            />
+            <Text style={[styles.secondaryBtnLabel, { color: colors.text }]}>
+              Share
+            </Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -399,7 +631,11 @@ export default function ProductDetailScreen({ route, navigation }) {
             keyExtractor={(item, idx) => idx.toString()}
             renderItem={({ item }) => (
               <View style={[styles.viewerImageWrapper, { width: SCREEN_W }]}>
-                <Image source={{ uri: item }} style={styles.viewerImage} resizeMode="contain" />
+                <Image
+                  source={{ uri: item }}
+                  style={styles.viewerImage}
+                  resizeMode="contain"
+                />
               </View>
             )}
           />
@@ -408,7 +644,10 @@ export default function ProductDetailScreen({ route, navigation }) {
               {productImages.map((_, idx) => (
                 <View
                   key={idx}
-                  style={[styles.viewerDot, viewerIndex === idx && styles.viewerDotActive]}
+                  style={[
+                    styles.viewerDot,
+                    viewerIndex === idx && styles.viewerDotActive,
+                  ]}
                 />
               ))}
             </View>
@@ -420,249 +659,242 @@ export default function ProductDetailScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+  container: { flex: 1 },
+  scrollContent: {
+    maxWidth: 680,
+    width: "100%",
+    alignSelf: "center",
+  },
   centerContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: COLORS.background,
+    justifyContent: "center",
+    alignItems: "center",
   },
   imageSection: {
-    backgroundColor: '#F3F4F6',
     paddingVertical: 20,
-    position: 'relative',
+    position: "relative",
+    borderBottomWidth: 1.5,
   },
-  mainImage: { width: '100%', height: 300, backgroundColor: '#F3F4F6' },
+  mainImage: { width: "100%", height: 300 },
+  noImagePlaceholder: {
+    width: "100%",
+    height: 260,
+    justifyContent: "center",
+    alignItems: "center",
+  },
   imageIndicators: {
-    flexDirection: 'row',
-    justifyContent: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
     gap: 10,
-    marginTop: 12,
+    marginTop: 14,
     paddingHorizontal: 15,
   },
   indicator: {
-    width: 70,
-    height: 70,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: '#D1D5DB',
-    overflow: 'hidden',
-    backgroundColor: '#fff',
+    width: 72,
+    height: 72,
+    borderRadius: 10,
+    overflow: "hidden",
   },
-  indicatorActive: { borderColor: COLORS.primary, borderWidth: 3 },
-  indicatorImage: { width: '100%', height: '100%', resizeMode: 'cover' },
+  indicatorImage: { width: "100%", height: "100%", resizeMode: "cover" },
   imageCounter: {
-    position: 'absolute',
-    top: 30,
+    position: "absolute",
+    top: 16,
     left: 16,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    borderWidth: 1,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
   },
-  imageCounterText: { color: '#fff', fontSize: 12, fontWeight: '600' },
-  infoSection: { paddingHorizontal: 15, paddingVertical: 20 },
+  imageCounterText: { fontSize: 12, fontWeight: "700" },
+  infoSection: { paddingHorizontal: 16, paddingVertical: 18 },
   productName: {
     fontSize: 22,
-    fontWeight: 'bold',
-    color: COLORS.textPrimary,
-    marginBottom: 15,
+    fontWeight: "700",
+    marginBottom: 14,
+    lineHeight: 28,
   },
   priceContainer: {
-    backgroundColor: '#F3F4F6',
-    paddingHorizontal: 15,
-    paddingVertical: 15,
-    borderRadius: 8,
-    marginBottom: 15,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: 12,
+    marginBottom: 14,
+    borderWidth: 1.5,
     borderLeftWidth: 4,
-    borderLeftColor: COLORS.primary,
   },
   sellingPrice: {
     fontSize: 26,
-    fontWeight: 'bold',
-    color: COLORS.primary,
-    marginBottom: 6,
+    fontWeight: "700",
+    marginBottom: 4,
   },
-  mrp: { fontSize: 13, color: COLORS.textSecondary },
+  mrp: { fontSize: 14 },
   statusContainer: {
-    borderWidth: 2,
-    borderRadius: 8,
-    paddingHorizontal: 15,
+    borderWidth: 1.5,
+    borderRadius: 12,
+    paddingHorizontal: 16,
     paddingVertical: 12,
-    marginBottom: 20,
+    marginBottom: 16,
   },
-  statusLabel: { fontSize: 16, fontWeight: 'bold', marginBottom: 4 },
-  stockCount: { fontSize: 12, color: COLORS.textSecondary },
-  descriptionSection: { marginBottom: 20 },
+  statusLabel: { fontSize: 16, fontWeight: "700", marginBottom: 2 },
+  stockCount: { fontSize: 13 },
+  descriptionSection: {
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    marginBottom: 16,
+  },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: COLORS.textPrimary,
+    fontSize: 17,
+    fontWeight: "700",
     marginBottom: 10,
   },
-  descriptionText: { fontSize: 14, color: COLORS.textSecondary, lineHeight: 22 },
+  descriptionText: { fontSize: 15, lineHeight: 22 },
   quantitySection: {
-    backgroundColor: '#F3F4F6',
-    paddingHorizontal: 15,
-    paddingVertical: 15,
-    borderRadius: 8,
-    marginBottom: 20,
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    marginBottom: 16,
   },
   quickSelectContainer: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 15,
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    gap: 10,
+    marginBottom: 16,
+    flexWrap: "wrap",
   },
   quickSelectButton: {
-    backgroundColor: '#fff',
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: '#D1D5DB',
+    borderRadius: 10,
+    borderWidth: 1.5,
   },
-  quickSelectButtonActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
-  quickSelectText: { fontSize: 13, fontWeight: '600', color: COLORS.textPrimary },
-  quickSelectTextActive: { color: '#fff' },
-  customQuantityContainer: { marginBottom: 15 },
-  customQuantityLabel: { fontSize: 13, color: COLORS.textSecondary, marginBottom: 8 },
+  quickSelectText: { fontSize: 15, fontWeight: "700" },
+  customQuantityContainer: { marginBottom: 16 },
+  customQuantityLabel: { fontSize: 14, marginBottom: 8 },
   customQuantityInput: {
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    borderRadius: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: COLORS.textPrimary,
+    borderWidth: 1.5,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 16,
+    outlineStyle: "none",
   },
-  customQuantityInputError: { borderColor: '#DC2626', borderWidth: 2 },
   qtyErrorText: {
-    color: '#DC2626',
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 13,
+    fontWeight: "600",
     marginTop: 6,
-    lineHeight: 17,
+    lineHeight: 18,
   },
   selectedQuantityContainer: {
-    backgroundColor: '#fff',
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: COLORS.primary,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
-  selectedQuantityLabel: { fontSize: 12, color: COLORS.textSecondary, marginBottom: 4 },
-  selectedQuantityValue: { fontSize: 18, fontWeight: 'bold', color: COLORS.primary },
-  totalPriceBox: { alignItems: 'flex-end' },
-  totalPriceLabel: { fontSize: 12, color: COLORS.textSecondary, marginBottom: 2 },
-  totalPrice: { fontSize: 20, fontWeight: 'bold', color: COLORS.primary },
+  selectedQuantityLabel: { fontSize: 13, marginBottom: 4 },
+  selectedQuantityValue: { fontSize: 18, fontWeight: "700" },
+  totalPriceBox: { alignItems: "flex-end" },
+  totalPriceLabel: { fontSize: 13, marginBottom: 2 },
+  totalPrice: { fontSize: 21, fontWeight: "700" },
 
   /* ===== 4 BUTTONS ===== */
   buttonSection: {
-    paddingHorizontal: 15,
-    paddingVertical: 15,
-    gap: 10,
-    backgroundColor: '#fff',
-    borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    marginHorizontal: 16,
+    padding: 16,
+    gap: 12,
+    borderRadius: 14,
+    borderWidth: 1.5,
   },
   mainButtonsRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 10,
   },
   addToCartButton: {
     flex: 1,
-    backgroundColor: '#16A34A',
+    flexDirection: "row",
     paddingVertical: 15,
-    borderRadius: 10,
-    alignItems: 'center',
-    elevation: 5,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
   },
   buyNowButton: {
     flex: 1,
-    backgroundColor: '#2563EB',
     paddingVertical: 15,
-    borderRadius: 10,
-    alignItems: 'center',
-    elevation: 5,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  disabledButton: { backgroundColor: '#9CA3AF', opacity: 0.6 },
-  addToCartButtonText: { color: '#fff', fontSize: 15, fontWeight: 'bold' },
-  buyNowButtonText: { color: '#fff', fontSize: 15, fontWeight: 'bold' },
-  secondaryButtons: { flexDirection: 'row', gap: 10 },
+  addToCartButtonText: { fontSize: 16, fontWeight: "700" },
+  buyNowButtonText: { fontSize: 16, fontWeight: "700" },
+  secondaryButtons: { flexDirection: "row", gap: 10 },
   wishlistButton: {
     flex: 1,
-    backgroundColor: '#F3F4F6',
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#E5E7EB',
+    flexDirection: "row",
+    paddingVertical: 13,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.2,
   },
-  wishlistButtonActive: { backgroundColor: '#FEE2E2', borderColor: '#DC2626' },
-  wishlistButtonText: { fontSize: 24 },
   shareButton: {
     flex: 1,
-    backgroundColor: '#F3F4F6',
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#E5E7EB',
+    flexDirection: "row",
+    paddingVertical: 13,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.2,
   },
-  shareButtonText: { fontSize: 20 },
-  spacer: { height: 20 },
+  secondaryBtnLabel: {
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  spacer: { height: 24 },
 
   /* VIEWER */
   viewerContainer: {
     flex: 1,
-    backgroundColor: '#000000',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "#000000",
+    justifyContent: "center",
+    alignItems: "center",
   },
   viewerClose: {
-    position: 'absolute',
+    position: "absolute",
     top: 50,
     right: 20,
     zIndex: 100,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: "rgba(255,255,255,0.18)",
     width: 40,
     height: 40,
     borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
-  viewerCloseText: { color: '#fff', fontSize: 20, fontWeight: 'bold' },
+  viewerCloseText: { color: "#fff", fontSize: 18, fontWeight: "700" },
   viewerCounter: {
-    position: 'absolute',
+    position: "absolute",
     top: 55,
     left: 20,
     zIndex: 100,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: "rgba(255,255,255,0.18)",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
   },
-  viewerCounterText: { color: '#fff', fontSize: 13, fontWeight: '600' },
+  viewerCounterText: { color: "#fff", fontSize: 13, fontWeight: "600" },
   viewerImageWrapper: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     width: SCREEN_W,
   },
-  viewerImage: { width: SCREEN_W, height: SCREEN_H, backgroundColor: '#000' },
+  viewerImage: { width: SCREEN_W, height: SCREEN_H, backgroundColor: "#000" },
   viewerDots: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 50,
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 8,
     zIndex: 100,
   },
@@ -670,7 +902,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: 'rgba(255,255,255,0.3)',
+    backgroundColor: "rgba(255,255,255,0.35)",
   },
-  viewerDotActive: { backgroundColor: '#fff', width: 20 },
+  viewerDotActive: { backgroundColor: "#fff", width: 20 },
 });

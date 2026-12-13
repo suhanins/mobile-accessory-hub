@@ -1,17 +1,22 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { API_BASE_URL } from "../src/api/config";
+import AppIcon from "../src/components/AppIcon";
+import { ThemeToggleButton, useAppTheme } from "../src/context/ThemeContext";
 
 export default function AdminLoginScreen({ navigation }) {
+  const { colors, isDark } = useAppTheme();
+
   // mode: loading | setup | login | error
   const [mode, setMode] = useState("loading");
   const [loading, setLoading] = useState(false);
@@ -40,6 +45,9 @@ export default function AdminLoginScreen({ navigation }) {
 
   // Forgot email field
   const [feRecoveryEmail, setFeRecoveryEmail] = useState("");
+
+  const cardBorder = isDark ? "#0284C7" : colors.border;
+  const subCardBorder = isDark ? "#0369A1" : colors.border;
 
   const showMsg = (text, isError = false) => setMsg({ text, isError });
   const isGmail = (v) => (v || "").trim().toLowerCase().endsWith("@gmail.com");
@@ -224,239 +232,642 @@ export default function AdminLoginScreen({ navigation }) {
 
   if (mode === "loading") {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#6200EE" />
-        <Text style={styles.centerText}>Checking owner setup...</Text>
-      </View>
+      <SafeAreaView style={[styles.center, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={[styles.centerText, { color: colors.textSecondary }]}>
+          Checking owner setup...
+        </Text>
+      </SafeAreaView>
     );
   }
 
   if (mode === "error") {
     return (
-      <View style={styles.center}>
-        <Text style={{ fontSize: 42 }}>⚠️</Text>
-        <Text style={styles.centerTitle}>Backend Not Reachable</Text>
-        {msg ? <Text style={styles.centerText}>{msg.text}</Text> : null}
-        <TouchableOpacity style={styles.btn} onPress={checkSetup}>
-          <Text style={styles.btnText}>Retry</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={{ marginTop: 16 }}>
-          <Text style={styles.linkBack}>← Back</Text>
-        </TouchableOpacity>
-      </View>
+      <SafeAreaView style={[styles.center, { backgroundColor: colors.background }]}>
+        <View style={styles.topBar}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={[
+              styles.backBtn,
+              { backgroundColor: colors.surface, borderColor: cardBorder },
+            ]}
+          >
+            <AppIcon name="arrow-left" size={16} color={colors.text} style={{ marginRight: 6 }} />
+            <Text style={[styles.backText, { color: colors.text }]}>Back</Text>
+          </TouchableOpacity>
+          <ThemeToggleButton />
+        </View>
+
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: colors.surface,
+              borderColor: cardBorder,
+              marginTop: 40,
+            },
+          ]}
+        >
+          <Text style={[styles.centerTitle, { color: colors.text }]}>
+            Backend Not Reachable
+          </Text>
+          {msg ? (
+            <Text style={[styles.centerText, { color: colors.textSecondary }]}>
+              {msg.text}
+            </Text>
+          ) : null}
+          <TouchableOpacity
+            style={[styles.btn, { backgroundColor: colors.primary, marginTop: 18 }]}
+            onPress={checkSetup}
+          >
+            <Text style={[styles.btnText, { color: isDark ? "#0B1120" : "#FFFFFF" }]}>
+              Retry
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: "#fff" }}
-      contentContainerStyle={{ padding: 30, paddingTop: 60 }}
-    >
-      <Text style={styles.title}>
-        {mode === "setup" ? "🔐 Create Owner Account" : "🔑 Owner Login"}
-      </Text>
-      <Text style={styles.sub}>Mobile Accessory Hub - Owner Only</Text>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      <View style={styles.topBar}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={[
+            styles.backBtn,
+            { backgroundColor: colors.surface, borderColor: cardBorder },
+          ]}
+        >
+          <AppIcon name="arrow-left" size={16} color={colors.text} style={{ marginRight: 6 }} />
+          <Text style={[styles.backText, { color: colors.text }]}>Back</Text>
+        </TouchableOpacity>
+        <ThemeToggleButton />
+      </View>
 
-      {msg ? (
-        <View style={[styles.msgBox, msg.isError ? styles.msgError : styles.msgOk]}>
-          <Text style={{ color: msg.isError ? "#B91C1C" : "#166534", fontWeight: "600" }}>
-            {msg.text}
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: colors.surface,
+              borderColor: cardBorder,
+              shadowColor: colors.shadow,
+            },
+          ]}
+        >
+          <Text style={[styles.title, { color: colors.text }]}>
+            {mode === "setup" ? "Create Owner Account" : "Owner Login"}
           </Text>
-        </View>
-      ) : null}
+          <Text style={[styles.sub, { color: colors.primary }]}>
+            Mobile Accessory Hub · Owner Only
+          </Text>
 
-      {mode === "setup" ? (
-        <>
-          <View style={styles.lockBox}>
-            <Text style={styles.lockTitle}>One-Time Setup</Text>
-            <Text style={styles.lockText}>
-              This owner account can be created only once. After creation, this setup is locked.
-            </Text>
-          </View>
-
-          <TextInput
-            style={styles.input}
-            placeholder="Primary Owner Email *"
-            value={setupEmail}
-            onChangeText={setSetupEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Recovery Email * (different Gmail)"
-            value={setupRecoveryEmail}
-            onChangeText={setSetupRecoveryEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-          />
-
-          <View style={styles.passRow}>
-            <TextInput
-              style={styles.passInput}
-              placeholder="Create Password *"
-              secureTextEntry={!showSetupPass}
-              value={setupPassword}
-              onChangeText={setSetupPassword}
-            />
-            <TouchableOpacity onPress={() => setShowSetupPass(!showSetupPass)} style={styles.eyeBtn}>
-              <Text style={styles.eye}>{showSetupPass ? "🙈" : "👁️"}</Text>
-            </TouchableOpacity>
-          </View>
-
-          <TextInput
-            style={styles.input}
-            placeholder="Confirm Password *"
-            secureTextEntry={!showSetupPass}
-            value={setupConfirmPassword}
-            onChangeText={setSetupConfirmPassword}
-          />
-
-          <TouchableOpacity style={styles.btn} onPress={handleSetup} disabled={loading}>
-            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>Create Owner Account</Text>}
-          </TouchableOpacity>
-        </>
-      ) : (
-        <>
-          <TextInput
-            style={styles.input}
-            placeholder="Primary Owner Email"
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-          />
-
-          <View style={styles.passRow}>
-            <TextInput
-              style={styles.passInput}
-              placeholder="Password"
-              secureTextEntry={!showPass}
-              value={password}
-              onChangeText={setPassword}
-            />
-            <TouchableOpacity onPress={() => setShowPass(!showPass)} style={styles.eyeBtn}>
-              <Text style={styles.eye}>{showPass ? "🙈" : "👁️"}</Text>
-            </TouchableOpacity>
-          </View>
-
-          <TouchableOpacity style={styles.btn} onPress={handleLogin} disabled={loading}>
-            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>Login</Text>}
-          </TouchableOpacity>
-
-          <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 14 }}>
-            <TouchableOpacity
-              onPress={() => {
-                setShowForgotPass(!showForgotPass);
-                setShowForgotEmail(false);
-              }}
+          {msg ? (
+            <View
+              style={[
+                styles.msgBox,
+                msg.isError
+                  ? { backgroundColor: colors.dangerSoft, borderColor: colors.danger }
+                  : { backgroundColor: colors.badgeBg, borderColor: colors.primary },
+              ]}
             >
-              <Text style={styles.linkSmall}>Forgot Password?</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => {
-                setShowForgotEmail(!showForgotEmail);
-                setShowForgotPass(false);
-              }}
-            >
-              <Text style={styles.linkSmall}>Forgot Email?</Text>
-            </TouchableOpacity>
-          </View>
-
-          {showForgotPass && (
-            <View style={styles.miniCard}>
-              <Text style={styles.miniTitle}>Reset Password via OTP</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Primary Owner Email"
-                value={fpEmail}
-                onChangeText={setFpEmail}
-                autoCapitalize="none"
-              />
-              <TouchableOpacity style={styles.smallBtn} onPress={handleRequestOtp}>
-                <Text style={styles.btnText}>Send OTP to Primary Email</Text>
-              </TouchableOpacity>
-              {otpSent && (
-                <>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="6-Digit OTP"
-                    keyboardType="number-pad"
-                    maxLength={6}
-                    value={otp}
-                    onChangeText={setOtp}
-                  />
-                  <View style={styles.passRow}>
-                    <TextInput
-                      style={styles.passInput}
-                      placeholder="New Password (min 4 chars)"
-                      secureTextEntry={!showNewPass}
-                      value={newPass}
-                      onChangeText={setNewPass}
-                    />
-                    <TouchableOpacity onPress={() => setShowNewPass(!showNewPass)} style={styles.eyeBtn}>
-                      <Text style={styles.eye}>{showNewPass ? "🙈" : "👁️"}</Text>
-                    </TouchableOpacity>
-                  </View>
-                  <TouchableOpacity style={styles.smallBtn} onPress={handleResetPass}>
-                    <Text style={styles.btnText}>Reset Password</Text>
-                  </TouchableOpacity>
-                </>
-              )}
-            </View>
-          )}
-
-          {showForgotEmail && (
-            <View style={styles.miniCard}>
-              <Text style={styles.miniTitle}>Recover Primary Email</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Recovery Email"
-                value={feRecoveryEmail}
-                onChangeText={setFeRecoveryEmail}
-                autoCapitalize="none"
-              />
-              <TouchableOpacity style={styles.smallBtn} onPress={handleForgotEmail}>
-                <Text style={styles.btnText}>Send Primary Email to Recovery Email</Text>
-              </TouchableOpacity>
-              <Text style={styles.hintText}>
-                We will email your Primary Owner Email to this Recovery Email.
+              <Text
+                style={{
+                  color: msg.isError ? colors.danger : colors.badgeText,
+                  fontWeight: "600",
+                  fontSize: 14,
+                }}
+              >
+                {msg.text}
               </Text>
             </View>
-          )}
-        </>
-      )}
+          ) : null}
 
-      <TouchableOpacity onPress={() => navigation.goBack()} style={{ marginTop: 22 }}>
-        <Text style={styles.linkBack}>← Back to Choose Role</Text>
-      </TouchableOpacity>
-    </ScrollView>
+          {mode === "setup" ? (
+            <>
+              <View
+                style={[
+                  styles.lockBox,
+                  {
+                    backgroundColor: colors.surfaceAlt,
+                    borderColor: subCardBorder,
+                  },
+                ]}
+              >
+                <Text style={[styles.lockTitle, { color: colors.primary }]}>
+                  One-Time Setup
+                </Text>
+                <Text style={[styles.lockText, { color: colors.textSecondary }]}>
+                  This owner account can be created only once. After creation, this setup is locked.
+                </Text>
+              </View>
+
+              <Text style={[styles.label, { color: colors.textSecondary }]}>
+                Primary Owner Email
+              </Text>
+              <TextInput
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: colors.inputBg,
+                    borderColor: subCardBorder,
+                    color: colors.text,
+                  },
+                ]}
+                placeholder="Primary Owner Email *"
+                placeholderTextColor={colors.textMuted}
+                value={setupEmail}
+                onChangeText={setSetupEmail}
+                autoCapitalize="none"
+                keyboardType="email-address"
+              />
+
+              <Text style={[styles.label, { color: colors.textSecondary }]}>
+                Recovery Email
+              </Text>
+              <TextInput
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: colors.inputBg,
+                    borderColor: subCardBorder,
+                    color: colors.text,
+                  },
+                ]}
+                placeholder="Recovery Email * (different Gmail)"
+                placeholderTextColor={colors.textMuted}
+                value={setupRecoveryEmail}
+                onChangeText={setSetupRecoveryEmail}
+                autoCapitalize="none"
+                keyboardType="email-address"
+              />
+
+              <Text style={[styles.label, { color: colors.textSecondary }]}>
+                Password
+              </Text>
+              <View
+                style={[
+                  styles.passRow,
+                  {
+                    backgroundColor: colors.inputBg,
+                    borderColor: subCardBorder,
+                  },
+                ]}
+              >
+                <TextInput
+                  style={[styles.passInput, { color: colors.text }]}
+                  placeholder="Create Password *"
+                  placeholderTextColor={colors.textMuted}
+                  secureTextEntry={!showSetupPass}
+                  value={setupPassword}
+                  onChangeText={setSetupPassword}
+                />
+                <TouchableOpacity
+                  onPress={() => setShowSetupPass(!showSetupPass)}
+                  style={styles.eyeBtn}
+                >
+                  <AppIcon
+                    name={showSetupPass ? "eye-off" : "eye"}
+                    size={19}
+                    color={colors.textMuted}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              <Text style={[styles.label, { color: colors.textSecondary }]}>
+                Confirm Password
+              </Text>
+              <TextInput
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: colors.inputBg,
+                    borderColor: subCardBorder,
+                    color: colors.text,
+                  },
+                ]}
+                placeholder="Confirm Password *"
+                placeholderTextColor={colors.textMuted}
+                secureTextEntry={!showSetupPass}
+                value={setupConfirmPassword}
+                onChangeText={setSetupConfirmPassword}
+              />
+
+              <TouchableOpacity
+                style={[styles.btn, { backgroundColor: colors.primary }]}
+                onPress={handleSetup}
+                disabled={loading}
+              >
+                {loading ? (
+                  <ActivityIndicator color={isDark ? "#0B1120" : "#FFFFFF"} />
+                ) : (
+                  <Text style={[styles.btnText, { color: isDark ? "#0B1120" : "#FFFFFF" }]}>
+                    Create Owner Account
+                  </Text>
+                )}
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>
+              <Text style={[styles.label, { color: colors.textSecondary }]}>
+                Primary Owner Email
+              </Text>
+              <TextInput
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: colors.inputBg,
+                    borderColor: subCardBorder,
+                    color: colors.text,
+                  },
+                ]}
+                placeholder="Primary Owner Email"
+                placeholderTextColor={colors.textMuted}
+                value={email}
+                onChangeText={setEmail}
+                autoCapitalize="none"
+                keyboardType="email-address"
+              />
+
+              <Text style={[styles.label, { color: colors.textSecondary }]}>
+                Password
+              </Text>
+              <View
+                style={[
+                  styles.passRow,
+                  {
+                    backgroundColor: colors.inputBg,
+                    borderColor: subCardBorder,
+                  },
+                ]}
+              >
+                <TextInput
+                  style={[styles.passInput, { color: colors.text }]}
+                  placeholder="Password"
+                  placeholderTextColor={colors.textMuted}
+                  secureTextEntry={!showPass}
+                  value={password}
+                  onChangeText={setPassword}
+                  onSubmitEditing={handleLogin}
+                />
+                <TouchableOpacity
+                  onPress={() => setShowPass(!showPass)}
+                  style={styles.eyeBtn}
+                >
+                  <AppIcon
+                    name={showPass ? "eye-off" : "eye"}
+                    size={19}
+                    color={colors.textMuted}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              <TouchableOpacity
+                style={[styles.btn, { backgroundColor: colors.primary }]}
+                onPress={handleLogin}
+                disabled={loading}
+              >
+                {loading ? (
+                  <ActivityIndicator color={isDark ? "#0B1120" : "#FFFFFF"} />
+                ) : (
+                  <Text style={[styles.btnText, { color: isDark ? "#0B1120" : "#FFFFFF" }]}>
+                    Login
+                  </Text>
+                )}
+              </TouchableOpacity>
+
+              <View style={styles.forgotRow}>
+                <TouchableOpacity
+                  onPress={() => {
+                    setShowForgotPass(!showForgotPass);
+                    setShowForgotEmail(false);
+                  }}
+                >
+                  <Text style={[styles.linkSmall, { color: colors.primary }]}>
+                    Forgot Password?
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    setShowForgotEmail(!showForgotEmail);
+                    setShowForgotPass(false);
+                  }}
+                >
+                  <Text style={[styles.linkSmall, { color: colors.primary }]}>
+                    Forgot Email?
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              {showForgotPass && (
+                <View
+                  style={[
+                    styles.miniCard,
+                    {
+                      backgroundColor: colors.surfaceAlt,
+                      borderColor: subCardBorder,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.miniTitle, { color: colors.text }]}>
+                    Reset Password via OTP
+                  </Text>
+                  <TextInput
+                    style={[
+                      styles.input,
+                      {
+                        backgroundColor: colors.inputBg,
+                        borderColor: subCardBorder,
+                        color: colors.text,
+                      },
+                    ]}
+                    placeholder="Primary Owner Email"
+                    placeholderTextColor={colors.textMuted}
+                    value={fpEmail}
+                    onChangeText={setFpEmail}
+                    autoCapitalize="none"
+                  />
+                  <TouchableOpacity
+                    style={[styles.smallBtn, { backgroundColor: colors.primary }]}
+                    onPress={handleRequestOtp}
+                  >
+                    <Text style={[styles.btnText, { color: isDark ? "#0B1120" : "#FFFFFF" }]}>
+                      Send OTP to Primary Email
+                    </Text>
+                  </TouchableOpacity>
+                  {otpSent && (
+                    <View style={{ marginTop: 12 }}>
+                      <TextInput
+                        style={[
+                          styles.input,
+                          {
+                            backgroundColor: colors.inputBg,
+                            borderColor: subCardBorder,
+                            color: colors.text,
+                          },
+                        ]}
+                        placeholder="6-Digit OTP"
+                        placeholderTextColor={colors.textMuted}
+                        keyboardType="number-pad"
+                        maxLength={6}
+                        value={otp}
+                        onChangeText={setOtp}
+                      />
+                      <View
+                        style={[
+                          styles.passRow,
+                          {
+                            backgroundColor: colors.inputBg,
+                            borderColor: subCardBorder,
+                          },
+                        ]}
+                      >
+                        <TextInput
+                          style={[styles.passInput, { color: colors.text }]}
+                          placeholder="New Password (min 4 chars)"
+                          placeholderTextColor={colors.textMuted}
+                          secureTextEntry={!showNewPass}
+                          value={newPass}
+                          onChangeText={setNewPass}
+                        />
+                        <TouchableOpacity
+                          onPress={() => setShowNewPass(!showNewPass)}
+                          style={styles.eyeBtn}
+                        >
+                          <AppIcon
+                            name={showNewPass ? "eye-off" : "eye"}
+                            size={19}
+                            color={colors.textMuted}
+                          />
+                        </TouchableOpacity>
+                      </View>
+                      <TouchableOpacity
+                        style={[styles.smallBtn, { backgroundColor: colors.primary }]}
+                        onPress={handleResetPass}
+                      >
+                        <Text style={[styles.btnText, { color: isDark ? "#0B1120" : "#FFFFFF" }]}>
+                          Reset Password
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
+              )}
+
+              {showForgotEmail && (
+                <View
+                  style={[
+                    styles.miniCard,
+                    {
+                      backgroundColor: colors.surfaceAlt,
+                      borderColor: subCardBorder,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.miniTitle, { color: colors.text }]}>
+                    Recover Primary Email
+                  </Text>
+                  <TextInput
+                    style={[
+                      styles.input,
+                      {
+                        backgroundColor: colors.inputBg,
+                        borderColor: subCardBorder,
+                        color: colors.text,
+                      },
+                    ]}
+                    placeholder="Recovery Email"
+                    placeholderTextColor={colors.textMuted}
+                    value={feRecoveryEmail}
+                    onChangeText={setFeRecoveryEmail}
+                    autoCapitalize="none"
+                  />
+                  <TouchableOpacity
+                    style={[styles.smallBtn, { backgroundColor: colors.primary }]}
+                    onPress={handleForgotEmail}
+                  >
+                    <Text style={[styles.btnText, { color: isDark ? "#0B1120" : "#FFFFFF" }]}>
+                      Send Primary Email to Recovery Email
+                    </Text>
+                  </TouchableOpacity>
+                  <Text style={[styles.hintText, { color: colors.textSecondary }]}>
+                    We will email your Primary Owner Email to this Recovery Email.
+                  </Text>
+                </View>
+              )}
+            </>
+          )}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#fff", padding: 24 },
-  centerTitle: { fontSize: 20, fontWeight: "bold", marginTop: 12, color: "#111" },
-  centerText: { color: "#666", marginTop: 8, textAlign: "center", lineHeight: 20 },
-  title: { fontSize: 24, fontWeight: "bold", color: "#000" },
-  sub: { color: "#6200EE", marginTop: 6, marginBottom: 18, fontWeight: "600" },
-  msgBox: { padding: 12, borderRadius: 8, marginBottom: 14, borderWidth: 1 },
-  msgOk: { backgroundColor: "#DCFCE7", borderColor: "#86EFAC" },
-  msgError: { backgroundColor: "#FEE2E2", borderColor: "#FCA5A5" },
-  lockBox: { backgroundColor: "#F5F3FF", borderWidth: 1, borderColor: "#DDD6FE", borderRadius: 10, padding: 12, marginBottom: 14 },
-  lockTitle: { fontWeight: "bold", color: "#6200EE" },
-  lockText: { color: "#555", marginTop: 4, lineHeight: 20, fontSize: 13 },
-  input: { borderWidth: 1, borderColor: "#ddd", borderRadius: 8, padding: 12, marginBottom: 10, backgroundColor: "#fff" },
-  passRow: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "#ddd", borderRadius: 8, marginBottom: 10, backgroundColor: "#fff" },
-  passInput: { flex: 1, padding: 12 },
-  eyeBtn: { paddingHorizontal: 12, paddingVertical: 8 },
-  eye: { fontSize: 18 },
-  btn: { backgroundColor: "#6200EE", padding: 14, borderRadius: 8, alignItems: "center", marginTop: 4 },
-  smallBtn: { backgroundColor: "#6200EE", padding: 12, borderRadius: 8, alignItems: "center", marginTop: 8 },
-  btnText: { color: "#fff", fontWeight: "bold" },
-  linkSmall: { color: "#6200EE", fontWeight: "600", fontSize: 13 },
-  linkBack: { color: "#6200EE", fontWeight: "600" },
-  miniCard: { borderWidth: 1, borderColor: "#ddd", borderRadius: 10, padding: 12, marginTop: 16, backgroundColor: "#F9FAFB" },
-  miniTitle: { fontWeight: "bold", marginBottom: 10, color: "#111" },
-  hintText: { color: "#666", fontSize: 12, marginTop: 8, lineHeight: 18 },
+  safe: {
+    flex: 1,
+  },
+  topBar: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    width: "100%",
+  },
+  backBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1.5,
+  },
+  backText: {
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  centerTitle: {
+    fontSize: 22,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  centerText: {
+    fontSize: 15,
+    marginTop: 10,
+    textAlign: "center",
+    lineHeight: 22,
+  },
+  scroll: {
+    flexGrow: 1,
+    justifyContent: "center",
+    padding: 20,
+  },
+  card: {
+    maxWidth: 440,
+    width: "100%",
+    alignSelf: "center",
+    borderRadius: 16,
+    borderWidth: 1.5,
+    padding: 28,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 3,
+  },
+  title: {
+    fontSize: 25,
+    fontWeight: "700",
+  },
+  sub: {
+    fontSize: 14,
+    marginTop: 6,
+    marginBottom: 22,
+    fontWeight: "600",
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: "600",
+    marginBottom: 6,
+  },
+  msgBox: {
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 16,
+    borderWidth: 1,
+  },
+  lockBox: {
+    borderWidth: 1.5,
+    borderRadius: 10,
+    padding: 14,
+    marginBottom: 18,
+  },
+  lockTitle: {
+    fontWeight: "700",
+    fontSize: 15,
+  },
+  lockText: {
+    marginTop: 4,
+    lineHeight: 21,
+    fontSize: 14,
+  },
+  input: {
+    borderWidth: 1.5,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    marginBottom: 14,
+    fontSize: 16,
+    outlineStyle: "none",
+  },
+  passRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1.5,
+    borderRadius: 10,
+    marginBottom: 14,
+  },
+  passInput: {
+    flex: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    fontSize: 16,
+    outlineStyle: "none",
+  },
+  eyeBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  btn: {
+    paddingVertical: 15,
+    borderRadius: 10,
+    alignItems: "center",
+    marginTop: 6,
+  },
+  smallBtn: {
+    paddingVertical: 13,
+    borderRadius: 10,
+    alignItems: "center",
+    marginTop: 6,
+  },
+  btnText: {
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  forgotRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 18,
+  },
+  linkSmall: {
+    fontWeight: "600",
+    fontSize: 15,
+  },
+  miniCard: {
+    borderWidth: 1.5,
+    borderRadius: 12,
+    padding: 16,
+    marginTop: 18,
+  },
+  miniTitle: {
+    fontWeight: "700",
+    fontSize: 16,
+    marginBottom: 12,
+  },
+  hintText: {
+    fontSize: 13,
+    marginTop: 10,
+    lineHeight: 19,
+  },
 });

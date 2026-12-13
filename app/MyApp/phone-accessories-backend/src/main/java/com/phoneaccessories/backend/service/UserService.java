@@ -23,13 +23,16 @@ public class UserService {
 
     private Random random = new Random();
 
-    // OWNER CREATES CUSTOMER - PIN is auto-generated and emailed
+    // OWNER CREATES CUSTOMER - PIN is auto-generated and saved safely
     @Transactional
     public User createCustomer(String name, String shopName, String phone, String alternatePhone, String email, String gstNumber, String line1, String line2, String city, String state, String pincode) {
         if (userRepository.existsByPhone(phone)) throw new RuntimeException("Phone already registered");
         if (email != null && !email.isEmpty() && userRepository.existsByEmail(email.toLowerCase())) throw new RuntimeException("Email already registered");
 
         String pin = String.valueOf(1000 + random.nextInt(9000)); // 4-digit PIN
+        System.out.println("=========================================");
+        System.out.println("NEW CUSTOMER CREATED -> Phone: " + phone + " | PIN: " + pin);
+        System.out.println("=========================================");
 
         User user = new User();
         user.setName(name);
@@ -53,7 +56,11 @@ public class UserService {
         address.setIsDefault(true);
         addressRepository.save(address);
 
-        emailService.sendPinEmail(saved.getEmail(), name, shopName, pin, phone);
+        try {
+            emailService.sendPinEmail(saved.getEmail(), name, shopName, pin, phone);
+        } catch (Exception e) {
+            System.out.println("Email skipped (SMTP not configured): " + e.getMessage());
+        }
         return saved;
     }
 

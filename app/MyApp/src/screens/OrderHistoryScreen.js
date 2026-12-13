@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -14,12 +13,8 @@ import {
 } from "react-native";
 import { BACKEND_URL } from "../api/config";
 import { useShop } from "../context/ShopContext";
-
-const STATUS = {
-  placed: { label: "ORDER PLACED", color: "#2457C5", bg: "#EFF4FF" },
-  delivered: { label: "DELIVERED", color: "#12B76A", bg: "#ECFDF3" },
-  cancelled: { label: "CANCELLED", color: "#D92D20", bg: "#FEF3F2" },
-};
+import AppIcon from "../components/AppIcon";
+import { useAppTheme } from "../context/ThemeContext";
 
 const STEPS = [
   { key: "placed", label: "Order Placed" },
@@ -86,6 +81,10 @@ function notify(title, message) {
 }
 
 export default function OrderHistoryScreen({ navigation }) {
+  const { colors, isDark } = useAppTheme();
+  const cardBorder = isDark ? "#0284C7" : colors.border;
+  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+
   const {
     customer,
     orders,
@@ -100,6 +99,24 @@ export default function OrderHistoryScreen({ navigation }) {
   const [history, setHistory] = useState({});
   const [historyLoading, setHistoryLoading] = useState(null);
   const [busyId, setBusyId] = useState(null);
+
+  const STATUS_THEME = {
+    placed: {
+      label: "ORDER PLACED",
+      color: colors.primary,
+      bg: colors.primarySoft,
+    },
+    delivered: {
+      label: "DELIVERED",
+      color: colors.badgeText,
+      bg: colors.badgeBg,
+    },
+    cancelled: {
+      label: "CANCELLED",
+      color: colors.danger,
+      bg: colors.dangerSoft,
+    },
+  };
 
   const load = async () => {
     setLoading(true);
@@ -139,7 +156,6 @@ export default function OrderHistoryScreen({ navigation }) {
 
       const data = res.ok ? await res.json() : [];
 
-      // Show only the simplified order statuses.
       const filteredHistory = Array.isArray(data)
         ? data.filter((entry) =>
             ["placed", "delivered", "cancelled"].includes(entry.status)
@@ -221,11 +237,9 @@ export default function OrderHistoryScreen({ navigation }) {
 
   const renderOrder = ({ item: order }) => {
     const status = getStatus(order.status);
-    const config = STATUS[status];
+    const config = STATUS_THEME[status];
 
-    const currentStep = STEPS.findIndex(
-      (step) => step.key === status
-    );
+    const currentStep = STEPS.findIndex((step) => step.key === status);
 
     const itemLines = (order.items || "")
       .split(",")
@@ -235,11 +249,23 @@ export default function OrderHistoryScreen({ navigation }) {
     const busy = busyId === order.id;
 
     return (
-      <View style={styles.card}>
+      <View
+        style={[
+          styles.card,
+          {
+            backgroundColor: colors.surface,
+            borderColor: cardBorder,
+          },
+        ]}
+      >
         <View style={styles.cardTop}>
           <View>
-            <Text style={styles.orderCode}>{order.orderCode}</Text>
-            <Text style={styles.ref}>Ref #{order.id}</Text>
+            <Text style={[styles.orderCode, { color: colors.text }]}>
+              {order.orderCode}
+            </Text>
+            <Text style={[styles.ref, { color: colors.textMuted }]}>
+              Ref #{order.id}
+            </Text>
           </View>
 
           <View style={[styles.badge, { backgroundColor: config.bg }]}>
@@ -249,12 +275,12 @@ export default function OrderHistoryScreen({ navigation }) {
           </View>
         </View>
 
-        <Text style={styles.meta}>
-          📅 Placed on {formatDateTime(order.placedAt || order.orderDate)}
+        <Text style={[styles.meta, { color: colors.textSecondary }]}>
+          Placed on {formatDateTime(order.placedAt || order.orderDate)}
         </Text>
 
         {status === "cancelled" ? (
-          <Text style={styles.cancelledText}>
+          <Text style={[styles.cancelledText, { color: colors.danger }]}>
             This order was cancelled.
           </Text>
         ) : (
@@ -267,13 +293,20 @@ export default function OrderHistoryScreen({ navigation }) {
                   <View
                     style={[
                       styles.stepDot,
-                      done ? styles.stepDone : styles.stepPending,
+                      {
+                        backgroundColor: done
+                          ? colors.primary
+                          : colors.border,
+                      },
                     ]}
                   />
                   <Text
                     style={[
                       styles.stepLabel,
-                      done && styles.stepLabelDone,
+                      {
+                        color: done ? colors.primary : colors.textMuted,
+                        fontWeight: done ? "700" : "500",
+                      },
                     ]}
                   >
                     {step.label}
@@ -284,40 +317,66 @@ export default function OrderHistoryScreen({ navigation }) {
           </View>
         )}
 
-        <Text style={styles.sectionLabel}>Items</Text>
+        <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
+          Items
+        </Text>
 
         {itemLines.map((line, index) => (
-          <Text key={index} style={styles.itemLine}>
+          <Text
+            key={index}
+            style={[styles.itemLine, { color: colors.text }]}
+          >
             • {line}
           </Text>
         ))}
 
-        <Text style={styles.sectionLabel}>Delivery address</Text>
-        <Text style={styles.body}>📍 {order.address || "—"}</Text>
+        <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
+          Delivery Address
+        </Text>
+        <Text style={[styles.body, { color: colors.textSecondary }]}>
+          {order.address || "—"}
+        </Text>
 
-        <View style={styles.totalRow}>
-          <Text style={styles.totalLabel}>Total</Text>
-          <Text style={styles.total}>₹{order.total}</Text>
+        <View
+          style={[styles.totalRow, { borderTopColor: colors.border }]}
+        >
+          <Text style={[styles.totalLabel, { color: colors.textSecondary }]}>
+            Total
+          </Text>
+          <Text style={[styles.total, { color: colors.primary }]}>
+            ₹{order.total}
+          </Text>
         </View>
 
         <View style={styles.actions}>
           <TouchableOpacity
-            style={styles.trackBtn}
+            style={[
+              styles.trackBtn,
+              {
+                backgroundColor: colors.surfaceAlt,
+                borderColor: cardBorder,
+              },
+            ]}
             onPress={() => toggleTimeline(order)}
           >
-            <Text style={styles.trackText}>
+            <Text style={[styles.trackText, { color: colors.primary }]}>
               {expandedId === order.id
-                ? "Hide tracking ▴"
-                : "View tracking ▾"}
+                ? "Hide tracking ▲"
+                : "View tracking ▼"}
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.reorderBtn, busy && styles.disabled]}
+            activeOpacity={0.85}
+            style={[
+              styles.reorderBtn,
+              { backgroundColor: colors.primary },
+              busy && styles.disabled,
+            ]}
             disabled={busy}
             onPress={() => onReorder(order)}
           >
-            <Text style={styles.reorderText}>
+            <Text style={[styles.reorderText, { color: activeBtnText }]}>
               {busy ? "Please wait..." : "Reorder"}
             </Text>
           </TouchableOpacity>
@@ -325,11 +384,19 @@ export default function OrderHistoryScreen({ navigation }) {
 
         {status === "placed" && (
           <TouchableOpacity
-            style={[styles.cancelBtn, busy && styles.disabled]}
+            activeOpacity={0.85}
+            style={[
+              styles.cancelBtn,
+              {
+                backgroundColor: colors.dangerSoft,
+                borderColor: colors.danger,
+              },
+              busy && styles.disabled,
+            ]}
             disabled={busy}
             onPress={() => onCancel(order)}
           >
-            <Text style={styles.cancelText}>
+            <Text style={[styles.cancelText, { color: colors.danger }]}>
               Cancel this order
             </Text>
           </TouchableOpacity>
@@ -337,7 +404,14 @@ export default function OrderHistoryScreen({ navigation }) {
 
         {status === "delivered" && (
           <TouchableOpacity
-            style={styles.returnBtn}
+            activeOpacity={0.85}
+            style={[
+              styles.returnBtn,
+              {
+                backgroundColor: colors.surfaceAlt,
+                borderColor: colors.primary,
+              },
+            ]}
             onPress={() =>
               navigation.navigate("Return", {
                 orderId: order.id,
@@ -345,41 +419,63 @@ export default function OrderHistoryScreen({ navigation }) {
               })
             }
           >
-            <Text style={styles.returnText}>
-              🔄 Request return / exchange
+            <Text style={[styles.returnText, { color: colors.primary }]}>
+              Request return / exchange
             </Text>
           </TouchableOpacity>
         )}
 
         {expandedId === order.id && (
-          <View style={styles.timeline}>
-            <Text style={styles.timelineTitle}>
-              Tracking history
+          <View
+            style={[styles.timeline, { borderTopColor: colors.border }]}
+          >
+            <Text style={[styles.timelineTitle, { color: colors.text }]}>
+              Tracking History
             </Text>
 
             {historyLoading === order.id ? (
-              <ActivityIndicator color="#2457C5" />
+              <ActivityIndicator color={colors.primary} />
             ) : (history[order.id] || []).length === 0 ? (
-              <Text style={styles.muted}>
+              <Text style={[styles.muted, { color: colors.textSecondary }]}>
                 No tracking entries yet.
               </Text>
             ) : (
               history[order.id].map((h) => (
                 <View key={String(h.id)} style={styles.timelineRow}>
-                  <View style={styles.timelineDot} />
+                  <View
+                    style={[
+                      styles.timelineDot,
+                      { backgroundColor: colors.primary },
+                    ]}
+                  />
 
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.timelineStatus}>
-                      {STATUS[h.status]?.label || h.status}
+                    <Text
+                      style={[
+                        styles.timelineStatus,
+                        { color: colors.text },
+                      ]}
+                    >
+                      {STATUS_THEME[h.status]?.label || h.status}
                     </Text>
 
                     {h.note ? (
-                      <Text style={styles.timelineNote}>
+                      <Text
+                        style={[
+                          styles.timelineNote,
+                          { color: colors.textSecondary },
+                        ]}
+                      >
                         {h.note}
                       </Text>
                     ) : null}
 
-                    <Text style={styles.timelineMeta}>
+                    <Text
+                      style={[
+                        styles.timelineMeta,
+                        { color: colors.textMuted },
+                      ]}
+                    >
                       {formatDateTime(h.changedAt)} · by{" "}
                       {h.changedBy === "admin" ? "shop" : "you"}
                     </Text>
@@ -395,9 +491,11 @@ export default function OrderHistoryScreen({ navigation }) {
 
   if (!customer) {
     return (
-      <SafeAreaView style={styles.center}>
-        <ActivityIndicator size="large" color="#2457C5" />
-        <Text style={styles.muted}>
+      <SafeAreaView
+        style={[styles.center, { backgroundColor: colors.background }]}
+      >
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={[styles.muted, { color: colors.textSecondary }]}>
           Preparing your account...
         </Text>
       </SafeAreaView>
@@ -405,48 +503,104 @@ export default function OrderHistoryScreen({ navigation }) {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
       <View style={styles.box}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.title}>My Orders</Text>
-            <Text style={styles.muted}>
-              {orders.length}{" "}
-              {orders.length === 1 ? "order" : "orders"} · from the database
+            <Text style={[styles.title, { color: colors.text }]}>
+              My Orders
+            </Text>
+            <Text
+              style={[
+                styles.mutedLeft,
+                { color: colors.textSecondary },
+              ]}
+            >
+              {orders.length} {orders.length === 1 ? "order" : "orders"}
             </Text>
           </View>
 
-          <TouchableOpacity onPress={load}>
-            <Text style={styles.refresh}>🔄 Refresh</Text>
+          <TouchableOpacity
+            style={[
+              styles.refreshBtn,
+              {
+                backgroundColor: colors.surface,
+                borderColor: cardBorder,
+              },
+            ]}
+            onPress={load}
+          >
+            <Text style={[styles.refresh, { color: colors.primary }]}>
+              Refresh
+            </Text>
           </TouchableOpacity>
         </View>
 
         {error ? (
-          <View style={styles.errorBox}>
-            <Text style={styles.errorTitle}>
-              ⚠️ Could not load orders
+          <View
+            style={[
+              styles.errorBox,
+              {
+                backgroundColor: colors.dangerSoft,
+                borderColor: colors.danger,
+              },
+            ]}
+          >
+            <Text style={[styles.errorTitle, { color: colors.danger }]}>
+              Could not load orders
             </Text>
 
-            <Text style={styles.errorText}>{error}</Text>
+            <Text
+              style={[styles.errorText, { color: colors.textSecondary }]}
+            >
+              {error}
+            </Text>
 
-            <TouchableOpacity style={styles.retry} onPress={load}>
-              <Text style={styles.retryText}>Retry</Text>
+            <TouchableOpacity
+              style={[styles.retry, { backgroundColor: colors.primary }]}
+              onPress={load}
+            >
+              <Text style={[styles.retryText, { color: activeBtnText }]}>
+                Retry
+              </Text>
             </TouchableOpacity>
           </View>
         ) : loading && orders.length === 0 ? (
           <View style={styles.center}>
-            <ActivityIndicator size="large" color="#2457C5" />
-            <Text style={styles.muted}>
+            <ActivityIndicator size="large" color={colors.primary} />
+            <Text style={[styles.muted, { color: colors.textSecondary }]}>
               Loading your orders...
             </Text>
           </View>
         ) : orders.length === 0 ? (
           <View style={styles.center}>
-            <Text style={styles.emptyIcon}>📦</Text>
-            <Text style={styles.emptyTitle}>No orders yet</Text>
-            <Text style={styles.muted}>
-              Orders you place will appear here with live tracking.
-            </Text>
+            <View
+              style={[
+                styles.emptyCard,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: cardBorder,
+                },
+              ]}
+            >
+              <View
+                style={[
+                  styles.emptyIconBox,
+                  {
+                    backgroundColor: colors.surfaceAlt,
+                    borderColor: cardBorder,
+                  },
+                ]}
+              >
+                <AppIcon name="box" size={28} color={colors.primary} />
+              </View>
+              <Text style={[styles.emptyTitle, { color: colors.text }]}>
+                No Orders Yet
+              </Text>
+              <Text style={[styles.muted, { color: colors.textSecondary }]}>
+                Orders you place will appear here with live tracking.
+              </Text>
+            </View>
           </View>
         ) : (
           <FlatList
@@ -458,6 +612,7 @@ export default function OrderHistoryScreen({ navigation }) {
               <RefreshControl
                 refreshing={loading}
                 onRefresh={load}
+                tintColor={colors.primary}
               />
             }
           />
@@ -470,82 +625,98 @@ export default function OrderHistoryScreen({ navigation }) {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: "#F1F3F6",
   },
   box: {
     flex: 1,
     padding: 16,
+    maxWidth: 680,
+    width: "100%",
+    alignSelf: "center",
   },
   center: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
-    backgroundColor: "#F1F3F6",
   },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 12,
+    alignItems: "center",
+    marginBottom: 14,
   },
   title: {
-    fontSize: 24,
+    fontSize: 23,
     fontWeight: "700",
-    color: "#212121",
+  },
+  mutedLeft: {
+    marginTop: 4,
+    fontSize: 14,
   },
   muted: {
-    marginTop: 4,
-    fontSize: 13,
-    color: "#667085",
+    marginTop: 8,
+    fontSize: 14,
     textAlign: "center",
+    lineHeight: 20,
+  },
+  refreshBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1.2,
   },
   refresh: {
-    color: "#2457C5",
     fontWeight: "700",
-    paddingTop: 6,
+    fontSize: 14,
   },
   errorBox: {
-    backgroundColor: "#FFF4F4",
-    borderRadius: 10,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: "#D92D20",
+    borderRadius: 14,
+    padding: 16,
+    borderWidth: 1.5,
   },
   errorTitle: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: "700",
-    color: "#D92D20",
   },
   errorText: {
     marginTop: 6,
-    color: "#475467",
-    fontSize: 13,
+    fontSize: 14,
   },
   retry: {
     marginTop: 12,
-    padding: 12,
-    borderRadius: 8,
+    paddingVertical: 12,
+    borderRadius: 10,
     alignItems: "center",
-    backgroundColor: "#2457C5",
   },
   retryText: {
-    color: "#FFFFFF",
     fontWeight: "700",
+    fontSize: 15,
   },
-  emptyIcon: {
-    fontSize: 46,
+  emptyCard: {
+    width: "100%",
+    maxWidth: 400,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    padding: 28,
+    alignItems: "center",
+  },
+  emptyIconBox: {
+    width: 60,
+    height: 60,
+    borderRadius: 16,
+    borderWidth: 1,
+    justifyContent: "center",
+    alignItems: "center",
   },
   emptyTitle: {
-    marginTop: 10,
-    fontSize: 18,
+    marginTop: 14,
+    fontSize: 20,
     fontWeight: "700",
-    color: "#212121",
   },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    padding: 18,
     marginBottom: 14,
   },
   cardTop: {
@@ -554,34 +725,30 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
   },
   orderCode: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: "700",
-    color: "#212121",
   },
   ref: {
-    fontSize: 11,
-    color: "#98A2B3",
+    fontSize: 12,
     marginTop: 2,
   },
   badge: {
     paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 6,
+    paddingVertical: 5,
+    borderRadius: 8,
   },
   badgeText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
   },
   meta: {
     marginTop: 8,
-    fontSize: 13,
-    color: "#475467",
+    fontSize: 14,
   },
   cancelledText: {
     marginTop: 10,
     fontSize: 14,
     fontWeight: "700",
-    color: "#D92D20",
   },
   stepsRow: {
     flexDirection: "row",
@@ -597,39 +764,25 @@ const styles = StyleSheet.create({
     height: 14,
     borderRadius: 7,
   },
-  stepDone: {
-    backgroundColor: "#12B76A",
-  },
-  stepPending: {
-    backgroundColor: "#D0D5DD",
-  },
   stepLabel: {
-    marginTop: 4,
-    fontSize: 11,
-    color: "#98A2B3",
+    marginTop: 5,
+    fontSize: 12,
     textAlign: "center",
   },
-  stepLabelDone: {
-    color: "#12B76A",
-    fontWeight: "700",
-  },
   sectionLabel: {
-    marginTop: 12,
+    marginTop: 14,
     marginBottom: 4,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "700",
-    color: "#98A2B3",
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
   itemLine: {
-    fontSize: 14,
-    color: "#344054",
+    fontSize: 15,
     lineHeight: 22,
   },
   body: {
     fontSize: 14,
-    color: "#475467",
     lineHeight: 21,
   },
   totalRow: {
@@ -637,86 +790,77 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginTop: 14,
-    paddingTop: 10,
+    paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#EAECF0",
   },
   totalLabel: {
     fontSize: 15,
-    fontWeight: "600",
-    color: "#475467",
+    fontWeight: "700",
   },
   total: {
-    fontSize: 19,
+    fontSize: 20,
     fontWeight: "700",
-    color: "#12B76A",
   },
   actions: {
     flexDirection: "row",
-    marginTop: 12,
+    marginTop: 14,
+    gap: 10,
   },
   trackBtn: {
     flex: 1,
-    padding: 12,
-    borderRadius: 8,
+    paddingVertical: 13,
+    borderRadius: 10,
+    borderWidth: 1.2,
     alignItems: "center",
-    backgroundColor: "#EFF4FF",
-    marginRight: 6,
   },
   trackText: {
-    color: "#2457C5",
     fontWeight: "700",
+    fontSize: 14,
   },
   reorderBtn: {
     flex: 1,
-    padding: 12,
-    borderRadius: 8,
+    paddingVertical: 13,
+    borderRadius: 10,
     alignItems: "center",
-    backgroundColor: "#FB641B",
-    marginLeft: 6,
   },
   reorderText: {
-    color: "#FFFFFF",
     fontWeight: "700",
+    fontSize: 14,
   },
   disabled: {
     opacity: 0.5,
   },
   cancelBtn: {
     marginTop: 10,
-    padding: 12,
-    borderRadius: 8,
+    paddingVertical: 13,
+    borderRadius: 10,
     alignItems: "center",
-    backgroundColor: "#FFF4F4",
-    borderWidth: 1,
-    borderColor: "#D92D20",
+    borderWidth: 1.2,
   },
   cancelText: {
-    color: "#D92D20",
     fontWeight: "700",
+    fontSize: 14,
   },
   returnBtn: {
     marginTop: 10,
-    padding: 12,
-    borderRadius: 8,
+    paddingVertical: 13,
+    borderRadius: 10,
+    borderWidth: 1.5,
     alignItems: "center",
-    backgroundColor: "#2457C5",
   },
   returnText: {
-    color: "#FFFFFF",
     fontWeight: "700",
+    fontSize: 14,
   },
   timeline: {
     marginTop: 14,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: "#EAECF0",
   },
   timelineTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "700",
-    color: "#212121",
-    marginBottom: 8,
+    marginBottom: 10,
   },
   timelineRow: {
     flexDirection: "row",
@@ -727,23 +871,19 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: "#2457C5",
     marginTop: 5,
     marginRight: 10,
   },
   timelineStatus: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#212121",
   },
   timelineNote: {
     fontSize: 13,
-    color: "#475467",
     marginTop: 2,
   },
   timelineMeta: {
     fontSize: 12,
-    color: "#98A2B3",
     marginTop: 2,
   },
 });
