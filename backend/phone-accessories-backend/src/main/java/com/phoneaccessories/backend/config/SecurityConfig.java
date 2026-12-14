@@ -1,3 +1,4 @@
+
 package com.phoneaccessories.backend.config;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +32,6 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // Public auth & recovery endpoints
                         .requestMatchers(
                                 "/api/admin/check-setup",
                                 "/api/admin/setup",
@@ -42,17 +42,11 @@ public class SecurityConfig {
                                 "/api/user/register",
                                 "/uploads/**"
                         ).permitAll()
-
-                        // Public catalog reads
                         .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/categories/**").permitAll()
-
-                        // Admin-only catalog & customer management mutations
                         .requestMatchers(HttpMethod.POST, "/api/products/**", "/api/categories/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/products/**", "/api/categories/**", "/api/orders/*/status").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/products/**", "/api/categories/**", "/api/admin/customers/**").hasRole("ADMIN")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-
-                        // All other endpoints require a valid JWT (Customer or Admin)
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
