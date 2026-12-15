@@ -28,7 +28,7 @@ export default function ProfileScreen() {
         // Fetch full details from backend - same as admin dashboard shows
         try {
           const res = await fetch(
-            `http://localhost:8080/api/admin/customers/${u.userId}`,
+            `https://mobile-accessory-hub-production.up.railway.app/api/admin/customers/${u.userId}`,
           );
           if (res.ok) {
             const data = await res.json();

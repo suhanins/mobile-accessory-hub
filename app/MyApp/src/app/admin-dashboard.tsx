@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { useTheme } from "../context/ThemeContext";
 
-const API = "http://localhost:8080/api/admin/customers";
+const API = "https://mobile-accessory-hub-production.up.railway.app/api/admin/customers";
 
 export default function AdminDashboardScreen() {
   const router = useRouter();
