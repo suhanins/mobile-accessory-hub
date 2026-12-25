@@ -1,0 +1,6 @@
+﻿_unused_backup/
+phone-accessories-backend/
+node_modules/
+*.sql
+*.pem
+.git/

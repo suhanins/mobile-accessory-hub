@@ -17,7 +17,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.mobileaccessoryhub.app"
     },
     "web": {
       "output": "single",
@@ -33,11 +34,13 @@
         }
       ]
     ],
-    
-
     "experiments": {
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "1960b371-f934-4789-b230-3f4c46e8c950"
+      }
     }
   }
 }
-
