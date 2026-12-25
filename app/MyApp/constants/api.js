@@ -1,4 +1,4 @@
-﻿export const API_BASE_URL = '';
+﻿export const API_BASE_URL = 'https://mobile-accessory-hub.onrender.com';
 
 export const API_ENDPOINTS = {
   products: '/api/products',
