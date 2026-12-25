@@ -1,44 +1,58 @@
 package com.phoneaccessories.backend.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.List;
+import java.util.Map;
 
 @Service
 public class EmailService {
 
-    @Autowired
-    private JavaMailSender mailSender;
+    @Value("${BREVO_API_KEY:}")
+    private String brevoApiKey;
 
-    @Value("${spring.mail.username}")
-    private String fromEmail;
+    @Value("${MAIL_USERNAME:mobileaccessoryhub15@gmail.com}")
+    private String senderEmail;
 
-    // Called automatically when owner creates a customer
-    public void sendPinEmail(String toEmail, String customerName, String shopName, String pin, String phone) {
-        // For college demo testing - you can see PIN in IntelliJ console if email fails
-        System.out.println("PIN for " + phone + " (" + toEmail + ") is: " + pin);
+    private final RestTemplate restTemplate = new RestTemplate();
+
+    public void sendPinEmail(String toEmail, String name, String shopName, String pin, String phone) {
+        if (brevoApiKey == null || brevoApiKey.isBlank()) {
+            System.err.println("Email failed for " + toEmail + ": BREVO_API_KEY is missing");
+            return;
+        }
+
         try {
-            SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom(fromEmail);
-            message.setTo(toEmail);
-            message.setSubject("Welcome to Mobile Accessory Hub - Your Login PIN");
-            message.setText(
-                    "Hi " + customerName + ",\n\n" +
-                            "Your shop '" + shopName + "' is registered with Mobile Accessory Hub.\n\n" +
-                            "Your Login Details:\n" +
-                            "Phone Number: " + phone + "\n" +
-                            "PIN: " + pin + "\n\n" +
-                            "Open the Mobile Accessory Hub App and login with your Phone Number and PIN.\n\n" +
-                            "If you have any issue, contact shop owner.\n\n" +
-                            "Thank you!"
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("api-key", brevoApiKey.trim());
+
+            String message = "Hello " + (name != null ? name : "Customer")
+                + (shopName != null && !shopName.isBlank() ? " (" + shopName + ")" : "")
+                + ",\nYour account is ready.\nPhone: " + phone
+                + "\nLogin PIN: " + pin;
+
+            Map<String, Object> body = Map.of(
+                "sender", Map.of("name", "Mobile Accessory Hub", "email", senderEmail),
+                "to", List.of(Map.of("email", toEmail)),
+                "subject", "Welcome to Mobile Accessory Hub - Your Login PIN",
+                "textContent", message
             );
-            mailSender.send(message);
-            System.out.println("Email sent successfully to " + toEmail);
+
+            HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+            ResponseEntity<String> response = restTemplate.postForEntity(
+                "https://api.brevo.com/v3/smtp/email",
+                request,
+                String.class
+            );
+
+            System.out.println("Email sent successfully to " + toEmail + " (status " + response.getStatusCode() + ")");
         } catch (Exception e) {
-            // Don't fail customer creation if email fails - PIN is printed above
-            System.out.println("Email failed for " + toEmail + ": " + e.getMessage());
+            System.err.println("Email failed for " + toEmail + ": " + e.getMessage());
         }
     }
 }
+
