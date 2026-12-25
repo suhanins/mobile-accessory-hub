@@ -16,5 +16,5 @@ export const getImageUrl = (imagePath) => {
   if (imagePath.startsWith('http://') || imagePath.startsWith('https://') || imagePath.startsWith('data:')) {
     return imagePath;
   }
-  return ${API_BASE_URL};
+  return `${API_BASE_URL}${imagePath}`;
 };
