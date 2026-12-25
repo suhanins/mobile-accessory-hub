@@ -17,10 +17,23 @@ import { getImageUrl } from "../constants/api";
 import AppIcon from "../src/components/AppIcon";
 import { useAppTheme } from "../src/context/ThemeContext";
 
+const PALETTE = {
+  charcoal: "#242224",
+  surface: "#F7F3F5",
+  border: "#E6DCE1",
+  muted: "#6F686D",
+  rose: "#C84B6B",
+  roseSoft: "#F3DCE3",
+  roseText: "#9E3B56",
+};
+
 export default function HomeScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
-  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+  const pageBg = isDark ? "#121113" : "#F6F2F4";
+  const cardBg = isDark ? "#1C1A1D" : "#FFFFFF";
+  const borderColor = isDark ? "#332E33" : PALETTE.border;
+  const textPrimary = isDark ? "#F5F2F4" : PALETTE.charcoal;
+  const textSecondary = isDark ? "#A9A1A7" : PALETTE.muted;
 
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -29,7 +42,12 @@ export default function HomeScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
-  const { wishlist, addToWishlist, removeFromWishlist, loadWishlist } = useShop();
+  const { wishlist, cart, addToWishlist, removeFromWishlist, loadWishlist } = useShop();
+
+  const savedCount = Array.isArray(wishlist) ? wishlist.length : 0;
+  const cartCount = Array.isArray(cart)
+    ? cart.reduce((sum, entry) => sum + Number(entry.qty || entry.quantity || 1), 0)
+    : 0;
 
   const loadDashboard = useCallback(
     async (showSpinner = false) => {
@@ -85,15 +103,15 @@ export default function HomeScreen({ navigation }) {
     const n = Number(qty ?? 0);
     if (n <= 0) {
       return {
-        label: "Out of Stock",
+        label: "Sold Out",
         bg: colors.dangerSoft,
         color: colors.danger,
       };
     }
     return {
       label: "In Stock",
-      bg: colors.badgeBg,
-      color: colors.badgeText,
+      bg: PALETTE.roseSoft,
+      color: PALETTE.roseText,
     };
   };
 
@@ -111,13 +129,10 @@ export default function HomeScreen({ navigation }) {
     return (
       <TouchableOpacity
         key={String(item.id)}
-        activeOpacity={0.85}
+        activeOpacity={0.88}
         style={[
           styles.card,
-          {
-            backgroundColor: colors.surface,
-            borderColor: cardBorder,
-          },
+          { backgroundColor: cardBg, borderColor },
           horizontal && styles.horizontalCard,
         ]}
         onPress={() =>
@@ -130,25 +145,18 @@ export default function HomeScreen({ navigation }) {
         <View
           style={[
             styles.imageBox,
-            { backgroundColor: colors.surfaceAlt },
+            { backgroundColor: isDark ? "#151316" : "#EFE9EC" },
           ]}
         >
           {imgUri ? (
             <Image
               source={{ uri: imgUri }}
-              style={[
-                styles.cardImage,
-                { backgroundColor: colors.surfaceAlt },
-              ]}
+              style={styles.cardImage}
               resizeMode="contain"
             />
           ) : (
             <View style={styles.placeholderImg}>
-              <AppIcon
-                name="smartphone"
-                size={30}
-                color={colors.textMuted}
-              />
+              <AppIcon name="smartphone" size={30} color={textSecondary} />
             </View>
           )}
 
@@ -161,37 +169,31 @@ export default function HomeScreen({ navigation }) {
           <TouchableOpacity
             style={[
               styles.heartBtn,
-              {
-                backgroundColor: colors.surface,
-                borderColor: cardBorder,
-              },
+              { backgroundColor: cardBg, borderColor },
             ]}
             onPress={() => toggleWishlist(item)}
           >
             <AppIcon
               name={liked ? "heart-filled" : "heart"}
               size={16}
-              color={liked ? colors.danger : colors.textSecondary}
+              color={liked ? PALETTE.rose : textSecondary}
             />
           </TouchableOpacity>
         </View>
 
         <View style={styles.cardBody}>
-          <Text
-            style={[styles.brandText, { color: colors.textSecondary }]}
-            numberOfLines={1}
-          >
+          <Text style={[styles.brandText, { color: textSecondary }]} numberOfLines={1}>
             {item.brand || item.category || "Accessory"}
           </Text>
-          <Text
-            style={[styles.productTitle, { color: colors.text }]}
-            numberOfLines={2}
-          >
+          <Text style={[styles.productTitle, { color: textPrimary }]} numberOfLines={2}>
             {item.name}
           </Text>
           <View style={styles.priceRow}>
-            <Text style={[styles.mrpText, { color: colors.primary }]}>
-              MRP: ₹{displayMrp}
+            <Text style={[styles.mrpText, { color: textPrimary }]}>
+              ₹{displayMrp}
+            </Text>
+            <Text style={[styles.viewLink, { color: PALETTE.roseText }]}>
+              View &gt;
             </Text>
           </View>
         </View>
@@ -199,82 +201,80 @@ export default function HomeScreen({ navigation }) {
     );
   };
 
-  const navShortcuts = [
-    { key: "home", icon: "home", label: "Home", route: "Home" },
-    { key: "wishlist", icon: "heart", label: "Saved", route: "WishlistScreen" },
-    { key: "cart", icon: "cart", label: "Cart", route: "Cart" },
-    { key: "orders", icon: "box", label: "Orders", route: "Orders" },
-    { key: "chat", icon: "chat", label: "Chat", route: "Chat" },
-    { key: "profile", icon: "user", label: "Profile", route: "ProfileScreen" },
+  const bottomTabs = [
+    { key: "home", icon: "home", label: "Home", route: "Home", active: true },
+    { key: "orders", icon: "box", label: "Orders", route: "Orders", active: false },
+    { key: "support", icon: "chat", label: "Support", route: "Chat", active: false },
+    { key: "profile", icon: "user", label: "Account", route: "ProfileScreen", active: false },
   ];
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* TOP BAR: SEARCH + QUICK NAV */}
+    <View style={[styles.container, { backgroundColor: pageBg }]}>
+      {/* TOP BAR: BRAND LEFT, SAVED + BAG TOP-RIGHT, SEARCH BELOW */}
       <View
         style={[
           styles.topBarWrap,
-          {
-            backgroundColor: colors.surface,
-            borderBottomColor: cardBorder,
-          },
+          { backgroundColor: pageBg, borderBottomColor: borderColor },
         ]}
       >
         <View style={styles.topBarInner}>
+          <View style={styles.headerRow}>
+            <View style={styles.brandRow}>
+              <View style={styles.roseBar} />
+              <Text style={[styles.brandTitle, { color: textPrimary }]}>
+                MOBILE ACCESSORY HUB
+              </Text>
+            </View>
+
+            <View style={styles.rightIcons}>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={styles.topIconBtn}
+                onPress={() => navigation.navigate("WishlistScreen")}
+              >
+                <AppIcon name="heart" size={20} color={textPrimary} />
+                {savedCount > 0 ? (
+                  <View style={styles.countBadge}>
+                    <Text style={styles.countBadgeText}>{savedCount}</Text>
+                  </View>
+                ) : null}
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.85}
+                style={styles.topIconBtn}
+                onPress={() => navigation.navigate("Cart")}
+              >
+                <AppIcon name="cart" size={20} color={textPrimary} />
+                {cartCount > 0 ? (
+                  <View style={styles.countBadge}>
+                    <Text style={styles.countBadgeText}>{cartCount}</Text>
+                  </View>
+                ) : null}
+              </TouchableOpacity>
+            </View>
+          </View>
+
           <TouchableOpacity
             activeOpacity={0.85}
             style={[
               styles.searchBarBtn,
-              {
-                backgroundColor: colors.inputBg,
-                borderColor: cardBorder,
-              },
+              { backgroundColor: isDark ? "#232024" : "#EAE4E8", borderColor },
             ]}
             onPress={() => navigation.navigate("Search")}
           >
-            <AppIcon name="search" size={16} color={colors.textSecondary} />
-            <Text
-              style={[styles.searchPlaceholder, { color: colors.textMuted }]}
-              numberOfLines={1}
-            >
-              Search products, chargers, cases...
+            <AppIcon name="search" size={16} color={textSecondary} />
+            <Text style={[styles.searchPlaceholder, { color: textSecondary }]} numberOfLines={1}>
+              Search cases, chargers, earbuds, cables...
             </Text>
           </TouchableOpacity>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.shortcutRow}
-          >
-            {navShortcuts.map((nav) => (
-              <TouchableOpacity
-                key={nav.key}
-                activeOpacity={0.8}
-                style={[
-                  styles.shortcutBtn,
-                  {
-                    backgroundColor: colors.surfaceAlt,
-                    borderColor: cardBorder,
-                  },
-                ]}
-                onPress={() => navigation.navigate(nav.route)}
-              >
-                <AppIcon name={nav.icon} size={16} color={colors.primary} />
-                <Text
-                  style={[styles.shortcutLabel, { color: colors.text }]}
-                >
-                  {nav.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
         </View>
       </View>
 
       {loading ? (
         <View style={styles.centerBox}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
+          <ActivityIndicator size="large" color={PALETTE.charcoal} />
+          <Text style={[styles.loadingText, { color: textSecondary }]}>
             Loading store catalog...
           </Text>
         </View>
@@ -288,123 +288,120 @@ export default function HomeScreen({ navigation }) {
                 setRefreshing(true);
                 loadDashboard(false);
               }}
-              tintColor={colors.primary}
+              tintColor={PALETTE.rose}
             />
           }
         >
+          {/* HERO BANNER */}
+          <View style={styles.heroBanner}>
+            <View style={styles.heroLeft}>
+              <View style={styles.heroBadge}>
+                <Text style={styles.heroBadgeText}>NEW SEASON DROP</Text>
+              </View>
+              <Text style={styles.heroTitle}>Fresh Season Sale</Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate("Products", { category: "All" })}
+              >
+                <Text style={styles.heroLink}>SHOP COLLECTION &gt;</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.heroSignalBox}>
+              <AppIcon name="wifi" size={24} color="#E6DCE1" />
+            </View>
+          </View>
+
           {errorMsg ? (
             <View
               style={[
                 styles.errorBanner,
-                {
-                  backgroundColor: colors.dangerSoft,
-                  borderColor: colors.danger,
-                },
+                { backgroundColor: colors.dangerSoft, borderColor: colors.danger },
               ]}
             >
               <Text style={[styles.errorText, { color: colors.danger }]}>
                 {errorMsg}
               </Text>
               <TouchableOpacity
-                style={[styles.retryBtn, { backgroundColor: colors.primary }]}
+                style={styles.retryBtn}
                 onPress={() => loadDashboard(true)}
               >
-                <Text style={{ color: activeBtnText, fontWeight: "700" }}>
-                  Retry
-                </Text>
+                <Text style={styles.retryText}>Retry</Text>
               </TouchableOpacity>
             </View>
           ) : null}
 
-          {/* CATEGORIES */}
+          {/* SHOP BY CATEGORY */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                Shop by Category
-              </Text>
-              <TouchableOpacity
-                onPress={() =>
-                  navigation.navigate("Products", { category: "All" })
-                }
-              >
-                <Text style={[styles.seeAll, { color: colors.primary }]}>
-                  View All →
+              <View>
+                <Text style={[styles.sectionKicker, { color: PALETTE.roseText }]}>
+                  BROWSE EDITS
                 </Text>
+                <Text style={[styles.sectionTitle, { color: textPrimary }]}>
+                  Shop by Category
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={styles.viewAllChip}
+                onPress={() => navigation.navigate("Products", { category: "All" })}
+              >
+                <Text style={styles.viewAllText}>VIEW ALL &gt;</Text>
               </TouchableOpacity>
             </View>
 
-            {categories.length === 0 ? (
-              <Text
-                style={[styles.emptyHint, { color: colors.textSecondary }]}
-              >
-                No categories available yet.
-              </Text>
-            ) : (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                {categories.map((cat) => (
-                  <TouchableOpacity
-                    key={String(cat.id)}
-                    activeOpacity={0.85}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              {categories.map((cat) => (
+                <TouchableOpacity
+                  key={String(cat.id)}
+                  style={styles.categoryItem}
+                  onPress={() =>
+                    navigation.navigate("Products", { category: cat.name })
+                  }
+                >
+                  <View
                     style={[
-                      styles.categoryCard,
+                      styles.catCircle,
                       {
-                        backgroundColor: colors.surface,
-                        borderColor: cardBorder,
+                        backgroundColor: isDark ? "#262126" : "#EADFE4",
+                        borderColor,
                       },
                     ]}
-                    onPress={() =>
-                      navigation.navigate("Products", { category: cat.name })
-                    }
                   >
-                    <View
-                      style={[
-                        styles.catIconBox,
-                        {
-                          backgroundColor: colors.surfaceAlt,
-                          borderColor: cardBorder,
-                        },
-                      ]}
-                    >
-                      <CategoryIcon
-                        category={cat.name}
-                        icon={cat.icon}
-                        size={22}
-                        color={colors.primary}
-                      />
-                    </View>
-                    <Text
-                      style={[styles.categoryName, { color: colors.text }]}
-                      numberOfLines={1}
-                    >
-                      {cat.name}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.categoryCount,
-                        { color: colors.textSecondary },
-                      ]}
-                    >
-                      {cat.productCount || 0} items
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            )}
+                    <CategoryIcon
+                      category={cat.name}
+                      icon={cat.icon}
+                      size={22}
+                      color={textPrimary}
+                    />
+                  </View>
+                  <Text
+                    style={[styles.categoryName, { color: textPrimary }]}
+                    numberOfLines={1}
+                  >
+                    {cat.name}
+                  </Text>
+                  <Text style={[styles.categoryCount, { color: textSecondary }]}>
+                    {cat.productCount || 0} items
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
           </View>
 
-          {/* ALL PRODUCTS */}
+          {/* ALL ACCESSORIES */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                All Accessories ({products.length})
-              </Text>
+              <View>
+                <Text style={[styles.sectionKicker, { color: PALETTE.roseText }]}>
+                  TRENDING NOW
+                </Text>
+                <Text style={[styles.sectionTitle, { color: textPrimary }]}>
+                  All Accessories ({products.length})
+                </Text>
+              </View>
             </View>
 
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={{ marginBottom: 14 }}
-            >
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }}>
               {[
                 { key: "newest", label: "Newest" },
                 { key: "price-low", label: "MRP: Low to High" },
@@ -414,14 +411,11 @@ export default function HomeScreen({ navigation }) {
                 return (
                   <TouchableOpacity
                     key={s.key}
-                    activeOpacity={0.85}
                     style={[
                       styles.sortPill,
                       {
-                        backgroundColor: active
-                          ? colors.primary
-                          : colors.surface,
-                        borderColor: active ? colors.primary : cardBorder,
+                        backgroundColor: active ? PALETTE.charcoal : cardBg,
+                        borderColor: active ? PALETTE.charcoal : borderColor,
                       },
                     ]}
                     onPress={() => setSortBy(s.key)}
@@ -429,9 +423,7 @@ export default function HomeScreen({ navigation }) {
                     <Text
                       style={[
                         styles.sortPillText,
-                        {
-                          color: active ? activeBtnText : colors.text,
-                        },
+                        { color: active ? "#FFFFFF" : textPrimary },
                       ]}
                     >
                       {s.label}
@@ -441,46 +433,47 @@ export default function HomeScreen({ navigation }) {
               })}
             </ScrollView>
 
-            {products.length === 0 ? (
-              <View
-                style={[
-                  styles.emptyStoreBox,
-                  {
-                    backgroundColor: colors.surface,
-                    borderColor: cardBorder,
-                  },
-                ]}
-              >
-                <View
-                  style={[
-                    styles.emptyIconBadge,
-                    {
-                      backgroundColor: colors.surfaceAlt,
-                      borderColor: cardBorder,
-                    },
-                  ]}
-                >
-                  <AppIcon name="box" size={28} color={colors.primary} />
-                </View>
-                <Text
-                  style={[styles.emptyStoreTitle, { color: colors.text }]}
-                >
-                  No products found
-                </Text>
-                <Text
-                  style={[styles.emptyStoreSub, { color: colors.textSecondary }]}
-                >
-                  Pull down or tap retry once your catalog items are added.
-                </Text>
-              </View>
-            ) : (
-              <View style={styles.grid}>
-                {products.map((item) => renderProductCard(item, false))}
-              </View>
-            )}
+            <View style={styles.grid}>
+              {products.map((item) => renderProductCard(item, false))}
+            </View>
           </View>
         </ScrollView>
       )}
+
+      {/* FIXED BOTTOM BAR: HOME, ORDERS, SUPPORT, ACCOUNT */}
+      <View
+        style={[
+          styles.bottomBar,
+          { backgroundColor: pageBg, borderTopColor: borderColor },
+        ]}
+      >
+        <View style={styles.bottomBarInner}>
+          {bottomTabs.map((tab) => (
+            <TouchableOpacity
+              key={tab.key}
+              style={styles.bottomTab}
+              onPress={() => navigation.navigate(tab.route)}
+            >
+              <AppIcon
+                name={tab.icon}
+                size={19}
+                color={tab.active ? textPrimary : textSecondary}
+              />
+              <Text
+                style={[
+                  styles.bottomLabel,
+                  {
+                    color: tab.active ? textPrimary : textSecondary,
+                    fontWeight: tab.active ? "700" : "500",
+                  },
+                ]}
+              >
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
     </View>
   );
 }
@@ -488,183 +481,172 @@ export default function HomeScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   topBarWrap: {
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderBottomWidth: 1.5,
+    paddingTop: 14,
+    paddingBottom: 12,
+    paddingHorizontal: 18,
+    borderBottomWidth: 1,
   },
   topBarInner: {
-    maxWidth: 960,
+    maxWidth: 1240,
     width: "100%",
     alignSelf: "center",
-    gap: 10,
+    gap: 12,
   },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  roseBar: { width: 4, height: 18, borderRadius: 2, backgroundColor: PALETTE.rose },
+  brandTitle: { fontSize: 15, fontWeight: "800", letterSpacing: 1 },
+  rightIcons: { flexDirection: "row", alignItems: "center", gap: 16 },
+  topIconBtn: { position: "relative", padding: 4 },
+  countBadge: {
+    position: "absolute",
+    top: -4,
+    right: -6,
+    minWidth: 17,
+    height: 17,
+    borderRadius: 8.5,
+    backgroundColor: PALETTE.rose,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 4,
+  },
+  countBadgeText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
   searchBarBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     paddingVertical: 11,
     paddingHorizontal: 14,
-    borderRadius: 12,
-    borderWidth: 1.5,
+    borderRadius: 8,
+    borderWidth: 1,
   },
-  searchPlaceholder: { fontSize: 15, flex: 1 },
-  shortcutRow: {
-    flexDirection: "row",
-    gap: 8,
-    paddingRight: 6,
-  },
-  shortcutBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    borderWidth: 1.2,
-  },
-  shortcutLabel: { fontSize: 13, fontWeight: "700" },
-  centerBox: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 24,
-  },
-  loadingText: { marginTop: 12, fontSize: 15, fontWeight: "600" },
+  searchPlaceholder: { fontSize: 14, flex: 1 },
+  centerBox: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24 },
+  loadingText: { marginTop: 10, fontSize: 14 },
   scrollContent: {
-    paddingBottom: 36,
-    maxWidth: 960,
+    paddingBottom: 92,
+    maxWidth: 1240,
     width: "100%",
     alignSelf: "center",
   },
-  errorBanner: {
-    marginTop: 14,
-    marginHorizontal: 14,
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1.5,
+  heroBanner: {
+    marginTop: 16,
+    marginHorizontal: 18,
+    borderRadius: 8,
+    paddingVertical: 26,
+    paddingHorizontal: 28,
+    backgroundColor: PALETTE.charcoal,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 12,
   },
-  errorText: { flex: 1, fontSize: 14, fontWeight: "700" },
-  retryBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+  heroLeft: { gap: 8 },
+  heroBadge: {
+    alignSelf: "flex-start",
+    backgroundColor: "#6E2333",
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 4,
+  },
+  heroBadgeText: { color: "#F4B8C4", fontSize: 10, fontWeight: "800", letterSpacing: 0.7 },
+  heroTitle: { color: "#FFFFFF", fontSize: 28, fontWeight: "700" },
+  heroLink: { color: "#D6CFD4", fontSize: 12, fontWeight: "700", letterSpacing: 0.8 },
+  heroSignalBox: {
+    width: 48,
+    height: 44,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#575257",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  errorBanner: {
+    marginTop: 14,
+    marginHorizontal: 18,
+    padding: 12,
     borderRadius: 8,
+    borderWidth: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
-  section: { marginTop: 18, paddingHorizontal: 14 },
+  errorText: { flex: 1, fontSize: 13, fontWeight: "700" },
+  retryBtn: { backgroundColor: PALETTE.charcoal, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 6 },
+  retryText: { color: "#FFFFFF", fontWeight: "700", fontSize: 12 },
+  section: { marginTop: 22, paddingHorizontal: 18 },
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 12,
+    marginBottom: 14,
   },
-  sectionTitle: { fontSize: 18, fontWeight: "700" },
-  seeAll: { fontSize: 15, fontWeight: "700" },
-  emptyHint: { fontSize: 15, fontStyle: "italic" },
-  categoryCard: {
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderRadius: 14,
-    marginRight: 10,
-    alignItems: "center",
-    minWidth: 108,
-    borderWidth: 1.5,
-  },
-  catIconBox: {
-    width: 42,
-    height: 42,
+  sectionKicker: { fontSize: 10, fontWeight: "800", letterSpacing: 1 },
+  sectionTitle: { fontSize: 20, fontWeight: "800" },
+  viewAllChip: {
+    backgroundColor: PALETTE.roseSoft,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: 12,
+  },
+  viewAllText: { color: PALETTE.roseText, fontSize: 11, fontWeight: "800", letterSpacing: 0.5 },
+  categoryItem: { alignItems: "center", marginRight: 28, width: 76 },
+  catCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
   },
-  categoryName: {
-    fontWeight: "700",
-    fontSize: 14,
-    marginTop: 8,
-    maxWidth: 96,
-  },
-  categoryCount: { fontSize: 12, marginTop: 2 },
-  sortPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 10,
-    borderWidth: 1.2,
-    marginRight: 8,
-  },
-  sortPillText: { fontSize: 14, fontWeight: "700" },
-  grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-  },
-  card: {
-    width: "48.5%",
-    borderRadius: 14,
-    marginBottom: 14,
-    overflow: "hidden",
-    borderWidth: 1.5,
-  },
+  categoryName: { fontSize: 12, fontWeight: "700", marginTop: 8 },
+  categoryCount: { fontSize: 11 },
+  sortPill: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1, marginRight: 8 },
+  sortPillText: { fontSize: 13, fontWeight: "700" },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
+  card: { width: "48.5%", borderRadius: 10, borderWidth: 1, marginBottom: 14, overflow: "hidden" },
   horizontalCard: { width: 185, marginRight: 12 },
-  imageBox: { width: "100%", height: 150, position: "relative" },
+  imageBox: { width: "100%", height: 152, position: "relative" },
   cardImage: { width: "100%", height: "100%" },
-  placeholderImg: {
-    width: "100%",
-    height: "100%",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  stockPill: {
-    position: "absolute",
-    top: 8,
-    left: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  stockPillText: { fontSize: 11, fontWeight: "700" },
+  placeholderImg: { width: "100%", height: "100%", justifyContent: "center", alignItems: "center" },
+  stockPill: { position: "absolute", top: 8, left: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
+  stockPillText: { fontSize: 10, fontWeight: "800" },
   heartBtn: {
     position: "absolute",
     top: 8,
     right: 8,
-    borderRadius: 16,
-    borderWidth: 1,
     width: 32,
     height: 32,
+    borderRadius: 16,
+    borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
   },
   cardBody: { padding: 12 },
-  brandText: {
-    fontSize: 12,
-    fontWeight: "700",
-    textTransform: "uppercase",
+  brandText: { fontSize: 11, fontWeight: "700", textTransform: "uppercase" },
+  productTitle: { fontSize: 14, fontWeight: "700", marginTop: 4 },
+  priceRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 10 },
+  mrpText: { fontSize: 15, fontWeight: "800" },
+  viewLink: { fontSize: 12, fontWeight: "700" },
+  bottomBar: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderTopWidth: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
   },
-  productTitle: { fontSize: 15, fontWeight: "700", marginTop: 4, lineHeight: 20 },
-  priceRow: {
+  bottomBarInner: {
+    maxWidth: 1240,
+    width: "100%",
+    alignSelf: "center",
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: 8,
+    justifyContent: "space-around",
   },
-  mrpText: { fontSize: 16, fontWeight: "700" },
-  emptyStoreBox: {
-    padding: 28,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    alignItems: "center",
-    marginTop: 6,
-  },
-  emptyIconBadge: {
-    width: 58,
-    height: 58,
-    borderRadius: 16,
-    borderWidth: 1.2,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  emptyStoreTitle: { fontSize: 18, fontWeight: "700", marginTop: 12 },
-  emptyStoreSub: { fontSize: 14, marginTop: 4, textAlign: "center" },
+  bottomTab: { alignItems: "center", gap: 4 },
+  bottomLabel: { fontSize: 12 },
 });

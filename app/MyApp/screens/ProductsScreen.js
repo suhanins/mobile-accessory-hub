@@ -12,11 +12,11 @@ import { productService } from "../services/productService";
 import { getImageUrl } from "../constants/api";
 import AppIcon from "../src/components/AppIcon";
 import { useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 export default function ProductsScreen({ route, navigation }) {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
-  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+  const hub = getHubTokens(colors, isDark);
 
   const { category } = route.params || {};
   const [products, setProducts] = useState([]);
@@ -44,10 +44,8 @@ export default function ProductsScreen({ route, navigation }) {
 
   if (loading) {
     return (
-      <View
-        style={[styles.centerContainer, { backgroundColor: colors.background }]}
-      >
-        <ActivityIndicator size="large" color={colors.primary} />
+      <View style={[styles.centerContainer, { backgroundColor: hub.pageBg }]}>
+        <ActivityIndicator size="large" color={hub.ctaBg} />
       </View>
     );
   }
@@ -56,15 +54,15 @@ export default function ProductsScreen({ route, navigation }) {
     const n = Number(qty ?? 0);
     if (n <= 0) {
       return {
-        label: "Out of Stock",
-        bg: colors.dangerSoft,
-        color: colors.danger,
+        label: "Sold Out",
+        bg: hub.dangerBg,
+        color: hub.dangerText,
       };
     }
     return {
       label: "In Stock",
-      bg: colors.badgeBg,
-      color: colors.badgeText,
+      bg: hub.accentSoft,
+      color: hub.accentText,
     };
   };
 
@@ -79,8 +77,8 @@ export default function ProductsScreen({ route, navigation }) {
         style={[
           styles.productCard,
           {
-            backgroundColor: colors.surface,
-            borderColor: cardBorder,
+            backgroundColor: hub.cardBg,
+            borderColor: hub.borderColor,
           },
         ]}
         onPress={() =>
@@ -88,7 +86,7 @@ export default function ProductsScreen({ route, navigation }) {
         }
       >
         <View
-          style={[styles.imageWrapper, { backgroundColor: colors.surfaceAlt }]}
+          style={[styles.imageWrapper, { backgroundColor: hub.surfaceTint }]}
         >
           {imgUri ? (
             <Image
@@ -101,7 +99,7 @@ export default function ProductsScreen({ route, navigation }) {
               <AppIcon
                 name="smartphone"
                 size={32}
-                color={colors.textMuted}
+                color={hub.textSecondary}
               />
             </View>
           )}
@@ -113,15 +111,18 @@ export default function ProductsScreen({ route, navigation }) {
         </View>
 
         <Text
-          style={[styles.productName, { color: colors.text }]}
+          style={[styles.productName, { color: hub.textPrimary }]}
           numberOfLines={2}
         >
           {item.name}
         </Text>
 
         <View style={styles.priceRow}>
-          <Text style={[styles.currentPrice, { color: colors.primary }]}>
-            MRP: ₹{displayMrp}
+          <Text style={[styles.currentPrice, { color: hub.textPrimary }]}>
+            ₹{displayMrp}
+          </Text>
+          <Text style={[styles.viewLink, { color: hub.accentText }]}>
+            View &gt;
           </Text>
         </View>
       </TouchableOpacity>
@@ -129,23 +130,27 @@ export default function ProductsScreen({ route, navigation }) {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: hub.pageBg }]}>
       {/* Header */}
       <View
         style={[
           styles.header,
           {
-            backgroundColor: colors.surface,
-            borderBottomColor: cardBorder,
+            backgroundColor: hub.pageBg,
+            borderBottomColor: hub.borderColor,
           },
         ]}
       >
-        <Text style={[styles.headerTitle, { color: colors.text }]}>
+        <View style={styles.headerAccentRow}>
+          <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+          <Text style={[styles.headerKicker, { color: hub.accentText }]}>
+            CATALOG
+          </Text>
+        </View>
+        <Text style={[styles.headerTitle, { color: hub.textPrimary }]}>
           {category || "All Products"}
         </Text>
-        <Text
-          style={[styles.headerSubtitle, { color: colors.textSecondary }]}
-        >
+        <Text style={[styles.headerSubtitle, { color: hub.textSecondary }]}>
           {products.length} products
         </Text>
       </View>
@@ -155,15 +160,15 @@ export default function ProductsScreen({ route, navigation }) {
         style={[
           styles.sortContainer,
           {
-            backgroundColor: colors.surface,
-            borderBottomColor: cardBorder,
+            backgroundColor: hub.cardBg,
+            borderBottomColor: hub.borderColor,
           },
         ]}
       >
         {[
           { key: "newest", label: "Newest" },
-          { key: "price-low", label: "Low Price" },
-          { key: "price-high", label: "High Price" },
+          { key: "price-low", label: "MRP: Low to High" },
+          { key: "price-high", label: "MRP: High to Low" },
         ].map((option) => {
           const active = sortBy === option.key;
           return (
@@ -172,10 +177,8 @@ export default function ProductsScreen({ route, navigation }) {
               style={[
                 styles.sortButton,
                 {
-                  backgroundColor: active
-                    ? colors.primary
-                    : colors.surfaceAlt,
-                  borderColor: active ? colors.primary : cardBorder,
+                  backgroundColor: active ? hub.ctaBg : hub.surfaceTint,
+                  borderColor: active ? hub.ctaBg : hub.borderColor,
                 },
               ]}
               onPress={() => setSortBy(option.key)}
@@ -184,7 +187,7 @@ export default function ProductsScreen({ route, navigation }) {
                 style={[
                   styles.sortButtonText,
                   {
-                    color: active ? activeBtnText : colors.text,
+                    color: active ? hub.ctaText : hub.textPrimary,
                   },
                 ]}
               >
@@ -202,13 +205,13 @@ export default function ProductsScreen({ route, navigation }) {
             style={[
               styles.emptyCard,
               {
-                backgroundColor: colors.surface,
-                borderColor: cardBorder,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
               },
             ]}
           >
-            <AppIcon name="box" size={30} color={colors.primary} />
-            <Text style={[styles.emptyText, { color: colors.text }]}>
+            <AppIcon name="box" size={30} color={hub.accentText} />
+            <Text style={[styles.emptyText, { color: hub.textPrimary }]}>
               No products found
             </Text>
           </View>
@@ -235,14 +238,30 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   header: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
     paddingVertical: 14,
-    borderBottomWidth: 1.5,
+    borderBottomWidth: 1,
   },
-  headerTitle: { fontSize: 21, fontWeight: "700" },
+  headerAccentRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 4,
+  },
+  roseBar: {
+    width: 4,
+    height: 14,
+    borderRadius: 2,
+  },
+  headerKicker: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+  headerTitle: { fontSize: 21, fontWeight: "800" },
   headerSubtitle: {
     fontSize: 13,
-    marginTop: 4,
+    marginTop: 3,
   },
   sortContainer: {
     paddingHorizontal: 16,
@@ -250,21 +269,21 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
     flexWrap: "wrap",
-    borderBottomWidth: 1.5,
+    borderBottomWidth: 1,
   },
   sortButton: {
     paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 10,
-    borderWidth: 1.2,
+    paddingVertical: 8,
+    borderRadius: HUB_THEME.radii.pill,
+    borderWidth: 1,
   },
-  sortButtonText: { fontSize: 14, fontWeight: "700" },
+  sortButtonText: { fontSize: 13, fontWeight: "700" },
   productCard: {
     flex: 1,
     margin: 8,
-    borderRadius: 14,
+    borderRadius: HUB_THEME.radii.card,
     overflow: "hidden",
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
   imageWrapper: {
     width: "100%",
@@ -287,30 +306,32 @@ const styles = StyleSheet.create({
     left: 8,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: HUB_THEME.radii.pill,
   },
-  stockPillText: { fontSize: 10, fontWeight: "700" },
+  stockPillText: { fontSize: 10, fontWeight: "800" },
   productName: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: "700",
     padding: 12,
     paddingBottom: 6,
-    lineHeight: 20,
+    lineHeight: 19,
   },
   priceRow: {
     flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 12,
     paddingBottom: 12,
-    alignItems: "center",
   },
-  currentPrice: { fontSize: 15, fontWeight: "700" },
+  currentPrice: { fontSize: 15, fontWeight: "800" },
+  viewLink: { fontSize: 12, fontWeight: "700" },
   columnWrapper: {
     paddingHorizontal: 8,
-    maxWidth: 680,
+    maxWidth: 1240,
     width: "100%",
     alignSelf: "center",
   },
-  contentContainer: { paddingTop: 6, paddingBottom: 24 },
+  contentContainer: { paddingTop: 8, paddingBottom: 24 },
   emptyContainer: {
     flex: 1,
     justifyContent: "center",
@@ -319,8 +340,8 @@ const styles = StyleSheet.create({
   },
   emptyCard: {
     padding: 28,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     alignItems: "center",
     gap: 12,
   },

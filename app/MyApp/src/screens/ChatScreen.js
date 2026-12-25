@@ -16,6 +16,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL } from "../../constants/api";
 import AppIcon from "../components/AppIcon";
 import { useAppTheme } from "../context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../../theme/hubTheme";
 
 const QUICK = [
   "When will my order arrive?",
@@ -85,8 +86,7 @@ async function getStoredUserId() {
 
 export default function ChatScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
-  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+  const hub = getHubTokens(colors, isDark);
 
   const [messages, setMessages] = useState([WELCOME_MSG]);
   const [input, setInput] = useState("");
@@ -221,19 +221,21 @@ export default function ChatScreen({ navigation }) {
             styles.bubble,
             isCustomer
               ? {
-                  backgroundColor: colors.primary,
+                  backgroundColor: hub.ctaBg,
                   borderBottomRightRadius: 4,
                 }
               : {
-                  backgroundColor: colors.surface,
-                  borderColor: cardBorder,
-                  borderWidth: 1.5,
+                  backgroundColor: hub.cardBg,
+                  borderColor: hub.borderColor,
+                  borderLeftColor: hub.accent,
+                  borderLeftWidth: 3,
+                  borderWidth: 1,
                   borderBottomLeftRadius: 4,
                 },
           ]}
         >
           {!isCustomer && (
-            <Text style={[styles.who, { color: colors.primary }]}>
+            <Text style={[styles.who, { color: hub.accentText }]}>
               {isBot ? "Auto-reply" : "Shop Owner"}
             </Text>
           )}
@@ -243,16 +245,16 @@ export default function ChatScreen({ navigation }) {
                 styles.quoteBox,
                 {
                   backgroundColor: isCustomer
-                    ? "rgba(0,0,0,0.12)"
-                    : colors.surfaceAlt,
-                  borderLeftColor: isCustomer ? activeBtnText : colors.primary,
+                    ? "rgba(255,255,255,0.12)"
+                    : hub.surfaceTint,
+                  borderLeftColor: isCustomer ? hub.ctaText : hub.accent,
                 },
               ]}
             >
               <Text
                 style={[
                   styles.quoteText,
-                  { color: isCustomer ? activeBtnText : colors.textSecondary },
+                  { color: isCustomer ? hub.ctaText : hub.textSecondary },
                 ]}
                 numberOfLines={2}
               >
@@ -263,7 +265,7 @@ export default function ChatScreen({ navigation }) {
           <Text
             style={[
               styles.text,
-              { color: isCustomer ? activeBtnText : colors.text },
+              { color: isCustomer ? hub.ctaText : hub.textPrimary },
             ]}
           >
             {item.text}
@@ -273,10 +275,8 @@ export default function ChatScreen({ navigation }) {
               styles.time,
               {
                 color: isCustomer
-                  ? isDark
-                    ? "rgba(11,17,32,0.75)"
-                    : "rgba(255,255,255,0.8)"
-                  : colors.textMuted,
+                  ? "rgba(255,255,255,0.75)"
+                  : hub.textSecondary,
               },
             ]}
           >
@@ -288,7 +288,7 @@ export default function ChatScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: hub.pageBg }]}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -300,14 +300,14 @@ export default function ChatScreen({ navigation }) {
               style={[
                 styles.loadingIconBox,
                 {
-                  backgroundColor: colors.surface,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.cardBg,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <AppIcon name="chat" size={28} color={colors.primary} />
+              <AppIcon name="chat" size={28} color={hub.accentText} />
             </View>
-            <Text style={[styles.muted, { color: colors.textSecondary }]}>
+            <Text style={[styles.muted, { color: hub.textSecondary }]}>
               Loading messages...
             </Text>
           </View>
@@ -323,7 +323,7 @@ export default function ChatScreen({ navigation }) {
             }
             ListFooterComponent={
               typing ? (
-                <Text style={[styles.typing, { color: colors.textSecondary }]}>
+                <Text style={[styles.typing, { color: hub.textSecondary }]}>
                   Shop is typing...
                 </Text>
               ) : null
@@ -335,15 +335,18 @@ export default function ChatScreen({ navigation }) {
           style={[
             styles.quickBox,
             {
-              backgroundColor: colors.surface,
-              borderTopColor: cardBorder,
+              backgroundColor: hub.cardBg,
+              borderTopColor: hub.borderColor,
             },
           ]}
         >
           <View style={styles.quickInner}>
-            <Text style={[styles.quickTitle, { color: colors.textSecondary }]}>
-              Tap a question:
-            </Text>
+            <View style={styles.quickHeaderRow}>
+              <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+              <Text style={[styles.quickTitle, { color: hub.textSecondary }]}>
+                Tap a question:
+              </Text>
+            </View>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -355,13 +358,13 @@ export default function ChatScreen({ navigation }) {
                   style={[
                     styles.chip,
                     {
-                      backgroundColor: colors.surfaceAlt,
-                      borderColor: cardBorder,
+                      backgroundColor: hub.surfaceTint,
+                      borderColor: hub.borderColor,
                     },
                   ]}
                   onPress={() => sendText(q)}
                 >
-                  <Text style={[styles.chipText, { color: colors.primary }]}>
+                  <Text style={[styles.chipText, { color: hub.accentText }]}>
                     {q}
                   </Text>
                 </TouchableOpacity>
@@ -374,8 +377,8 @@ export default function ChatScreen({ navigation }) {
           style={[
             styles.inputRow,
             {
-              backgroundColor: colors.surface,
-              borderTopColor: colors.border,
+              backgroundColor: hub.cardBg,
+              borderTopColor: hub.borderColor,
             },
           ]}
         >
@@ -384,13 +387,13 @@ export default function ChatScreen({ navigation }) {
               style={[
                 styles.input,
                 {
-                  backgroundColor: colors.inputBg,
-                  borderColor: cardBorder,
-                  color: colors.text,
+                  backgroundColor: hub.inputBg,
+                  borderColor: hub.borderColor,
+                  color: hub.textPrimary,
                 },
               ]}
               placeholder="Type your message..."
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor={hub.textSecondary}
               value={input}
               onChangeText={setInput}
               onSubmitEditing={() => sendText(input)}
@@ -401,10 +404,8 @@ export default function ChatScreen({ navigation }) {
               style={[
                 styles.sendBtn,
                 {
-                  backgroundColor: input.trim()
-                    ? colors.primary
-                    : colors.surfaceAlt,
-                  borderColor: input.trim() ? colors.primary : cardBorder,
+                  backgroundColor: input.trim() ? hub.ctaBg : hub.surfaceTint,
+                  borderColor: input.trim() ? hub.ctaBg : hub.borderColor,
                 },
               ]}
               disabled={!input.trim()}
@@ -413,7 +414,7 @@ export default function ChatScreen({ navigation }) {
               <Text
                 style={[
                   styles.sendText,
-                  { color: input.trim() ? activeBtnText : colors.textMuted },
+                  { color: input.trim() ? hub.ctaText : hub.textSecondary },
                 ]}
               >
                 Send
@@ -437,8 +438,8 @@ const styles = StyleSheet.create({
   loadingIconBox: {
     width: 58,
     height: 58,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: 29,
+    borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -458,7 +459,11 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", marginVertical: 6 },
   rowRight: { justifyContent: "flex-end" },
   rowLeft: { justifyContent: "flex-start" },
-  bubble: { maxWidth: "82%", borderRadius: 16, padding: 14 },
+  bubble: {
+    maxWidth: "82%",
+    borderRadius: HUB_THEME.radii.card,
+    padding: 14,
+  },
   who: { fontSize: 12, fontWeight: "700", marginBottom: 4 },
   quoteBox: {
     borderLeftWidth: 3,
@@ -472,16 +477,26 @@ const styles = StyleSheet.create({
   quickBox: {
     paddingTop: 10,
     paddingBottom: 8,
-    borderTopWidth: 1.5,
+    borderTopWidth: 1,
   },
   quickInner: {
     maxWidth: 680,
     width: "100%",
     alignSelf: "center",
   },
-  quickTitle: {
+  quickHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     marginLeft: 14,
     marginBottom: 8,
+  },
+  roseBar: {
+    width: 4,
+    height: 12,
+    borderRadius: 2,
+  },
+  quickTitle: {
     fontSize: 13,
     fontWeight: "700",
   },
@@ -489,8 +504,8 @@ const styles = StyleSheet.create({
     marginRight: 8,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 20,
-    borderWidth: 1.2,
+    borderRadius: HUB_THEME.radii.pill,
+    borderWidth: 1,
   },
   chipText: { fontSize: 14, fontWeight: "700" },
   inputRow: {
@@ -510,8 +525,8 @@ const styles = StyleSheet.create({
     minHeight: 46,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 22,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.pill,
+    borderWidth: 1,
     fontSize: 16,
     outlineStyle: "none",
   },
@@ -519,8 +534,8 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     paddingHorizontal: 22,
     paddingVertical: 13,
-    borderRadius: 22,
-    borderWidth: 1.2,
+    borderRadius: HUB_THEME.radii.pill,
+    borderWidth: 1,
   },
   sendText: { fontSize: 15, fontWeight: "700" },
 });

@@ -3,10 +3,11 @@ import React from "react";
 import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import AppIcon from "../src/components/AppIcon";
 import { ThemeToggleButton, useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 export default function OnboardingScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
+  const hub = getHubTokens(colors, isDark);
 
   const handleGetStarted = async () => {
     await AsyncStorage.setItem("hasSeenOnboarding", "true");
@@ -21,7 +22,7 @@ export default function OnboardingScreen({ navigation }) {
   ];
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: hub.pageBg }]}>
       <View style={styles.topBar}>
         <ThemeToggleButton />
       </View>
@@ -31,8 +32,8 @@ export default function OnboardingScreen({ navigation }) {
           style={[
             styles.card,
             {
-              backgroundColor: colors.surface,
-              borderColor: cardBorder,
+              backgroundColor: hub.cardBg,
+              borderColor: hub.borderColor,
               shadowColor: colors.shadow,
             },
           ]}
@@ -40,20 +41,27 @@ export default function OnboardingScreen({ navigation }) {
           <View
             style={[
               styles.brandMark,
-              { backgroundColor: colors.primary },
+              { backgroundColor: hub.ctaBg },
             ]}
           >
             <AppIcon
               name="smartphone"
               size={28}
-              color={isDark ? "#0B1120" : "#FFFFFF"}
+              color={hub.ctaText}
             />
           </View>
 
-          <Text style={[styles.title, { color: colors.text }]}>
+          <View style={styles.kickerRow}>
+            <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+            <Text style={[styles.kicker, { color: hub.accentText }]}>
+              WHOLESALE EDIT
+            </Text>
+          </View>
+
+          <Text style={[styles.title, { color: hub.textPrimary }]}>
             Welcome to Mobile Accessory Hub
           </Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+          <Text style={[styles.subtitle, { color: hub.textSecondary }]}>
             Your trusted wholesale partner for mobile accessories
           </Text>
 
@@ -61,8 +69,8 @@ export default function OnboardingScreen({ navigation }) {
             style={[
               styles.featuresBox,
               {
-                backgroundColor: colors.surfaceAlt,
-                borderColor: cardBorder,
+                backgroundColor: hub.surfaceTint,
+                borderColor: hub.borderColor,
               },
             ]}
           >
@@ -73,17 +81,17 @@ export default function OnboardingScreen({ navigation }) {
                   styles.featureRow,
                   idx !== features.length - 1 && {
                     borderBottomWidth: 1,
-                    borderBottomColor: colors.border,
+                    borderBottomColor: hub.borderColor,
                   },
                 ]}
               >
                 <View
                   style={[
                     styles.checkDot,
-                    { backgroundColor: colors.primary },
+                    { backgroundColor: hub.accent },
                   ]}
                 />
-                <Text style={[styles.featureText, { color: colors.text }]}>
+                <Text style={[styles.featureText, { color: hub.textPrimary }]}>
                   {item}
                 </Text>
               </View>
@@ -92,15 +100,10 @@ export default function OnboardingScreen({ navigation }) {
 
           <TouchableOpacity
             activeOpacity={0.85}
-            style={[styles.button, { backgroundColor: colors.primary }]}
+            style={[styles.button, { backgroundColor: hub.ctaBg }]}
             onPress={handleGetStarted}
           >
-            <Text
-              style={[
-                styles.buttonText,
-                { color: isDark ? "#0B1120" : "#FFFFFF" },
-              ]}
-            >
+            <Text style={[styles.buttonText, { color: hub.ctaText }]}>
               Get Started
             </Text>
           </TouchableOpacity>
@@ -129,12 +132,12 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   card: {
-    borderRadius: 18,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card + 6,
+    borderWidth: 1,
     padding: 28,
     alignItems: "center",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.07,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.05,
     shadowRadius: 14,
     elevation: 3,
   },
@@ -144,11 +147,27 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 18,
+    marginBottom: 16,
+  },
+  kickerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 6,
+  },
+  roseBar: {
+    width: 4,
+    height: 12,
+    borderRadius: 2,
+  },
+  kicker: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
   },
   title: {
     fontSize: 24,
-    fontWeight: "700",
+    fontWeight: "800",
     textAlign: "center",
     letterSpacing: -0.4,
   },
@@ -161,7 +180,7 @@ const styles = StyleSheet.create({
   },
   featuresBox: {
     width: "100%",
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.card,
     borderWidth: 1,
     paddingHorizontal: 16,
     marginBottom: 26,
@@ -184,7 +203,7 @@ const styles = StyleSheet.create({
   button: {
     width: "100%",
     paddingVertical: 15,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
   },
   buttonText: {

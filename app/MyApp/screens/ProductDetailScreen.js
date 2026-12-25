@@ -20,13 +20,13 @@ import { getImageUrl } from "../constants/api";
 import { useShop } from "../src/context/ShopContext";
 import AppIcon from "../src/components/AppIcon";
 import { useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
 
 export default function ProductDetailScreen({ route, navigation }) {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
-  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+  const hub = getHubTokens(colors, isDark);
 
   const { productId } = route.params;
   const [product, setProduct] = useState(null);
@@ -67,9 +67,9 @@ export default function ProductDetailScreen({ route, navigation }) {
   if (loading) {
     return (
       <View
-        style={[styles.centerContainer, { backgroundColor: colors.background }]}
+        style={[styles.centerContainer, { backgroundColor: hub.pageBg }]}
       >
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={hub.ctaBg} />
       </View>
     );
   }
@@ -77,9 +77,9 @@ export default function ProductDetailScreen({ route, navigation }) {
   if (!product) {
     return (
       <View
-        style={[styles.centerContainer, { backgroundColor: colors.background }]}
+        style={[styles.centerContainer, { backgroundColor: hub.pageBg }]}
       >
-        <Text style={{ color: colors.text, fontSize: 16 }}>
+        <Text style={{ color: hub.textPrimary, fontSize: 16 }}>
           Product not found
         </Text>
       </View>
@@ -204,7 +204,7 @@ export default function ProductDetailScreen({ route, navigation }) {
 
   return (
     <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
+      style={[styles.container, { backgroundColor: hub.pageBg }]}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
     >
@@ -213,8 +213,8 @@ export default function ProductDetailScreen({ route, navigation }) {
         style={[
           styles.imageSection,
           {
-            backgroundColor: colors.surface,
-            borderBottomColor: cardBorder,
+            backgroundColor: hub.cardBg,
+            borderBottomColor: hub.borderColor,
           },
         ]}
       >
@@ -233,7 +233,7 @@ export default function ProductDetailScreen({ route, navigation }) {
               <AppIcon
                 name="smartphone"
                 size={48}
-                color={colors.textMuted}
+                color={hub.textSecondary}
               />
             </View>
           )}
@@ -247,10 +247,10 @@ export default function ProductDetailScreen({ route, navigation }) {
                 style={[
                   styles.indicator,
                   {
-                    backgroundColor: colors.surfaceAlt,
+                    backgroundColor: hub.surfaceTint,
                     borderColor:
-                      selectedImage === idx ? colors.primary : cardBorder,
-                    borderWidth: selectedImage === idx ? 2.5 : 1.2,
+                      selectedImage === idx ? hub.accent : hub.borderColor,
+                    borderWidth: selectedImage === idx ? 2 : 1,
                   },
                 ]}
                 onPress={() => setSelectedImage(idx)}
@@ -266,12 +266,12 @@ export default function ProductDetailScreen({ route, navigation }) {
             style={[
               styles.imageCounter,
               {
-                backgroundColor: colors.surfaceAlt,
-                borderColor: cardBorder,
+                backgroundColor: hub.surfaceTint,
+                borderColor: hub.borderColor,
               },
             ]}
           >
-            <Text style={[styles.imageCounterText, { color: colors.text }]}>
+            <Text style={[styles.imageCounterText, { color: hub.textPrimary }]}>
               {selectedImage + 1} / {productImages.length}
             </Text>
           </View>
@@ -280,7 +280,7 @@ export default function ProductDetailScreen({ route, navigation }) {
 
       {/* PRODUCT INFO */}
       <View style={styles.infoSection}>
-        <Text style={[styles.productName, { color: colors.text }]}>
+        <Text style={[styles.productName, { color: hub.textPrimary }]}>
           {product.name}
         </Text>
 
@@ -288,17 +288,17 @@ export default function ProductDetailScreen({ route, navigation }) {
           style={[
             styles.priceContainer,
             {
-              backgroundColor: colors.surface,
-              borderColor: cardBorder,
-              borderLeftColor: colors.primary,
+              backgroundColor: hub.cardBg,
+              borderColor: hub.borderColor,
+              borderLeftColor: hub.accent,
             },
           ]}
         >
-          <Text style={[styles.sellingPrice, { color: colors.primary }]}>
+          <Text style={[styles.sellingPrice, { color: hub.textPrimary }]}>
             ₹{product.price}
           </Text>
           {product.mrp > product.price && (
-            <Text style={[styles.mrp, { color: colors.textSecondary }]}>
+            <Text style={[styles.mrp, { color: hub.textSecondary }]}>
               MRP: ₹{product.mrp}
             </Text>
           )}
@@ -308,22 +308,20 @@ export default function ProductDetailScreen({ route, navigation }) {
           style={[
             styles.statusContainer,
             {
-              backgroundColor: isOutOfStock
-                ? colors.dangerSoft
-                : colors.badgeBg,
-              borderColor: isOutOfStock ? colors.danger : colors.primary,
+              backgroundColor: isOutOfStock ? hub.dangerBg : hub.accentSoft,
+              borderColor: isOutOfStock ? hub.dangerText : hub.borderColor,
             },
           ]}
         >
           <Text
             style={[
               styles.statusLabel,
-              { color: isOutOfStock ? colors.danger : colors.badgeText },
+              { color: isOutOfStock ? hub.dangerText : hub.accentText },
             ]}
           >
             {isOutOfStock ? "Out of Stock" : "In Stock"}
           </Text>
-          <Text style={[styles.stockCount, { color: colors.textSecondary }]}>
+          <Text style={[styles.stockCount, { color: hub.textSecondary }]}>
             {stockQty > 0 ? `${stockQty} units available` : "No stock"}
           </Text>
         </View>
@@ -332,16 +330,16 @@ export default function ProductDetailScreen({ route, navigation }) {
           style={[
             styles.descriptionSection,
             {
-              backgroundColor: colors.surface,
-              borderColor: cardBorder,
+              backgroundColor: hub.cardBg,
+              borderColor: hub.borderColor,
             },
           ]}
         >
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          <Text style={[styles.sectionTitle, { color: hub.textPrimary }]}>
             Description
           </Text>
           <Text
-            style={[styles.descriptionText, { color: colors.textSecondary }]}
+            style={[styles.descriptionText, { color: hub.textSecondary }]}
           >
             {product.description}
           </Text>
@@ -353,12 +351,12 @@ export default function ProductDetailScreen({ route, navigation }) {
             style={[
               styles.quantitySection,
               {
-                backgroundColor: colors.surface,
-                borderColor: cardBorder,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
               },
             ]}
           >
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            <Text style={[styles.sectionTitle, { color: hub.textPrimary }]}>
               Select Quantity (Bulk Pricing)
             </Text>
 
@@ -371,10 +369,8 @@ export default function ProductDetailScreen({ route, navigation }) {
                     style={[
                       styles.quickSelectButton,
                       {
-                        backgroundColor: active
-                          ? colors.primary
-                          : colors.surfaceAlt,
-                        borderColor: active ? colors.primary : cardBorder,
+                        backgroundColor: active ? hub.ctaBg : hub.surfaceTint,
+                        borderColor: active ? hub.ctaBg : hub.borderColor,
                       },
                     ]}
                     onPress={() => handleQuantitySelect(qty)}
@@ -382,7 +378,7 @@ export default function ProductDetailScreen({ route, navigation }) {
                     <Text
                       style={[
                         styles.quickSelectText,
-                        { color: active ? activeBtnText : colors.text },
+                        { color: active ? hub.ctaText : hub.textPrimary },
                       ]}
                     >
                       {qty}
@@ -396,7 +392,7 @@ export default function ProductDetailScreen({ route, navigation }) {
               <Text
                 style={[
                   styles.customQuantityLabel,
-                  { color: colors.textSecondary },
+                  { color: hub.textSecondary },
                 ]}
               >
                 Or enter custom quantity:
@@ -405,19 +401,19 @@ export default function ProductDetailScreen({ route, navigation }) {
                 style={[
                   styles.customQuantityInput,
                   {
-                    backgroundColor: colors.inputBg,
-                    borderColor: qtyError ? colors.danger : cardBorder,
-                    color: colors.text,
+                    backgroundColor: hub.inputBg,
+                    borderColor: qtyError ? hub.dangerText : hub.borderColor,
+                    color: hub.textPrimary,
                   },
                 ]}
                 placeholder="Enter the quantity you want"
                 keyboardType="number-pad"
                 value={customQuantity}
                 onChangeText={handleCustomQuantity}
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={hub.textSecondary}
               />
               {qtyError ? (
-                <Text style={[styles.qtyErrorText, { color: colors.danger }]}>
+                <Text style={[styles.qtyErrorText, { color: hub.dangerText }]}>
                   {qtyError}
                 </Text>
               ) : null}
@@ -427,8 +423,8 @@ export default function ProductDetailScreen({ route, navigation }) {
               style={[
                 styles.selectedQuantityContainer,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: colors.primary,
+                  backgroundColor: hub.surfaceTint,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
@@ -436,7 +432,7 @@ export default function ProductDetailScreen({ route, navigation }) {
                 <Text
                   style={[
                     styles.selectedQuantityLabel,
-                    { color: colors.textSecondary },
+                    { color: hub.textSecondary },
                   ]}
                 >
                   Selected Quantity:
@@ -444,7 +440,7 @@ export default function ProductDetailScreen({ route, navigation }) {
                 <Text
                   style={[
                     styles.selectedQuantityValue,
-                    { color: colors.primary },
+                    { color: hub.textPrimary },
                   ]}
                 >
                   {finalQuantity} units
@@ -454,12 +450,12 @@ export default function ProductDetailScreen({ route, navigation }) {
                 <Text
                   style={[
                     styles.totalPriceLabel,
-                    { color: colors.textSecondary },
+                    { color: hub.textSecondary },
                   ]}
                 >
                   Total:
                 </Text>
-                <Text style={[styles.totalPrice, { color: colors.primary }]}>
+                <Text style={[styles.totalPrice, { color: hub.accentText }]}>
                   ₹{(parseInt(finalQuantity) || 0) * product.price}
                 </Text>
               </View>
@@ -473,8 +469,8 @@ export default function ProductDetailScreen({ route, navigation }) {
         style={[
           styles.buttonSection,
           {
-            backgroundColor: colors.surface,
-            borderColor: cardBorder,
+            backgroundColor: hub.cardBg,
+            borderColor: hub.borderColor,
           },
         ]}
       >
@@ -484,10 +480,8 @@ export default function ProductDetailScreen({ route, navigation }) {
             style={[
               styles.addToCartButton,
               {
-                backgroundColor: isOutOfStock
-                  ? colors.surfaceAlt
-                  : colors.surfaceAlt,
-                borderColor: isOutOfStock ? cardBorder : colors.primary,
+                backgroundColor: hub.accentSoft,
+                borderColor: isOutOfStock ? hub.borderColor : hub.accent,
               },
               cartLoading && { opacity: 0.6 },
             ]}
@@ -498,14 +492,14 @@ export default function ProductDetailScreen({ route, navigation }) {
               <AppIcon
                 name="cart"
                 size={18}
-                color={colors.primary}
+                color={hub.accentText}
                 style={{ marginRight: 6 }}
               />
             )}
             <Text
               style={[
                 styles.addToCartButtonText,
-                { color: isOutOfStock ? colors.textMuted : colors.primary },
+                { color: isOutOfStock ? hub.textSecondary : hub.accentText },
               ]}
             >
               {isOutOfStock ? "Out of Stock" : "Add to Cart"}
@@ -517,9 +511,7 @@ export default function ProductDetailScreen({ route, navigation }) {
             style={[
               styles.buyNowButton,
               {
-                backgroundColor: isOutOfStock
-                  ? colors.surfaceAlt
-                  : colors.primary,
+                backgroundColor: isOutOfStock ? hub.surfaceTint : hub.ctaBg,
               },
             ]}
             onPress={handleBuyNow}
@@ -528,7 +520,7 @@ export default function ProductDetailScreen({ route, navigation }) {
             <Text
               style={[
                 styles.buyNowButtonText,
-                { color: isOutOfStock ? colors.textMuted : activeBtnText },
+                { color: isOutOfStock ? hub.textSecondary : hub.ctaText },
               ]}
             >
               Buy Now
@@ -542,10 +534,8 @@ export default function ProductDetailScreen({ route, navigation }) {
             style={[
               styles.wishlistButton,
               {
-                backgroundColor: isInWishlist
-                  ? colors.dangerSoft
-                  : colors.surfaceAlt,
-                borderColor: isInWishlist ? colors.danger : cardBorder,
+                backgroundColor: isInWishlist ? hub.accentSoft : hub.surfaceTint,
+                borderColor: isInWishlist ? hub.accent : hub.borderColor,
               },
             ]}
             onPress={handleWishlist}
@@ -553,13 +543,13 @@ export default function ProductDetailScreen({ route, navigation }) {
             <AppIcon
               name="heart"
               size={18}
-              color={isInWishlist ? colors.danger : colors.textSecondary}
+              color={isInWishlist ? hub.accent : hub.textSecondary}
               style={{ marginRight: 8 }}
             />
             <Text
               style={[
                 styles.secondaryBtnLabel,
-                { color: isInWishlist ? colors.danger : colors.text },
+                { color: isInWishlist ? hub.accentText : hub.textPrimary },
               ]}
             >
               {isInWishlist ? "Saved" : "Wishlist"}
@@ -571,8 +561,8 @@ export default function ProductDetailScreen({ route, navigation }) {
             style={[
               styles.shareButton,
               {
-                backgroundColor: colors.surfaceAlt,
-                borderColor: cardBorder,
+                backgroundColor: hub.surfaceTint,
+                borderColor: hub.borderColor,
               },
             ]}
             onPress={handleShare}
@@ -580,10 +570,10 @@ export default function ProductDetailScreen({ route, navigation }) {
             <AppIcon
               name="send"
               size={18}
-              color={colors.textSecondary}
+              color={hub.textSecondary}
               style={{ marginRight: 8 }}
             />
-            <Text style={[styles.secondaryBtnLabel, { color: colors.text }]}>
+            <Text style={[styles.secondaryBtnLabel, { color: hub.textPrimary }]}>
               Share
             </Text>
           </TouchableOpacity>
@@ -673,7 +663,7 @@ const styles = StyleSheet.create({
   imageSection: {
     paddingVertical: 20,
     position: "relative",
-    borderBottomWidth: 1.5,
+    borderBottomWidth: 1,
   },
   mainImage: { width: "100%", height: 300 },
   noImagePlaceholder: {
@@ -692,7 +682,7 @@ const styles = StyleSheet.create({
   indicator: {
     width: 72,
     height: 72,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.card,
     overflow: "hidden",
   },
   indicatorImage: { width: "100%", height: "100%", resizeMode: "cover" },
@@ -709,27 +699,27 @@ const styles = StyleSheet.create({
   infoSection: { paddingHorizontal: 16, paddingVertical: 18 },
   productName: {
     fontSize: 22,
-    fontWeight: "700",
+    fontWeight: "800",
     marginBottom: 14,
     lineHeight: 28,
   },
   priceContainer: {
     paddingHorizontal: 16,
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.card,
     marginBottom: 14,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderLeftWidth: 4,
   },
   sellingPrice: {
     fontSize: 26,
-    fontWeight: "700",
+    fontWeight: "800",
     marginBottom: 4,
   },
   mrp: { fontSize: 14 },
   statusContainer: {
-    borderWidth: 1.5,
-    borderRadius: 12,
+    borderWidth: 1,
+    borderRadius: HUB_THEME.radii.card,
     paddingHorizontal: 16,
     paddingVertical: 12,
     marginBottom: 16,
@@ -738,20 +728,20 @@ const styles = StyleSheet.create({
   stockCount: { fontSize: 13 },
   descriptionSection: {
     padding: 16,
-    borderRadius: 12,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     marginBottom: 16,
   },
   sectionTitle: {
     fontSize: 17,
-    fontWeight: "700",
+    fontWeight: "800",
     marginBottom: 10,
   },
   descriptionText: { fontSize: 15, lineHeight: 22 },
   quantitySection: {
     padding: 16,
-    borderRadius: 12,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     marginBottom: 16,
   },
   quickSelectContainer: {
@@ -763,15 +753,15 @@ const styles = StyleSheet.create({
   quickSelectButton: {
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.input,
+    borderWidth: 1,
   },
   quickSelectText: { fontSize: 15, fontWeight: "700" },
   customQuantityContainer: { marginBottom: 16 },
   customQuantityLabel: { fontSize: 14, marginBottom: 8 },
   customQuantityInput: {
-    borderWidth: 1.5,
-    borderRadius: 10,
+    borderWidth: 1,
+    borderRadius: HUB_THEME.radii.input,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
@@ -786,25 +776,25 @@ const styles = StyleSheet.create({
   selectedQuantityContainer: {
     paddingHorizontal: 14,
     paddingVertical: 14,
-    borderRadius: 12,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
   selectedQuantityLabel: { fontSize: 13, marginBottom: 4 },
-  selectedQuantityValue: { fontSize: 18, fontWeight: "700" },
+  selectedQuantityValue: { fontSize: 18, fontWeight: "800" },
   totalPriceBox: { alignItems: "flex-end" },
   totalPriceLabel: { fontSize: 13, marginBottom: 2 },
-  totalPrice: { fontSize: 21, fontWeight: "700" },
+  totalPrice: { fontSize: 21, fontWeight: "800" },
 
   /* ===== 4 BUTTONS ===== */
   buttonSection: {
     marginHorizontal: 16,
     padding: 16,
     gap: 12,
-    borderRadius: 14,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
   },
   mainButtonsRow: {
     flexDirection: "row",
@@ -814,15 +804,15 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     paddingVertical: 15,
-    borderRadius: 12,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.input,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
   buyNowButton: {
     flex: 1,
     paddingVertical: 15,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -833,19 +823,19 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1.2,
+    borderWidth: 1,
   },
   shareButton: {
     flex: 1,
     flexDirection: "row",
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1.2,
+    borderWidth: 1,
   },
   secondaryBtnLabel: {
     fontSize: 15,

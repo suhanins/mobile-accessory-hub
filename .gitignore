@@ -1,0 +1,8 @@
+﻿isrgrootx1.pem
+*.pem
+*.sql
+.env
+.env.*
+_unused_backup/
+tree_all.txt
+**/target/

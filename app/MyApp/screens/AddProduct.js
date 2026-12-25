@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { productService } from "../services/productService";
 import { useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 const notify = (msg) =>
   Platform.OS === "web" ? window.alert(msg) : Alert.alert(msg);
@@ -29,19 +30,18 @@ function Field({
   keyboard = "default",
   multiline = false,
   placeholder = "",
-  colors,
-  borderColor,
+  hub,
 }) {
   return (
     <View style={styles.field}>
-      <Text style={[styles.label, { color: colors.textSecondary }]}>{label}</Text>
+      <Text style={[styles.label, { color: hub.textSecondary }]}>{label}</Text>
       <TextInput
         style={[
           styles.input,
           {
-            backgroundColor: colors.inputBg,
-            borderColor,
-            color: colors.text,
+            backgroundColor: hub.inputBg,
+            borderColor: hub.borderColor,
+            color: hub.textPrimary,
           },
           multiline && { height: 90, textAlignVertical: "top" },
         ]}
@@ -50,28 +50,28 @@ function Field({
         keyboardType={keyboard}
         multiline={multiline}
         placeholder={placeholder}
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={hub.textSecondary}
       />
     </View>
   );
 }
 
-function Toggle({ label, value, onChange, colors, borderColor }) {
+function Toggle({ label, value, onChange, hub }) {
   return (
     <View
       style={[
         styles.toggleRow,
         {
-          backgroundColor: colors.inputBg,
-          borderColor,
+          backgroundColor: hub.surfaceTint,
+          borderColor: hub.borderColor,
         },
       ]}
     >
-      <Text style={[styles.toggleLabel, { color: colors.text }]}>{label}</Text>
+      <Text style={[styles.toggleLabel, { color: hub.textPrimary }]}>{label}</Text>
       <Switch
         value={!!value}
         onValueChange={onChange}
-        trackColor={{ false: colors.border, true: colors.primary }}
+        trackColor={{ false: hub.borderColor, true: hub.accent }}
         thumbColor="#FFFFFF"
       />
     </View>
@@ -80,7 +80,7 @@ function Toggle({ label, value, onChange, colors, borderColor }) {
 
 export default function AddProduct({ navigation, route }) {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
+  const hub = getHubTokens(colors, isDark);
 
   const editing = route?.params?.edit || null;
 
@@ -141,7 +141,7 @@ export default function AddProduct({ navigation, route }) {
 
   return (
     <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
+      style={[styles.container, { backgroundColor: hub.pageBg }]}
       contentContainerStyle={styles.scrollContent}
       keyboardShouldPersistTaps="handled"
     >
@@ -149,16 +149,24 @@ export default function AddProduct({ navigation, route }) {
         style={[
           styles.card,
           {
-            backgroundColor: colors.surface,
-            borderColor: cardBorder,
+            backgroundColor: hub.cardBg,
+            borderColor: hub.borderColor,
+            borderLeftColor: hub.accent,
+            borderLeftWidth: 4,
             shadowColor: colors.shadow,
           },
         ]}
       >
-        <Text style={[styles.title, { color: colors.text }]}>
+        <View style={styles.kickerRow}>
+          <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+          <Text style={[styles.kicker, { color: hub.accentText }]}>
+            INVENTORY FORM
+          </Text>
+        </View>
+        <Text style={[styles.title, { color: hub.textPrimary }]}>
           {editing ? `Edit Product #${editing.id}` : "Add Product"}
         </Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+        <Text style={[styles.subtitle, { color: hub.textSecondary }]}>
           Fill in the product details below
         </Text>
 
@@ -167,24 +175,21 @@ export default function AddProduct({ navigation, route }) {
           value={form.name}
           onChange={(v) => set("name", v)}
           placeholder="e.g. MagSafe Clear Shockproof Case"
-          colors={colors}
-          borderColor={cardBorder}
+          hub={hub}
         />
         <Field
           label="Category"
           value={form.category}
           onChange={(v) => set("category", v)}
           placeholder="e.g. Covers, Chargers, Cables"
-          colors={colors}
-          borderColor={cardBorder}
+          hub={hub}
         />
         <Field
           label="Brand"
           value={form.brand}
           onChange={(v) => set("brand", v)}
           placeholder="e.g. Spigen / Anker"
-          colors={colors}
-          borderColor={cardBorder}
+          hub={hub}
         />
         <Field
           label="Price *"
@@ -192,8 +197,7 @@ export default function AddProduct({ navigation, route }) {
           onChange={(v) => set("price", v)}
           keyboard="numeric"
           placeholder="Enter selling price (e.g. 499)"
-          colors={colors}
-          borderColor={cardBorder}
+          hub={hub}
         />
         <Field
           label="MRP"
@@ -201,8 +205,7 @@ export default function AddProduct({ navigation, route }) {
           onChange={(v) => set("mrp", v)}
           keyboard="numeric"
           placeholder="Enter MRP (e.g. 799)"
-          colors={colors}
-          borderColor={cardBorder}
+          hub={hub}
         />
         <Field
           label="Discount % (blank = auto)"
@@ -210,8 +213,7 @@ export default function AddProduct({ navigation, route }) {
           onChange={(v) => set("discount", v)}
           keyboard="numeric"
           placeholder="Enter discount % (e.g. 20)"
-          colors={colors}
-          borderColor={cardBorder}
+          hub={hub}
         />
         <Field
           label="Stock Quantity"
@@ -219,16 +221,14 @@ export default function AddProduct({ navigation, route }) {
           onChange={(v) => set("stockQty", v)}
           keyboard="numeric"
           placeholder="Enter stock quantity (e.g. 50)"
-          colors={colors}
-          borderColor={cardBorder}
+          hub={hub}
         />
         <Field
           label="Image URL"
           value={form.image1}
           onChange={(v) => set("image1", v)}
           placeholder="Paste product image link"
-          colors={colors}
-          borderColor={cardBorder}
+          hub={hub}
         />
         <Field
           label="Description"
@@ -236,34 +236,27 @@ export default function AddProduct({ navigation, route }) {
           onChange={(v) => set("description", v)}
           multiline
           placeholder="Enter product details (material, features, warranty)"
-          colors={colors}
-          borderColor={cardBorder}
+          hub={hub}
         />
 
         <Toggle
           label="In Stock"
           value={form.inStock}
           onChange={(v) => set("inStock", v)}
-          colors={colors}
-          borderColor={cardBorder}
+          hub={hub}
         />
 
         <TouchableOpacity
           activeOpacity={0.85}
           style={[
             styles.saveBtn,
-            { backgroundColor: colors.primary },
+            { backgroundColor: hub.ctaBg },
             saving && { opacity: 0.6 },
           ]}
           onPress={save}
           disabled={saving}
         >
-          <Text
-            style={[
-              styles.saveText,
-              { color: isDark ? "#0B1120" : "#FFFFFF" },
-            ]}
-          >
+          <Text style={[styles.saveText, { color: hub.ctaText }]}>
             {saving ? "Saving..." : editing ? "Update Product" : "Save Product"}
           </Text>
         </TouchableOpacity>
@@ -282,17 +275,33 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   card: {
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card + 2,
+    borderWidth: 1,
     padding: 22,
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.05,
     shadowRadius: 10,
     elevation: 2,
   },
+  kickerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 4,
+  },
+  roseBar: {
+    width: 4,
+    height: 12,
+    borderRadius: 2,
+  },
+  kicker: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
   title: {
     fontSize: 23,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   subtitle: {
     fontSize: 14,
@@ -308,8 +317,8 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   input: {
-    borderWidth: 1.5,
-    borderRadius: 10,
+    borderWidth: 1,
+    borderRadius: HUB_THEME.radii.input,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
@@ -319,20 +328,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    borderWidth: 1.5,
+    borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     marginBottom: 16,
     marginTop: 4,
   },
   toggleLabel: {
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   saveBtn: {
     paddingVertical: 15,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
     marginTop: 6,
   },

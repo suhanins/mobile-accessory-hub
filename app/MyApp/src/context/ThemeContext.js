@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { TouchableOpacity, Text, StyleSheet } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import AppIcon from "../components/AppIcon";
+import { getHubTokens, HUB_THEME } from "../../theme/hubTheme";
 
 // Light Mode: Refined Slate-Ivory & Deep Forest Emerald
 export const LIGHT_COLORS = {
@@ -89,6 +90,8 @@ export function useAppTheme() {
 
 export function ThemeToggleButton({ style }) {
   const { isDark, colors, toggleTheme } = useAppTheme();
+  const hub = getHubTokens(colors, isDark);
+
   return (
     <TouchableOpacity
       onPress={toggleTheme}
@@ -96,8 +99,8 @@ export function ThemeToggleButton({ style }) {
       style={[
         styles.toggleBtn,
         {
-          backgroundColor: colors.surface,
-          borderColor: colors.border,
+          backgroundColor: hub.cardBg,
+          borderColor: hub.borderColor,
         },
         style,
       ]}
@@ -105,10 +108,10 @@ export function ThemeToggleButton({ style }) {
       <AppIcon
         name={isDark ? "sun" : "moon"}
         size={14}
-        color={colors.primary}
+        color={hub.accentText}
         style={{ marginRight: 6 }}
       />
-      <Text style={[styles.toggleText, { color: colors.text }]}>
+      <Text style={[styles.toggleText, { color: hub.textPrimary }]}>
         {isDark ? "Light" : "Dark"}
       </Text>
     </TouchableOpacity>
@@ -121,13 +124,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 20,
+    borderRadius: HUB_THEME.radii.pill,
     borderWidth: 1,
     marginRight: 8,
   },
   toggleText: {
     fontSize: 12,
-    fontWeight: "600",
+    fontWeight: "700",
     letterSpacing: 0.2,
   },
 });

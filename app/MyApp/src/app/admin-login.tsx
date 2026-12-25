@@ -42,7 +42,7 @@ export default function AdminLoginScreen() {
     }
     setLoading(true);
     try {
-      const res = await fetch("https://mobile-accessory-hub-production.up.railway.app/api/admin/login", {
+      const res = await fetch("http://localhost:8080/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
@@ -70,7 +70,7 @@ export default function AdminLoginScreen() {
     }
     try {
       const res = await fetch(
-        "https://mobile-accessory-hub-production.up.railway.app/api/admin/forgot-password/request",
+        "http://localhost:8080/api/admin/forgot-password/request",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -98,7 +98,7 @@ export default function AdminLoginScreen() {
     }
     try {
       const res = await fetch(
-        "https://mobile-accessory-hub-production.up.railway.app/api/admin/forgot-password/reset",
+        "http://localhost:8080/api/admin/forgot-password/reset",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -128,7 +128,7 @@ export default function AdminLoginScreen() {
       return;
     }
     try {
-      const res = await fetch("https://mobile-accessory-hub-production.up.railway.app/api/admin/forgot-email", {
+      const res = await fetch("http://localhost:8080/api/admin/forgot-email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

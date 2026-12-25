@@ -2,12 +2,14 @@ import React from "react";
 import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import AppIcon from "../src/components/AppIcon";
 import { ThemeToggleButton, useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 export default function ChooseRoleScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
+  const hub = getHubTokens(colors, isDark);
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: hub.pageBg }]}>
       <View style={styles.topBar}>
         <ThemeToggleButton />
       </View>
@@ -16,20 +18,27 @@ export default function ChooseRoleScreen({ navigation }) {
         <View
           style={[
             styles.brandMark,
-            { backgroundColor: colors.primary },
+            { backgroundColor: hub.ctaBg },
           ]}
         >
           <AppIcon
             name="smartphone"
             size={28}
-            color={isDark ? "#0B1120" : "#FFFFFF"}
+            color={hub.ctaText}
           />
         </View>
 
-        <Text style={[styles.title, { color: colors.text }]}>
+        <View style={styles.kickerRow}>
+          <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+          <Text style={[styles.kicker, { color: hub.accentText }]}>
+            WHOLESALE PORTAL
+          </Text>
+        </View>
+
+        <Text style={[styles.title, { color: hub.textPrimary }]}>
           Mobile Accessory Hub
         </Text>
-        <Text style={[styles.sub, { color: colors.textSecondary }]}>
+        <Text style={[styles.sub, { color: hub.textSecondary }]}>
           Wholesale Distribution & Inventory Portal
         </Text>
 
@@ -39,8 +48,8 @@ export default function ChooseRoleScreen({ navigation }) {
             style={[
               styles.card,
               {
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
                 shadowColor: colors.shadow,
               },
             ]}
@@ -50,22 +59,22 @@ export default function ChooseRoleScreen({ navigation }) {
               style={[
                 styles.iconBox,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: colors.border,
+                  backgroundColor: hub.accentSoft,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <AppIcon name="shopping-bag" size={20} color={colors.primary} />
+              <AppIcon name="shopping-bag" size={20} color={hub.accentText} />
             </View>
             <View style={styles.cardBody}>
-              <Text style={[styles.cardTitle, { color: colors.text }]}>
+              <Text style={[styles.cardTitle, { color: hub.textPrimary }]}>
                 Customer Login
               </Text>
-              <Text style={[styles.cardDesc, { color: colors.textSecondary }]}>
+              <Text style={[styles.cardDesc, { color: hub.textSecondary }]}>
                 Sign in with Phone or Name and 4-digit PIN
               </Text>
             </View>
-            <AppIcon name="chevron-right" size={22} color={colors.textMuted} />
+            <AppIcon name="chevron-right" size={22} color={hub.accentText} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -73,8 +82,8 @@ export default function ChooseRoleScreen({ navigation }) {
             style={[
               styles.card,
               {
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
                 shadowColor: colors.shadow,
               },
             ]}
@@ -84,22 +93,22 @@ export default function ChooseRoleScreen({ navigation }) {
               style={[
                 styles.iconBox,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: colors.border,
+                  backgroundColor: hub.accentSoft,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <AppIcon name="sliders" size={20} color={colors.primary} />
+              <AppIcon name="sliders" size={20} color={hub.accentText} />
             </View>
             <View style={styles.cardBody}>
-              <Text style={[styles.cardTitle, { color: colors.text }]}>
+              <Text style={[styles.cardTitle, { color: hub.textPrimary }]}>
                 Owner Login
               </Text>
-              <Text style={[styles.cardDesc, { color: colors.textSecondary }]}>
+              <Text style={[styles.cardDesc, { color: hub.textSecondary }]}>
                 Manage catalog, wholesale orders & accounts
               </Text>
             </View>
-            <AppIcon name="chevron-right" size={22} color={colors.textMuted} />
+            <AppIcon name="chevron-right" size={22} color={hub.accentText} />
           </TouchableOpacity>
         </View>
       </View>
@@ -133,11 +142,28 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     alignSelf: "center",
-    marginBottom: 20,
+    marginBottom: 16,
+  },
+  kickerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    marginBottom: 6,
+  },
+  roseBar: {
+    width: 4,
+    height: 12,
+    borderRadius: 2,
+  },
+  kicker: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
   },
   title: {
     fontSize: 26,
-    fontWeight: "700",
+    fontWeight: "800",
     textAlign: "center",
     letterSpacing: -0.5,
   },
@@ -145,7 +171,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: "center",
     marginTop: 6,
-    marginBottom: 36,
+    marginBottom: 34,
   },
   cardGroup: {
     gap: 14,
@@ -154,7 +180,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 18,
-    borderRadius: 14,
+    borderRadius: HUB_THEME.radii.card,
     borderWidth: 1,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
@@ -164,7 +190,7 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 44,
     height: 44,
-    borderRadius: 11,
+    borderRadius: 22,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
@@ -175,7 +201,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   cardDesc: {
     fontSize: 13,

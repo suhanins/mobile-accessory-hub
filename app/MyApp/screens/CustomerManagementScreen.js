@@ -16,6 +16,7 @@ import {
 import { API_BASE_URL } from "../src/api/config";
 import AppIcon from "../src/components/AppIcon";
 import { useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 const API = `${API_BASE_URL}/api/admin/customers`;
 
@@ -329,8 +330,7 @@ const MYSURU_AREAS = [
 
 export default function CustomerManagementScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
-  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+  const hub = getHubTokens(colors, isDark);
 
   const [adminEmail, setAdminEmail] = useState("");
   const [customers, setCustomers] = useState([]);
@@ -517,22 +517,22 @@ export default function CustomerManagementScreen({ navigation }) {
   );
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: hub.pageBg }]}>
       <View style={styles.topBar}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={[
             styles.backBtn,
-            { backgroundColor: colors.surface, borderColor: cardBorder },
+            { backgroundColor: hub.cardBg, borderColor: hub.borderColor },
           ]}
         >
           <AppIcon
             name="arrow-left"
             size={16}
-            color={colors.text}
+            color={hub.textPrimary}
             style={{ marginRight: 6 }}
           />
-          <Text style={[styles.backText, { color: colors.text }]}>
+          <Text style={[styles.backText, { color: hub.textPrimary }]}>
             Dashboard
           </Text>
         </TouchableOpacity>
@@ -542,11 +542,17 @@ export default function CustomerManagementScreen({ navigation }) {
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={[styles.title, { color: colors.text }]}>
+        <View style={styles.titleRow}>
+          <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+          <Text style={[styles.kicker, { color: hub.accentText }]}>
+            OWNER CONSOLE
+          </Text>
+        </View>
+        <Text style={[styles.title, { color: hub.textPrimary }]}>
           Customer Management
         </Text>
         {adminEmail ? (
-          <Text style={[styles.adminSub, { color: colors.primary }]}>
+          <Text style={[styles.adminSub, { color: hub.accentText }]}>
             {adminEmail}
           </Text>
         ) : null}
@@ -556,13 +562,13 @@ export default function CustomerManagementScreen({ navigation }) {
             style={[
               styles.msgBanner,
               msg.isError
-                ? { backgroundColor: colors.dangerSoft, borderColor: colors.danger }
-                : { backgroundColor: colors.badgeBg, borderColor: colors.primary },
+                ? { backgroundColor: hub.dangerBg, borderColor: hub.dangerText }
+                : { backgroundColor: hub.accentSoft, borderColor: hub.accent },
             ]}
           >
             <Text
               style={{
-                color: msg.isError ? colors.danger : colors.badgeText,
+                color: msg.isError ? hub.dangerText : hub.accentText,
                 fontWeight: "700",
                 fontSize: 14,
               }}
@@ -576,65 +582,65 @@ export default function CustomerManagementScreen({ navigation }) {
         <View
           style={[
             styles.card,
-            { backgroundColor: colors.surface, borderColor: cardBorder },
+            { backgroundColor: hub.cardBg, borderColor: hub.borderColor },
           ]}
         >
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          <Text style={[styles.sectionTitle, { color: hub.textPrimary }]}>
             Customer Details
           </Text>
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Customer Name *
           </Text>
           <TextInput
             style={[
               styles.input,
               {
-                backgroundColor: colors.inputBg,
-                borderColor: cardBorder,
-                color: colors.text,
+                backgroundColor: hub.inputBg,
+                borderColor: hub.borderColor,
+                color: hub.textPrimary,
               },
             ]}
             placeholder="Customer Name *"
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={hub.textSecondary}
             value={name}
             onChangeText={setName}
           />
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Phone *
           </Text>
           <TextInput
             style={[
               styles.input,
               {
-                backgroundColor: colors.inputBg,
-                borderColor: cardBorder,
-                color: colors.text,
+                backgroundColor: hub.inputBg,
+                borderColor: hub.borderColor,
+                color: hub.textPrimary,
               },
             ]}
             placeholder="Phone * (10 digits)"
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={hub.textSecondary}
             keyboardType="number-pad"
             maxLength={10}
             value={phone}
             onChangeText={(t) => setPhone(t.replace(/[^0-9]/g, "").slice(0, 10))}
           />
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Alternate Phone
           </Text>
           <TextInput
             style={[
               styles.input,
               {
-                backgroundColor: colors.inputBg,
-                borderColor: cardBorder,
-                color: colors.text,
+                backgroundColor: hub.inputBg,
+                borderColor: hub.borderColor,
+                color: hub.textPrimary,
               },
             ]}
             placeholder="Alternate Phone (optional)"
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={hub.textSecondary}
             keyboardType="number-pad"
             maxLength={10}
             value={alternatePhone}
@@ -643,20 +649,20 @@ export default function CustomerManagementScreen({ navigation }) {
             }
           />
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Email *
           </Text>
           <TextInput
             style={[
               styles.input,
               {
-                backgroundColor: colors.inputBg,
-                borderColor: cardBorder,
-                color: colors.text,
+                backgroundColor: hub.inputBg,
+                borderColor: hub.borderColor,
+                color: hub.textPrimary,
               },
             ]}
             placeholder="Email * (must end with @gmail.com)"
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={hub.textSecondary}
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
@@ -667,40 +673,40 @@ export default function CustomerManagementScreen({ navigation }) {
         <View
           style={[
             styles.card,
-            { backgroundColor: colors.surface, borderColor: cardBorder },
+            { backgroundColor: hub.cardBg, borderColor: hub.borderColor },
           ]}
         >
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          <Text style={[styles.sectionTitle, { color: hub.textPrimary }]}>
             Shop Address Details
           </Text>
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Shop Name *
           </Text>
           <TextInput
             style={[
               styles.input,
               {
-                backgroundColor: colors.inputBg,
-                borderColor: cardBorder,
-                color: colors.text,
+                backgroundColor: hub.inputBg,
+                borderColor: hub.borderColor,
+                color: hub.textPrimary,
               },
             ]}
             placeholder="Shop Name *"
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={hub.textSecondary}
             value={shopName}
             onChangeText={setShopName}
           />
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             State * (Default: Karnataka)
           </Text>
           <TouchableOpacity
             style={[
               styles.selectorBox,
               {
-                backgroundColor: colors.inputBg,
-                borderColor: colors.primary,
+                backgroundColor: hub.inputBg,
+                borderColor: hub.borderColor,
               },
             ]}
             onPress={() => {
@@ -711,25 +717,25 @@ export default function CustomerManagementScreen({ navigation }) {
             <Text
               style={[
                 state ? styles.selectorValue : styles.selectorPlaceholder,
-                { color: state ? colors.text : colors.textMuted },
+                { color: state ? hub.textPrimary : hub.textSecondary },
               ]}
             >
               {state || "Tap to select State"}
             </Text>
-            <Text style={[styles.selectorArrow, { color: colors.primary }]}>
+            <Text style={[styles.selectorArrow, { color: hub.accentText }]}>
               Change
             </Text>
           </TouchableOpacity>
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             City / District in {state || "State"} *
           </Text>
           <TouchableOpacity
             style={[
               styles.selectorBox,
               {
-                backgroundColor: colors.inputBg,
-                borderColor: colors.primary,
+                backgroundColor: hub.inputBg,
+                borderColor: hub.borderColor,
               },
             ]}
             onPress={() => {
@@ -744,44 +750,44 @@ export default function CustomerManagementScreen({ navigation }) {
             <Text
               style={[
                 city ? styles.selectorValue : styles.selectorPlaceholder,
-                { color: city ? colors.text : colors.textMuted },
+                { color: city ? hub.textPrimary : hub.textSecondary },
               ]}
             >
               {city || `Tap to select City in ${state}`}
             </Text>
-            <Text style={[styles.selectorArrow, { color: colors.primary }]}>
+            <Text style={[styles.selectorArrow, { color: hub.accentText }]}>
               Select
             </Text>
           </TouchableOpacity>
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Shop Address Line 1 *
           </Text>
           <TextInput
             style={[
               styles.input,
               {
-                backgroundColor: colors.inputBg,
-                borderColor: cardBorder,
-                color: colors.text,
+                backgroundColor: hub.inputBg,
+                borderColor: hub.borderColor,
+                color: hub.textPrimary,
               },
             ]}
             placeholder="Shop No, Building, Street *"
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={hub.textSecondary}
             value={line1}
             onChangeText={setLine1}
           />
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Area / Locality (Line 2)
           </Text>
           <TextInput
             style={[
               styles.input,
               {
-                backgroundColor: colors.inputBg,
-                borderColor: cardBorder,
-                color: colors.text,
+                backgroundColor: hub.inputBg,
+                borderColor: hub.borderColor,
+                color: hub.textPrimary,
               },
             ]}
             placeholder={
@@ -789,14 +795,14 @@ export default function CustomerManagementScreen({ navigation }) {
                 ? "Area (e.g., Kuvempunagar, VV Mohalla, Hebbal)"
                 : "Area / Landmark (optional)"
             }
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={hub.textSecondary}
             value={line2}
             onChangeText={setLine2}
           />
 
           {city === "Mysuru" && (
             <View style={styles.areaChipsWrap}>
-              <Text style={[styles.areaHint, { color: colors.textSecondary }]}>
+              <Text style={[styles.areaHint, { color: hub.textSecondary }]}>
                 Quick-select Mysuru Area:
               </Text>
               <View style={styles.areaChipsRow}>
@@ -808,10 +814,8 @@ export default function CustomerManagementScreen({ navigation }) {
                       style={[
                         styles.areaChip,
                         {
-                          backgroundColor: active
-                            ? colors.primary
-                            : colors.surfaceAlt,
-                          borderColor: active ? colors.primary : cardBorder,
+                          backgroundColor: active ? hub.ctaBg : hub.surfaceTint,
+                          borderColor: active ? hub.ctaBg : hub.borderColor,
                         },
                       ]}
                       onPress={() => setLine2(area)}
@@ -819,7 +823,7 @@ export default function CustomerManagementScreen({ navigation }) {
                       <Text
                         style={[
                           styles.areaChipText,
-                          { color: active ? activeBtnText : colors.text },
+                          { color: active ? hub.ctaText : hub.textPrimary },
                         ]}
                       >
                         {area}
@@ -831,20 +835,20 @@ export default function CustomerManagementScreen({ navigation }) {
             </View>
           )}
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Pincode *
           </Text>
           <TextInput
             style={[
               styles.input,
               {
-                backgroundColor: colors.inputBg,
-                borderColor: cardBorder,
-                color: colors.text,
+                backgroundColor: hub.inputBg,
+                borderColor: hub.borderColor,
+                color: hub.textPrimary,
               },
             ]}
             placeholder="Pincode * (6 digits)"
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={hub.textSecondary}
             keyboardType="number-pad"
             maxLength={6}
             value={pincode}
@@ -857,12 +861,12 @@ export default function CustomerManagementScreen({ navigation }) {
             activeOpacity={0.85}
             onPress={handleSave}
             disabled={loading}
-            style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
+            style={[styles.primaryBtn, { backgroundColor: hub.ctaBg }]}
           >
             {loading ? (
-              <ActivityIndicator color={activeBtnText} />
+              <ActivityIndicator color={hub.ctaText} />
             ) : (
-              <Text style={[styles.btnText, { color: activeBtnText }]}>
+              <Text style={[styles.btnText, { color: hub.ctaText }]}>
                 {editingId ? "Update Customer" : "Add Customer"}
               </Text>
             )}
@@ -874,14 +878,14 @@ export default function CustomerManagementScreen({ navigation }) {
               style={[
                 styles.secondaryBtn,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.surfaceTint,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
               <Text
                 style={{
-                  color: colors.text,
+                  color: hub.textPrimary,
                   textAlign: "center",
                   fontWeight: "700",
                   fontSize: 15,
@@ -897,17 +901,17 @@ export default function CustomerManagementScreen({ navigation }) {
         <View
           style={[
             styles.card,
-            { backgroundColor: colors.surface, borderColor: cardBorder },
+            { backgroundColor: hub.cardBg, borderColor: hub.borderColor },
           ]}
         >
           <View style={styles.listHeader}>
-            <Text style={[styles.cardTitle, { color: colors.text }]}>
+            <Text style={[styles.cardTitle, { color: hub.textPrimary }]}>
               Customers ({customers.length})
             </Text>
             <TouchableOpacity onPress={loadCustomers}>
               <Text
                 style={{
-                  color: colors.primary,
+                  color: hub.accentText,
                   fontWeight: "700",
                   fontSize: 14,
                 }}
@@ -920,7 +924,7 @@ export default function CustomerManagementScreen({ navigation }) {
           {customers.length === 0 ? (
             <Text
               style={{
-                color: colors.textSecondary,
+                color: hub.textSecondary,
                 textAlign: "center",
                 marginTop: 12,
                 fontSize: 15,
@@ -935,23 +939,25 @@ export default function CustomerManagementScreen({ navigation }) {
                 style={[
                   styles.customerRow,
                   {
-                    backgroundColor: colors.surfaceAlt,
-                    borderColor: cardBorder,
+                    backgroundColor: hub.surfaceTint,
+                    borderColor: hub.borderColor,
+                    borderLeftColor: hub.accent,
+                    borderLeftWidth: 3,
                   },
                 ]}
               >
-                <Text style={[styles.sno, { color: colors.textMuted }]}>
+                <Text style={[styles.sno, { color: hub.textSecondary }]}>
                   S.No {index + 1} · ID: {u.id}
                 </Text>
-                <Text style={[styles.cName, { color: colors.text }]}>
+                <Text style={[styles.cName, { color: hub.textPrimary }]}>
                   {u.name}
                 </Text>
-                <Text style={[styles.shopName, { color: colors.primary }]}>
+                <Text style={[styles.shopName, { color: hub.accentText }]}>
                   {u.shopName || "-"}
                 </Text>
                 <Text
                   style={{
-                    color: colors.textSecondary,
+                    color: hub.textSecondary,
                     fontSize: 14,
                     marginTop: 4,
                   }}
@@ -961,7 +967,7 @@ export default function CustomerManagementScreen({ navigation }) {
                 </Text>
                 <Text
                   style={{
-                    color: colors.textSecondary,
+                    color: hub.textSecondary,
                     fontSize: 13,
                     marginTop: 2,
                   }}
@@ -971,7 +977,7 @@ export default function CustomerManagementScreen({ navigation }) {
                 {u.address ? (
                   <Text
                     style={{
-                      color: colors.text,
+                      color: hub.textPrimary,
                       fontSize: 14,
                       marginTop: 6,
                       lineHeight: 20,
@@ -984,7 +990,7 @@ export default function CustomerManagementScreen({ navigation }) {
                 ) : (
                   <Text
                     style={{
-                      color: colors.textMuted,
+                      color: hub.textSecondary,
                       fontSize: 13,
                       marginTop: 4,
                     }}
@@ -998,10 +1004,10 @@ export default function CustomerManagementScreen({ navigation }) {
                     onPress={() => handleEdit(u.id)}
                     style={[
                       styles.smallBtn,
-                      { backgroundColor: colors.primary },
+                      { backgroundColor: hub.ctaBg },
                     ]}
                   >
-                    <Text style={[styles.smallText, { color: activeBtnText }]}>
+                    <Text style={[styles.smallText, { color: hub.ctaText }]}>
                       Edit
                     </Text>
                   </TouchableOpacity>
@@ -1010,13 +1016,13 @@ export default function CustomerManagementScreen({ navigation }) {
                     style={[
                       styles.smallBtn,
                       {
-                        backgroundColor: colors.dangerSoft,
+                        backgroundColor: hub.dangerBg,
                         borderWidth: 1,
-                        borderColor: colors.danger,
+                        borderColor: hub.dangerText,
                       },
                     ]}
                   >
-                    <Text style={[styles.smallText, { color: colors.danger }]}>
+                    <Text style={[styles.smallText, { color: hub.dangerText }]}>
                       Delete
                     </Text>
                   </TouchableOpacity>
@@ -1041,18 +1047,18 @@ export default function CustomerManagementScreen({ navigation }) {
             style={[
               styles.modalSheet,
               {
-                backgroundColor: colors.surface,
-                borderColor: cardBorder,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
               },
             ]}
           >
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: colors.text }]}>
+              <Text style={[styles.modalTitle, { color: hub.textPrimary }]}>
                 Select State
               </Text>
               <TouchableOpacity onPress={() => setStateModalVisible(false)}>
                 <Text
-                  style={[styles.modalClose, { color: colors.textSecondary }]}
+                  style={[styles.modalClose, { color: hub.textSecondary }]}
                 >
                   Close
                 </Text>
@@ -1063,21 +1069,21 @@ export default function CustomerManagementScreen({ navigation }) {
               style={[
                 styles.modalSearchWrap,
                 {
-                  backgroundColor: colors.inputBg,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.inputBg,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
               <AppIcon
                 name="search"
                 size={16}
-                color={colors.textMuted}
+                color={hub.accentText}
                 style={{ marginRight: 8 }}
               />
               <TextInput
-                style={[styles.modalSearchInput, { color: colors.text }]}
+                style={[styles.modalSearchInput, { color: hub.textPrimary }]}
                 placeholder="Search state..."
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={hub.textSecondary}
                 value={stateSearch}
                 onChangeText={setStateSearch}
               />
@@ -1092,9 +1098,9 @@ export default function CustomerManagementScreen({ navigation }) {
                     style={[
                       styles.modalItem,
                       {
-                        borderBottomColor: colors.border,
+                        borderBottomColor: hub.borderColor,
                         backgroundColor: selected
-                          ? colors.primarySoft
+                          ? hub.accentSoft
                           : "transparent",
                       },
                     ]}
@@ -1110,7 +1116,7 @@ export default function CustomerManagementScreen({ navigation }) {
                       style={[
                         styles.modalItemText,
                         {
-                          color: selected ? colors.primary : colors.text,
+                          color: selected ? hub.accentText : hub.textPrimary,
                           fontWeight: selected ? "700" : "500",
                         },
                       ]}
@@ -1118,7 +1124,7 @@ export default function CustomerManagementScreen({ navigation }) {
                       {s}
                     </Text>
                     {selected && (
-                      <Text style={{ color: colors.primary, fontWeight: "700" }}>
+                      <Text style={{ color: hub.accentText, fontWeight: "700" }}>
                         Selected
                       </Text>
                     )}
@@ -1128,7 +1134,7 @@ export default function CustomerManagementScreen({ navigation }) {
               {filteredStates.length === 0 && (
                 <Text
                   style={{
-                    color: colors.textSecondary,
+                    color: hub.textSecondary,
                     textAlign: "center",
                     paddingVertical: 20,
                     fontSize: 15,
@@ -1154,18 +1160,18 @@ export default function CustomerManagementScreen({ navigation }) {
             style={[
               styles.modalSheet,
               {
-                backgroundColor: colors.surface,
-                borderColor: cardBorder,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
               },
             ]}
           >
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: colors.text }]}>
+              <Text style={[styles.modalTitle, { color: hub.textPrimary }]}>
                 Cities in {state}
               </Text>
               <TouchableOpacity onPress={() => setCityModalVisible(false)}>
                 <Text
-                  style={[styles.modalClose, { color: colors.textSecondary }]}
+                  style={[styles.modalClose, { color: hub.textSecondary }]}
                 >
                   Close
                 </Text>
@@ -1176,21 +1182,21 @@ export default function CustomerManagementScreen({ navigation }) {
               style={[
                 styles.modalSearchWrap,
                 {
-                  backgroundColor: colors.inputBg,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.inputBg,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
               <AppIcon
                 name="search"
                 size={16}
-                color={colors.textMuted}
+                color={hub.accentText}
                 style={{ marginRight: 8 }}
               />
               <TextInput
-                style={[styles.modalSearchInput, { color: colors.text }]}
+                style={[styles.modalSearchInput, { color: hub.textPrimary }]}
                 placeholder={`Search city in ${state}...`}
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={hub.textSecondary}
                 value={citySearch}
                 onChangeText={setCitySearch}
               />
@@ -1205,9 +1211,9 @@ export default function CustomerManagementScreen({ navigation }) {
                     style={[
                       styles.modalItem,
                       {
-                        borderBottomColor: colors.border,
+                        borderBottomColor: hub.borderColor,
                         backgroundColor: selected
-                          ? colors.primarySoft
+                          ? hub.accentSoft
                           : "transparent",
                       },
                     ]}
@@ -1220,7 +1226,7 @@ export default function CustomerManagementScreen({ navigation }) {
                       style={[
                         styles.modalItemText,
                         {
-                          color: selected ? colors.primary : colors.text,
+                          color: selected ? hub.accentText : hub.textPrimary,
                           fontWeight: selected ? "700" : "500",
                         },
                       ]}
@@ -1228,7 +1234,7 @@ export default function CustomerManagementScreen({ navigation }) {
                       {c}
                     </Text>
                     {selected && (
-                      <Text style={{ color: colors.primary, fontWeight: "700" }}>
+                      <Text style={{ color: hub.accentText, fontWeight: "700" }}>
                         Selected
                       </Text>
                     )}
@@ -1238,7 +1244,7 @@ export default function CustomerManagementScreen({ navigation }) {
               {filteredCities.length === 0 && (
                 <Text
                   style={{
-                    color: colors.textSecondary,
+                    color: hub.textSecondary,
                     textAlign: "center",
                     paddingVertical: 20,
                     fontSize: 15,
@@ -1270,8 +1276,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.pill,
+    borderWidth: 1,
   },
   backText: { fontSize: 14, fontWeight: "600" },
   scrollContent: {
@@ -1280,20 +1286,36 @@ const styles = StyleSheet.create({
     width: "100%",
     alignSelf: "center",
   },
-  title: { fontSize: 23, fontWeight: "700" },
-  adminSub: { fontSize: 14, fontWeight: "600", marginTop: 4 },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 4,
+  },
+  roseBar: {
+    width: 4,
+    height: 14,
+    borderRadius: 2,
+  },
+  kicker: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+  title: { fontSize: 23, fontWeight: "800" },
+  adminSub: { fontSize: 14, fontWeight: "700", marginTop: 4 },
   msgBanner: {
     padding: 12,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     borderWidth: 1,
     marginTop: 14,
   },
-  sectionTitle: { fontWeight: "700", fontSize: 18, marginBottom: 12 },
+  sectionTitle: { fontWeight: "800", fontSize: 18, marginBottom: 12 },
   label: { fontSize: 14, fontWeight: "600", marginBottom: 6, marginTop: 6 },
   card: {
     padding: 18,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     marginTop: 16,
   },
   listHeader: {
@@ -1302,10 +1324,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 8,
   },
-  cardTitle: { fontWeight: "700", fontSize: 18 },
+  cardTitle: { fontWeight: "800", fontSize: 18 },
   input: {
-    borderWidth: 1.5,
-    borderRadius: 10,
+    borderWidth: 1,
+    borderRadius: HUB_THEME.radii.input,
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginBottom: 10,
@@ -1313,8 +1335,8 @@ const styles = StyleSheet.create({
     outlineStyle: "none",
   },
   selectorBox: {
-    borderWidth: 1.5,
-    borderRadius: 10,
+    borderWidth: 1,
+    borderRadius: HUB_THEME.radii.input,
     padding: 13,
     flexDirection: "row",
     justifyContent: "space-between",
@@ -1340,8 +1362,8 @@ const styles = StyleSheet.create({
   areaChip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 16,
-    borderWidth: 1.2,
+    borderRadius: HUB_THEME.radii.pill,
+    borderWidth: 1,
   },
   areaChipText: {
     fontSize: 13,
@@ -1349,38 +1371,38 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     paddingVertical: 15,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
     marginTop: 12,
   },
   secondaryBtn: {
     paddingVertical: 14,
-    borderRadius: 12,
-    borderWidth: 1.2,
+    borderRadius: HUB_THEME.radii.input,
+    borderWidth: 1,
     alignItems: "center",
     marginTop: 10,
   },
   btnText: { fontWeight: "700", fontSize: 16 },
   customerRow: {
-    borderWidth: 1.2,
-    borderRadius: 12,
+    borderWidth: 1,
+    borderRadius: HUB_THEME.radii.card,
     padding: 14,
     marginTop: 12,
   },
   sno: { fontWeight: "600", fontSize: 12 },
   cName: { fontWeight: "700", marginTop: 4, fontSize: 17 },
   shopName: { fontWeight: "700", marginTop: 2, fontSize: 15 },
-  smallBtn: { paddingVertical: 8, paddingHorizontal: 18, borderRadius: 8 },
+  smallBtn: { paddingVertical: 8, paddingHorizontal: 18, borderRadius: HUB_THEME.radii.input },
   smallText: { fontSize: 14, fontWeight: "700" },
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.55)",
+    backgroundColor: "rgba(36, 34, 36, 0.55)",
     justifyContent: "flex-end",
   },
   modalSheet: {
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    borderWidth: 1.5,
+    borderWidth: 1,
     padding: 20,
     maxWidth: 680,
     width: "100%",
@@ -1392,13 +1414,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 12,
   },
-  modalTitle: { fontSize: 18, fontWeight: "700" },
+  modalTitle: { fontSize: 18, fontWeight: "800" },
   modalClose: { fontSize: 15, fontWeight: "700" },
   modalSearchWrap: {
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 1.5,
-    borderRadius: 10,
+    borderWidth: 1,
+    borderRadius: HUB_THEME.radii.input,
     paddingHorizontal: 12,
     marginBottom: 10,
   },

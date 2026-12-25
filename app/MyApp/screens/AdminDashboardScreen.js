@@ -11,13 +11,14 @@ import {
 } from "react-native";
 import AppIcon from "../src/components/AppIcon";
 import { ThemeToggleButton, useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 export default function AdminDashboardScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
+  const hub = getHubTokens(colors, isDark);
+
   const [adminEmail, setAdminEmail] = useState("");
   const [loading, setLoading] = useState(true);
-
-  const cardBorder = isDark ? "#0284C7" : colors.border;
 
   useEffect(() => {
     const check = async () => {
@@ -41,9 +42,9 @@ export default function AdminDashboardScreen({ navigation }) {
 
   if (loading) {
     return (
-      <SafeAreaView style={[styles.center, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
+      <SafeAreaView style={[styles.center, { backgroundColor: hub.pageBg }]}>
+        <ActivityIndicator size="large" color={hub.accentText} />
+        <Text style={[styles.loadingText, { color: hub.textSecondary }]}>
           Loading dashboard...
         </Text>
       </SafeAreaView>
@@ -78,9 +79,9 @@ export default function AdminDashboardScreen({ navigation }) {
   ];
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: hub.pageBg }]}>
       <View style={styles.topBar}>
-        <Text style={[styles.brandLabel, { color: colors.textSecondary }]}>
+        <Text style={[styles.brandLabel, { color: hub.textSecondary }]}>
           Mobile Accessory Hub
         </Text>
         <ThemeToggleButton />
@@ -95,8 +96,10 @@ export default function AdminDashboardScreen({ navigation }) {
           style={[
             styles.headerCard,
             {
-              backgroundColor: colors.surface,
-              borderColor: cardBorder,
+              backgroundColor: hub.cardBg,
+              borderColor: hub.borderColor,
+              borderLeftColor: hub.accent,
+              borderLeftWidth: 4,
               shadowColor: colors.shadow,
             },
           ]}
@@ -105,18 +108,24 @@ export default function AdminDashboardScreen({ navigation }) {
             style={[
               styles.headerBadge,
               {
-                backgroundColor: colors.primarySoft,
-                borderColor: colors.primary,
+                backgroundColor: hub.accentSoft,
+                borderColor: hub.borderColor,
               },
             ]}
           >
-            <AppIcon name="smartphone" size={22} color={colors.primary} />
+            <AppIcon name="smartphone" size={22} color={hub.accentText} />
           </View>
-          <Text style={[styles.title, { color: colors.text }]}>
+          <View style={styles.kickerRow}>
+            <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+            <Text style={[styles.kicker, { color: hub.accentText }]}>
+              OWNER CONSOLE
+            </Text>
+          </View>
+          <Text style={[styles.title, { color: hub.textPrimary }]}>
             Owner Dashboard
           </Text>
           {adminEmail ? (
-            <Text style={[styles.email, { color: colors.primary }]}>
+            <Text style={[styles.email, { color: hub.accentText }]}>
               {adminEmail}
             </Text>
           ) : null}
@@ -130,8 +139,8 @@ export default function AdminDashboardScreen({ navigation }) {
               style={[
                 styles.menuCard,
                 {
-                  backgroundColor: colors.surface,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.cardBg,
+                  borderColor: hub.borderColor,
                   shadowColor: colors.shadow,
                 },
               ]}
@@ -141,17 +150,17 @@ export default function AdminDashboardScreen({ navigation }) {
                 style={[
                   styles.iconBox,
                   {
-                    backgroundColor: colors.surfaceAlt,
-                    borderColor: cardBorder,
+                    backgroundColor: hub.accentSoft,
+                    borderColor: hub.borderColor,
                   },
                 ]}
               >
-                <AppIcon name={b.icon} size={20} color={colors.primary} />
+                <AppIcon name={b.icon} size={20} color={hub.accentText} />
               </View>
-              <Text style={[styles.menuTitle, { color: colors.text }]}>
+              <Text style={[styles.menuTitle, { color: hub.textPrimary }]}>
                 {b.title}
               </Text>
-              <Text style={[styles.menuSub, { color: colors.textSecondary }]}>
+              <Text style={[styles.menuSub, { color: hub.textSecondary }]}>
                 {b.sub}
               </Text>
             </TouchableOpacity>
@@ -164,18 +173,23 @@ export default function AdminDashboardScreen({ navigation }) {
           style={[
             styles.previewBtn,
             {
-              backgroundColor: colors.surface,
-              borderColor: cardBorder,
+              backgroundColor: hub.cardBg,
+              borderColor: hub.borderColor,
             },
           ]}
         >
           <View style={styles.previewRow}>
-            <AppIcon name="eye" size={18} color={colors.primary} style={{ marginRight: 8 }} />
-            <Text style={[styles.previewText, { color: colors.text }]}>
+            <AppIcon
+              name="eye"
+              size={18}
+              color={hub.accentText}
+              style={{ marginRight: 8 }}
+            />
+            <Text style={[styles.previewText, { color: hub.textPrimary }]}>
               Customer Preview
             </Text>
           </View>
-          <Text style={[styles.previewSub, { color: colors.textSecondary }]}>
+          <Text style={[styles.previewSub, { color: hub.textSecondary }]}>
             View app as customer
           </Text>
         </TouchableOpacity>
@@ -186,12 +200,12 @@ export default function AdminDashboardScreen({ navigation }) {
           style={[
             styles.logoutBtn,
             {
-              backgroundColor: colors.dangerSoft,
-              borderColor: colors.danger,
+              backgroundColor: hub.dangerBg,
+              borderColor: hub.dangerText,
             },
           ]}
         >
-          <Text style={[styles.logoutText, { color: colors.danger }]}>
+          <Text style={[styles.logoutText, { color: hub.dangerText }]}>
             Logout
           </Text>
         </TouchableOpacity>
@@ -234,31 +248,47 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   headerCard: {
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card + 2,
+    borderWidth: 1,
     padding: 22,
     alignItems: "center",
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.05,
     shadowRadius: 10,
     elevation: 2,
   },
   headerBadge: {
     width: 48,
     height: 48,
-    borderRadius: 14,
-    borderWidth: 1.2,
+    borderRadius: 24,
+    borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 10,
   },
+  kickerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 2,
+  },
+  roseBar: {
+    width: 4,
+    height: 12,
+    borderRadius: 2,
+  },
+  kicker: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
   title: {
     fontSize: 23,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   email: {
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: "700",
     marginTop: 4,
   },
   grid: {
@@ -269,8 +299,8 @@ const styles = StyleSheet.create({
   },
   menuCard: {
     width: "48.2%",
-    borderRadius: 14,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     padding: 18,
     alignItems: "center",
     marginBottom: 14,
@@ -284,7 +314,7 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 46,
     height: 46,
-    borderRadius: 12,
+    borderRadius: 23,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
@@ -302,8 +332,8 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   previewBtn: {
-    borderWidth: 1.5,
-    borderRadius: 14,
+    borderWidth: 1,
+    borderRadius: HUB_THEME.radii.card,
     padding: 16,
     alignItems: "center",
     marginTop: 4,
@@ -321,9 +351,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   logoutBtn: {
-    borderWidth: 1.5,
+    borderWidth: 1,
     padding: 15,
-    borderRadius: 14,
+    borderRadius: HUB_THEME.radii.card,
     alignItems: "center",
     marginTop: 14,
   },

@@ -14,11 +14,11 @@ import { createOrder } from "../src/api/ordersApi";
 import { useShop } from "../src/context/ShopContext";
 import AppIcon from "../src/components/AppIcon";
 import { useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 export default function BuyScreen({ route, navigation }) {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
-  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+  const hub = getHubTokens(colors, isDark);
 
   const raw =
     route.params?.items ||
@@ -95,16 +95,19 @@ export default function BuyScreen({ route, navigation }) {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: hub.pageBg }]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={[styles.header, { color: colors.text }]}>
-          Your Items ({items.length})
-        </Text>
+        <View style={styles.headerRow}>
+          <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+          <Text style={[styles.header, { color: hub.textPrimary }]}>
+            Your Items ({items.length})
+          </Text>
+        </View>
 
         {errorMsg ? (
           <Text
             style={{
-              color: colors.danger,
+              color: hub.dangerText,
               paddingHorizontal: 14,
               fontWeight: "600",
               marginBottom: 8,
@@ -126,13 +129,19 @@ export default function BuyScreen({ route, navigation }) {
               style={[
                 styles.itemCard,
                 {
-                  backgroundColor: colors.surface,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.cardBg,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
               <View
-                style={[styles.imgBox, { backgroundColor: colors.surfaceAlt }]}
+                style={[
+                  styles.imgBox,
+                  {
+                    backgroundColor: hub.surfaceTint,
+                    borderColor: hub.borderColor,
+                  },
+                ]}
               >
                 {img ? (
                   <Image
@@ -144,24 +153,24 @@ export default function BuyScreen({ route, navigation }) {
                   <AppIcon
                     name="smartphone"
                     size={26}
-                    color={colors.textMuted}
+                    color={hub.textSecondary}
                   />
                 )}
               </View>
 
               <View style={{ flex: 1 }}>
                 <Text
-                  style={[styles.itemTitle, { color: colors.text }]}
+                  style={[styles.itemTitle, { color: hub.textPrimary }]}
                   numberOfLines={2}
                 >
                   {item.name}
                 </Text>
                 <Text
-                  style={[styles.itemUnitPrice, { color: colors.textSecondary }]}
+                  style={[styles.itemUnitPrice, { color: hub.textSecondary }]}
                 >
                   ₹{item.price} each
                 </Text>
-                <Text style={[styles.itemSubtotal, { color: colors.primary }]}>
+                <Text style={[styles.itemSubtotal, { color: hub.accentText }]}>
                   ₹{item.price * item.quantity}
                 </Text>
 
@@ -170,30 +179,30 @@ export default function BuyScreen({ route, navigation }) {
                     style={[
                       styles.qtyBtn,
                       {
-                        backgroundColor: colors.surfaceAlt,
-                        borderColor: cardBorder,
+                        backgroundColor: hub.surfaceTint,
+                        borderColor: hub.borderColor,
                       },
                     ]}
                     onPress={() => changeQty(item.id, item.quantity - 1)}
                   >
-                    <Text style={[styles.qtyBtnText, { color: colors.text }]}>
+                    <Text style={[styles.qtyBtnText, { color: hub.textPrimary }]}>
                       −
                     </Text>
                   </TouchableOpacity>
-                  <Text style={[styles.qtyValue, { color: colors.primary }]}>
+                  <Text style={[styles.qtyValue, { color: hub.textPrimary }]}>
                     {item.quantity}
                   </Text>
                   <TouchableOpacity
                     style={[
                       styles.qtyBtn,
                       {
-                        backgroundColor: colors.surfaceAlt,
-                        borderColor: cardBorder,
+                        backgroundColor: hub.surfaceTint,
+                        borderColor: hub.borderColor,
                       },
                     ]}
                     onPress={() => changeQty(item.id, item.quantity + 1)}
                   >
-                    <Text style={[styles.qtyBtnText, { color: colors.text }]}>
+                    <Text style={[styles.qtyBtnText, { color: hub.textPrimary }]}>
                       +
                     </Text>
                   </TouchableOpacity>
@@ -208,47 +217,49 @@ export default function BuyScreen({ route, navigation }) {
           style={[
             styles.card,
             {
-              backgroundColor: colors.surface,
-              borderColor: cardBorder,
+              backgroundColor: hub.cardBg,
+              borderColor: hub.borderColor,
+              borderLeftColor: hub.accent,
+              borderLeftWidth: 4,
             },
           ]}
         >
-          <Text style={[styles.title, { color: colors.text }]}>
+          <Text style={[styles.title, { color: hub.textPrimary }]}>
             Delivery Details
           </Text>
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Customer
           </Text>
-          <Text style={[styles.value, { color: colors.text }]}>
+          <Text style={[styles.value, { color: hub.textPrimary }]}>
             {user?.name || "-"}
           </Text>
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Shop Name
           </Text>
-          <Text style={[styles.value, { color: colors.text }]}>
+          <Text style={[styles.value, { color: hub.textPrimary }]}>
             {user?.shopName || "-"}
           </Text>
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Phone
           </Text>
-          <Text style={[styles.value, { color: colors.text }]}>
+          <Text style={[styles.value, { color: hub.textPrimary }]}>
             {user?.phone || "-"}
           </Text>
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Address
           </Text>
-          <Text style={[styles.value, { color: colors.text }]}>
+          <Text style={[styles.value, { color: hub.textPrimary }]}>
             {addressText}
           </Text>
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Delivery By
           </Text>
-          <Text style={[styles.value, { color: colors.primary }]}>
+          <Text style={[styles.value, { color: hub.accentText }]}>
             {fmt(deliveryDate)}
           </Text>
         </View>
@@ -258,38 +269,40 @@ export default function BuyScreen({ route, navigation }) {
           style={[
             styles.card,
             {
-              backgroundColor: colors.surface,
-              borderColor: cardBorder,
+              backgroundColor: hub.cardBg,
+              borderColor: hub.borderColor,
+              borderLeftColor: hub.accent,
+              borderLeftWidth: 4,
             },
           ]}
         >
-          <Text style={[styles.title, { color: colors.text }]}>
+          <Text style={[styles.title, { color: hub.textPrimary }]}>
             Price Details
           </Text>
           {items.map((i, idx) => (
             <View key={idx} style={styles.row}>
-              <Text style={[styles.rowText, { color: colors.textSecondary }]}>
+              <Text style={[styles.rowText, { color: hub.textSecondary }]}>
                 {i.name} × {i.quantity}
               </Text>
-              <Text style={[styles.rowText, { color: colors.text }]}>
+              <Text style={[styles.rowText, { color: hub.textPrimary }]}>
                 ₹{i.price * i.quantity}
               </Text>
             </View>
           ))}
           <View style={styles.row}>
-            <Text style={[styles.rowText, { color: colors.textSecondary }]}>
+            <Text style={[styles.rowText, { color: hub.textSecondary }]}>
               Delivery
             </Text>
-            <Text style={[styles.freeText, { color: colors.badgeText }]}>
+            <Text style={[styles.freeText, { color: hub.accentText }]}>
               FREE
             </Text>
           </View>
-          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <View style={[styles.divider, { backgroundColor: hub.borderColor }]} />
           <View style={styles.row}>
-            <Text style={[styles.totalLabel, { color: colors.text }]}>
+            <Text style={[styles.totalLabel, { color: hub.textPrimary }]}>
               Total ({totalQty} items)
             </Text>
-            <Text style={[styles.totalValue, { color: colors.primary }]}>
+            <Text style={[styles.totalValue, { color: hub.textPrimary }]}>
               ₹{totalAmount}
             </Text>
           </View>
@@ -298,14 +311,14 @@ export default function BuyScreen({ route, navigation }) {
         <View style={{ padding: 14 }}>
           <TouchableOpacity
             activeOpacity={0.85}
-            style={[styles.placeBtn, { backgroundColor: colors.primary }]}
+            style={[styles.placeBtn, { backgroundColor: hub.ctaBg }]}
             onPress={placeOrder}
             disabled={placing}
           >
             {placing ? (
-              <ActivityIndicator color={activeBtnText} />
+              <ActivityIndicator color={hub.ctaText} />
             ) : (
-              <Text style={[styles.placeBtnText, { color: activeBtnText }]}>
+              <Text style={[styles.placeBtnText, { color: hub.ctaText }]}>
                 Place Order · ₹{totalAmount}
               </Text>
             )}
@@ -322,8 +335,8 @@ export default function BuyScreen({ route, navigation }) {
             style={[
               styles.successCard,
               {
-                backgroundColor: colors.surface,
-                borderColor: cardBorder,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
               },
             ]}
           >
@@ -331,20 +344,20 @@ export default function BuyScreen({ route, navigation }) {
               style={[
                 styles.successBadge,
                 {
-                  backgroundColor: colors.badgeBg,
-                  borderColor: colors.primary,
+                  backgroundColor: hub.accentSoft,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <AppIcon name="box" size={28} color={colors.primary} />
+              <AppIcon name="box" size={28} color={hub.accentText} />
             </View>
 
-            <Text style={[styles.successTitle, { color: colors.text }]}>
+            <Text style={[styles.successTitle, { color: hub.textPrimary }]}>
               Order Placed Successfully
             </Text>
 
             <Text
-              style={[styles.successDetails, { color: colors.textSecondary }]}
+              style={[styles.successDetails, { color: hub.textSecondary }]}
             >
               Order ID: {placed.id}
               {"\n"}Delivery By: {fmt(new Date(placed.deliveryDate))}
@@ -353,7 +366,7 @@ export default function BuyScreen({ route, navigation }) {
 
             <TouchableOpacity
               activeOpacity={0.85}
-              style={[styles.successBtn, { backgroundColor: colors.primary }]}
+              style={[styles.successBtn, { backgroundColor: hub.ctaBg }]}
               onPress={() =>
                 navigation.reset({
                   index: 1,
@@ -361,7 +374,7 @@ export default function BuyScreen({ route, navigation }) {
                 })
               }
             >
-              <Text style={[styles.successBtnText, { color: activeBtnText }]}>
+              <Text style={[styles.successBtnText, { color: hub.ctaText }]}>
                 View Orders
               </Text>
             </TouchableOpacity>
@@ -371,13 +384,13 @@ export default function BuyScreen({ route, navigation }) {
               style={[
                 styles.successBtn2,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.surfaceTint,
+                  borderColor: hub.borderColor,
                 },
               ]}
               onPress={() => navigation.navigate("Home")}
             >
-              <Text style={[styles.successBtn2Text, { color: colors.text }]}>
+              <Text style={[styles.successBtn2Text, { color: hub.textPrimary }]}>
                 Continue Shopping
               </Text>
             </TouchableOpacity>
@@ -395,24 +408,37 @@ const styles = StyleSheet.create({
     width: "100%",
     alignSelf: "center",
   },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 10,
+  },
+  roseBar: {
+    width: 4,
+    height: 15,
+    borderRadius: 2,
+  },
   header: {
-    padding: 16,
     fontSize: 18,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   itemCard: {
     flexDirection: "row",
     marginHorizontal: 14,
     marginBottom: 12,
-    borderRadius: 14,
+    borderRadius: HUB_THEME.radii.card,
     padding: 14,
     gap: 14,
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
   imgBox: {
     width: 74,
     height: 74,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
+    borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
     overflow: "hidden",
@@ -427,7 +453,7 @@ const styles = StyleSheet.create({
   },
   itemSubtotal: {
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "800",
     marginTop: 2,
   },
   qtyRow: {
@@ -439,10 +465,10 @@ const styles = StyleSheet.create({
   qtyBtn: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: 1.2,
+    borderWidth: 1,
   },
   qtyBtnText: {
     fontSize: 18,
@@ -450,18 +476,18 @@ const styles = StyleSheet.create({
   },
   qtyValue: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   card: {
     padding: 18,
     marginHorizontal: 14,
     marginTop: 12,
-    borderRadius: 14,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
   },
   title: {
     fontSize: 17,
-    fontWeight: "700",
+    fontWeight: "800",
     marginBottom: 8,
   },
   label: {
@@ -483,7 +509,7 @@ const styles = StyleSheet.create({
   },
   freeText: {
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   divider: {
     height: 1,
@@ -491,15 +517,15 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   totalValue: {
     fontSize: 19,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   placeBtn: {
     paddingVertical: 16,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
   },
   placeBtnText: {
@@ -512,13 +538,13 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(0,0,0,0.65)",
+    backgroundColor: "rgba(36, 34, 36, 0.65)",
     justifyContent: "center",
     alignItems: "center",
   },
   successCard: {
-    borderRadius: 18,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card + 4,
+    borderWidth: 1,
     padding: 26,
     margin: 20,
     alignItems: "center",
@@ -528,15 +554,15 @@ const styles = StyleSheet.create({
   successBadge: {
     width: 60,
     height: 60,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: 30,
+    borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 14,
   },
   successTitle: {
     fontSize: 20,
-    fontWeight: "700",
+    fontWeight: "800",
     textAlign: "center",
   },
   successDetails: {
@@ -547,7 +573,7 @@ const styles = StyleSheet.create({
   },
   successBtn: {
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
     marginTop: 18,
     width: "100%",
@@ -558,11 +584,11 @@ const styles = StyleSheet.create({
   },
   successBtn2: {
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
     marginTop: 10,
     width: "100%",
-    borderWidth: 1.2,
+    borderWidth: 1,
   },
   successBtn2Text: {
     fontWeight: "700",

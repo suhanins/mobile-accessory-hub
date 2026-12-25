@@ -13,11 +13,11 @@ import { getImageUrl } from "../constants/api";
 import { BACKEND_URL } from "../src/api/config";
 import AppIcon from "../src/components/AppIcon";
 import { useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 export default function OwnerOrdersScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
-  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+  const hub = getHubTokens(colors, isDark);
 
   const [orders, setOrders] = useState([]);
   const [filter, setFilter] = useState("all");
@@ -90,23 +90,22 @@ export default function OwnerOrdersScreen({ navigation }) {
         style={[
           styles.card,
           {
-            backgroundColor: colors.surface,
-            borderColor: cardBorder,
-            borderLeftColor: colors.primary,
+            backgroundColor: hub.cardBg,
+            borderColor: hub.borderColor,
+            borderLeftColor: hub.accent,
           },
         ]}
       >
         <View style={styles.cardHeader}>
-          <Text style={[styles.orderId, { color: colors.text }]}>
+          <Text style={[styles.orderId, { color: hub.textPrimary }]}>
             ORD{o.id}
           </Text>
           <View
             style={[
               styles.pill,
               {
-                backgroundColor: isDelivered
-                  ? colors.badgeBg
-                  : colors.warningSoft,
+                backgroundColor: isDelivered ? hub.accentSoft : hub.surfaceTint,
+                borderColor: isDelivered ? hub.borderColor : hub.borderColor,
               },
             ]}
           >
@@ -114,7 +113,7 @@ export default function OwnerOrdersScreen({ navigation }) {
               style={{
                 fontSize: 12,
                 fontWeight: "700",
-                color: isDelivered ? colors.badgeText : colors.warning,
+                color: isDelivered ? hub.accentText : hub.textSecondary,
               }}
             >
               {isDelivered ? "Delivered" : "On the Way"}
@@ -126,21 +125,21 @@ export default function OwnerOrdersScreen({ navigation }) {
           style={[
             styles.customerBox,
             {
-              backgroundColor: colors.surfaceAlt,
-              borderColor: cardBorder,
+              backgroundColor: hub.surfaceTint,
+              borderColor: hub.borderColor,
             },
           ]}
         >
-          <Text style={[styles.customerLine, { color: colors.text }]}>
+          <Text style={[styles.customerLine, { color: hub.textPrimary }]}>
             {o.customerName || "Customer"} · {o.shopName || "Shop Not Saved"}
           </Text>
-          <Text style={[styles.smallLine, { color: colors.textSecondary }]}>
+          <Text style={[styles.smallLine, { color: hub.textSecondary }]}>
             Phone: {o.phone || "-"}
           </Text>
-          <Text style={[styles.smallLine, { color: colors.textSecondary }]}>
+          <Text style={[styles.smallLine, { color: hub.textSecondary }]}>
             Address: {o.address || "-"}
           </Text>
-          <Text style={[styles.smallLine, { color: colors.textSecondary }]}>
+          <Text style={[styles.smallLine, { color: hub.textSecondary }]}>
             Placed: {fmt(o.placedAt || o.createdAt)} ·{" "}
             {isDelivered
               ? `Delivered: ${fmt(o.deliveryDate)}`
@@ -148,7 +147,7 @@ export default function OwnerOrdersScreen({ navigation }) {
           </Text>
         </View>
 
-        <View style={[styles.divider, { backgroundColor: colors.border }]} />
+        <View style={[styles.divider, { backgroundColor: hub.borderColor }]} />
 
         {(o.items || []).map((i, idx) => {
           const raw = i.image1 || i.image || null;
@@ -163,8 +162,8 @@ export default function OwnerOrdersScreen({ navigation }) {
                 style={[
                   styles.thumb,
                   {
-                    backgroundColor: colors.surfaceAlt,
-                    borderColor: cardBorder,
+                    backgroundColor: hub.surfaceTint,
+                    borderColor: hub.borderColor,
                   },
                 ]}
               >
@@ -178,23 +177,23 @@ export default function OwnerOrdersScreen({ navigation }) {
                   <AppIcon
                     name="smartphone"
                     size={22}
-                    color={colors.textMuted}
+                    color={hub.textSecondary}
                   />
                 )}
               </View>
               <View style={{ flex: 1 }}>
                 <Text
                   numberOfLines={2}
-                  style={[styles.prodTitle, { color: colors.text }]}
+                  style={[styles.prodTitle, { color: hub.textPrimary }]}
                 >
                   {i.name}
                 </Text>
-                <Text style={[styles.prodMrp, { color: colors.textSecondary }]}>
+                <Text style={[styles.prodMrp, { color: hub.textSecondary }]}>
                   MRP ₹{i.price}
                 </Text>
-                <Text style={[styles.prodCalc, { color: colors.text }]}>
+                <Text style={[styles.prodCalc, { color: hub.textPrimary }]}>
                   Qty: {i.quantity} × ₹{i.price} ={" "}
-                  <Text style={{ fontWeight: "700", color: colors.primary }}>
+                  <Text style={{ fontWeight: "700", color: hub.accentText }}>
                     ₹{i.quantity * i.price}
                   </Text>
                 </Text>
@@ -203,11 +202,11 @@ export default function OwnerOrdersScreen({ navigation }) {
           );
         })}
 
-        <View style={[styles.totalRow, { borderTopColor: colors.border }]}>
-          <Text style={[styles.totalQty, { color: colors.textSecondary }]}>
+        <View style={[styles.totalRow, { borderTopColor: hub.borderColor }]}>
+          <Text style={[styles.totalQty, { color: hub.textSecondary }]}>
             Total Qty: {o.totalQuantity}
           </Text>
-          <Text style={[styles.totalAmt, { color: colors.primary }]}>
+          <Text style={[styles.totalAmt, { color: hub.textPrimary }]}>
             ₹{o.total || o.totalAmount}
           </Text>
         </View>
@@ -215,10 +214,10 @@ export default function OwnerOrdersScreen({ navigation }) {
         {!isDelivered && (
           <TouchableOpacity
             activeOpacity={0.85}
-            style={[styles.confirmBtn, { backgroundColor: colors.primary }]}
+            style={[styles.confirmBtn, { backgroundColor: hub.ctaBg }]}
             onPress={() => setConfirmOrder(o)}
           >
-            <Text style={[styles.confirmBtnText, { color: activeBtnText }]}>
+            <Text style={[styles.confirmBtnText, { color: hub.ctaText }]}>
               Confirm Delivery
             </Text>
           </TouchableOpacity>
@@ -228,22 +227,22 @@ export default function OwnerOrdersScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: hub.pageBg }]}>
       <View style={styles.topBar}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={[
             styles.backBtn,
-            { backgroundColor: colors.surface, borderColor: cardBorder },
+            { backgroundColor: hub.cardBg, borderColor: hub.borderColor },
           ]}
         >
           <AppIcon
             name="arrow-left"
             size={15}
-            color={colors.text}
+            color={hub.textPrimary}
             style={{ marginRight: 6 }}
           />
-          <Text style={[styles.backText, { color: colors.text }]}>
+          <Text style={[styles.backText, { color: hub.textPrimary }]}>
             Dashboard
           </Text>
         </TouchableOpacity>
@@ -255,8 +254,8 @@ export default function OwnerOrdersScreen({ navigation }) {
             style={[
               styles.emptyCard,
               {
-                backgroundColor: colors.surface,
-                borderColor: cardBorder,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
               },
             ]}
           >
@@ -264,24 +263,30 @@ export default function OwnerOrdersScreen({ navigation }) {
               style={[
                 styles.emptyIconBox,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.accentSoft,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <AppIcon name="shopping-bag" size={30} color={colors.primary} />
+              <AppIcon name="shopping-bag" size={30} color={hub.accentText} />
             </View>
-            <Text style={[styles.emptyTitle, { color: colors.text }]}>
+            <Text style={[styles.emptyTitle, { color: hub.textPrimary }]}>
               No Orders Yet
             </Text>
-            <Text style={[styles.emptySub, { color: colors.textSecondary }]}>
+            <Text style={[styles.emptySub, { color: hub.textSecondary }]}>
               All customers' orders will appear here
             </Text>
           </View>
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.scrollContent}>
-          <Text style={[styles.pageTitle, { color: colors.text }]}>
+          <View style={styles.titleRow}>
+            <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+            <Text style={[styles.kicker, { color: hub.accentText }]}>
+              OWNER CONSOLE
+            </Text>
+          </View>
+          <Text style={[styles.pageTitle, { color: hub.textPrimary }]}>
             Order Management
           </Text>
 
@@ -291,16 +296,16 @@ export default function OwnerOrdersScreen({ navigation }) {
               style={[
                 styles.summaryCard,
                 {
-                  backgroundColor: colors.surface,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.cardBg,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <Text style={[styles.summaryNum, { color: colors.primary }]}>
+              <Text style={[styles.summaryNum, { color: hub.textPrimary }]}>
                 {orders.length}
               </Text>
               <Text
-                style={[styles.summaryLabel, { color: colors.textSecondary }]}
+                style={[styles.summaryLabel, { color: hub.textSecondary }]}
               >
                 Total Orders
               </Text>
@@ -310,16 +315,16 @@ export default function OwnerOrdersScreen({ navigation }) {
               style={[
                 styles.summaryCard,
                 {
-                  backgroundColor: colors.surface,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.cardBg,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <Text style={[styles.summaryNum, { color: colors.primary }]}>
+              <Text style={[styles.summaryNum, { color: hub.accentText }]}>
                 ₹{totalRevenue}
               </Text>
               <Text
-                style={[styles.summaryLabel, { color: colors.textSecondary }]}
+                style={[styles.summaryLabel, { color: hub.textSecondary }]}
               >
                 Revenue
               </Text>
@@ -329,16 +334,16 @@ export default function OwnerOrdersScreen({ navigation }) {
               style={[
                 styles.summaryCard,
                 {
-                  backgroundColor: colors.surface,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.cardBg,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <Text style={[styles.summaryNum, { color: colors.primary }]}>
+              <Text style={[styles.summaryNum, { color: hub.textPrimary }]}>
                 {current.length}
               </Text>
               <Text
-                style={[styles.summaryLabel, { color: colors.textSecondary }]}
+                style={[styles.summaryLabel, { color: hub.textSecondary }]}
               >
                 Pending
               </Text>
@@ -350,21 +355,21 @@ export default function OwnerOrdersScreen({ navigation }) {
             style={[
               styles.searchWrap,
               {
-                backgroundColor: colors.surface,
-                borderColor: cardBorder,
+                backgroundColor: hub.inputBg,
+                borderColor: hub.borderColor,
               },
             ]}
           >
             <AppIcon
               name="search"
               size={16}
-              color={colors.textMuted}
+              color={hub.accentText}
               style={{ marginRight: 8 }}
             />
             <TextInput
-              style={[styles.searchInput, { color: colors.text }]}
+              style={[styles.searchInput, { color: hub.textPrimary }]}
               placeholder="Search customer, shop or product..."
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor={hub.textSecondary}
               value={search}
               onChangeText={setSearch}
             />
@@ -384,8 +389,8 @@ export default function OwnerOrdersScreen({ navigation }) {
                   style={[
                     styles.tab,
                     {
-                      backgroundColor: active ? colors.primary : colors.surface,
-                      borderColor: active ? colors.primary : cardBorder,
+                      backgroundColor: active ? hub.ctaBg : hub.cardBg,
+                      borderColor: active ? hub.ctaBg : hub.borderColor,
                     },
                   ]}
                   onPress={() => setFilter(t.key)}
@@ -393,7 +398,7 @@ export default function OwnerOrdersScreen({ navigation }) {
                   <Text
                     style={[
                       styles.tabText,
-                      { color: active ? activeBtnText : colors.text },
+                      { color: active ? hub.ctaText : hub.textPrimary },
                     ]}
                   >
                     {t.label}
@@ -407,7 +412,7 @@ export default function OwnerOrdersScreen({ navigation }) {
             <Text
               style={{
                 padding: 16,
-                color: colors.textSecondary,
+                color: hub.textSecondary,
                 fontSize: 15,
               }}
             >
@@ -427,8 +432,8 @@ export default function OwnerOrdersScreen({ navigation }) {
             style={[
               styles.modalCard,
               {
-                backgroundColor: colors.surface,
-                borderColor: cardBorder,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
               },
             ]}
           >
@@ -436,28 +441,26 @@ export default function OwnerOrdersScreen({ navigation }) {
               style={[
                 styles.modalIconBox,
                 {
-                  backgroundColor: colors.primarySoft,
-                  borderColor: colors.primary,
+                  backgroundColor: hub.accentSoft,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <AppIcon name="box" size={28} color={colors.primary} />
+              <AppIcon name="box" size={28} color={hub.accentText} />
             </View>
-            <Text style={[styles.modalTitle, { color: colors.text }]}>
+            <Text style={[styles.modalTitle, { color: hub.textPrimary }]}>
               Confirm Delivery
             </Text>
-            <Text style={[styles.modalText, { color: colors.textSecondary }]}>
+            <Text style={[styles.modalText, { color: hub.textSecondary }]}>
               Has order ORD{confirmOrder.id} reached{" "}
               {confirmOrder.customerName || "customer"}?
             </Text>
             <TouchableOpacity
               activeOpacity={0.85}
-              style={[styles.modalConfirm, { backgroundColor: colors.primary }]}
+              style={[styles.modalConfirm, { backgroundColor: hub.ctaBg }]}
               onPress={confirmDelivery}
             >
-              <Text
-                style={[styles.modalConfirmText, { color: activeBtnText }]}
-              >
+              <Text style={[styles.modalConfirmText, { color: hub.ctaText }]}>
                 Yes, Delivered
               </Text>
             </TouchableOpacity>
@@ -466,13 +469,13 @@ export default function OwnerOrdersScreen({ navigation }) {
               style={[
                 styles.modalCancel,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.surfaceTint,
+                  borderColor: hub.borderColor,
                 },
               ]}
               onPress={() => setConfirmOrder(null)}
             >
-              <Text style={[styles.modalCancelText, { color: colors.text }]}>
+              <Text style={[styles.modalCancelText, { color: hub.textPrimary }]}>
                 Cancel
               </Text>
             </TouchableOpacity>
@@ -498,8 +501,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 20,
-    borderWidth: 1.2,
+    borderRadius: HUB_THEME.radii.pill,
+    borderWidth: 1,
   },
   backText: { fontSize: 14, fontWeight: "600" },
   scrollContent: {
@@ -507,11 +510,28 @@ const styles = StyleSheet.create({
     width: "100%",
     alignSelf: "center",
   },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+  },
+  roseBar: {
+    width: 4,
+    height: 14,
+    borderRadius: 2,
+  },
+  kicker: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
   pageTitle: {
     fontSize: 22,
-    fontWeight: "700",
+    fontWeight: "800",
     paddingHorizontal: 16,
-    paddingTop: 10,
+    paddingTop: 4,
   },
   emptyCenter: {
     flex: 1,
@@ -522,30 +542,30 @@ const styles = StyleSheet.create({
   emptyCard: {
     width: "100%",
     maxWidth: 400,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     padding: 28,
     alignItems: "center",
   },
   emptyIconBox: {
     width: 60,
     height: 60,
-    borderRadius: 16,
+    borderRadius: 30,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
   },
-  emptyTitle: { fontWeight: "700", fontSize: 20, marginTop: 14 },
+  emptyTitle: { fontWeight: "800", fontSize: 20, marginTop: 14 },
   emptySub: { fontSize: 15, marginTop: 6, textAlign: "center" },
   summaryRow: { flexDirection: "row", gap: 10, padding: 14 },
   summaryCard: {
     flex: 1,
-    borderRadius: 14,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     padding: 14,
     alignItems: "center",
   },
-  summaryNum: { fontWeight: "700", fontSize: 19 },
+  summaryNum: { fontWeight: "800", fontSize: 19 },
   summaryLabel: { fontSize: 13, fontWeight: "600", marginTop: 4 },
   searchWrap: {
     flexDirection: "row",
@@ -553,8 +573,8 @@ const styles = StyleSheet.create({
     marginHorizontal: 14,
     marginBottom: 12,
     paddingHorizontal: 14,
-    borderRadius: 12,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.input,
+    borderWidth: 1,
   },
   searchInput: {
     flex: 1,
@@ -571,17 +591,17 @@ const styles = StyleSheet.create({
   tab: {
     flex: 1,
     paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1.2,
+    borderRadius: HUB_THEME.radii.input,
+    borderWidth: 1,
     alignItems: "center",
   },
-  tabText: { fontWeight: "700", fontSize: 14 },
+  tabText: { fontWeight: "700", fontSize: 13 },
   card: {
     marginHorizontal: 14,
     marginBottom: 14,
     padding: 16,
-    borderRadius: 14,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     borderLeftWidth: 4,
   },
   cardHeader: {
@@ -589,11 +609,16 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  orderId: { fontWeight: "700", fontSize: 16 },
-  pill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 },
+  orderId: { fontWeight: "800", fontSize: 16 },
+  pill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: HUB_THEME.radii.pill,
+    borderWidth: 1,
+  },
   customerBox: {
     padding: 12,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     borderWidth: 1,
     marginTop: 12,
   },
@@ -609,7 +634,7 @@ const styles = StyleSheet.create({
   thumb: {
     width: 56,
     height: 56,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     justifyContent: "center",
     alignItems: "center",
     overflow: "hidden",
@@ -627,11 +652,11 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   totalQty: { fontSize: 15, fontWeight: "600" },
-  totalAmt: { fontWeight: "700", fontSize: 18 },
+  totalAmt: { fontWeight: "800", fontSize: 18 },
   confirmBtn: {
     marginTop: 12,
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
   },
   confirmBtnText: { fontWeight: "700", fontSize: 16 },
@@ -641,14 +666,14 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(0,0,0,0.65)",
+    backgroundColor: "rgba(36, 34, 36, 0.65)",
     justifyContent: "center",
     alignItems: "center",
     zIndex: 1000,
   },
   modalCard: {
-    borderRadius: 18,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card + 4,
+    borderWidth: 1,
     padding: 26,
     alignItems: "center",
     width: "88%",
@@ -657,12 +682,12 @@ const styles = StyleSheet.create({
   modalIconBox: {
     width: 60,
     height: 60,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: 30,
+    borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
   },
-  modalTitle: { fontSize: 20, fontWeight: "700", marginTop: 14 },
+  modalTitle: { fontSize: 20, fontWeight: "800", marginTop: 14 },
   modalText: {
     textAlign: "center",
     marginTop: 8,
@@ -671,7 +696,7 @@ const styles = StyleSheet.create({
   },
   modalConfirm: {
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
     marginTop: 20,
     width: "100%",
@@ -679,11 +704,11 @@ const styles = StyleSheet.create({
   modalConfirmText: { fontWeight: "700", fontSize: 16 },
   modalCancel: {
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
     marginTop: 10,
     width: "100%",
-    borderWidth: 1.2,
+    borderWidth: 1,
   },
   modalCancelText: { fontWeight: "700", fontSize: 15 },
 });

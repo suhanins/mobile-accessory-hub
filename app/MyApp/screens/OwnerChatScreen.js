@@ -14,6 +14,7 @@ import {
 import { API_BASE_URL } from "../constants/api";
 import AppIcon from "../src/components/AppIcon";
 import { useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 function timeOf(msg) {
   if (!msg.createdAt) return "";
@@ -28,8 +29,7 @@ function timeOf(msg) {
 
 export default function OwnerChatScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
-  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+  const hub = getHubTokens(colors, isDark);
 
   const [inbox, setInbox] = useState([]);
   const [sent, setSent] = useState([]);
@@ -213,29 +213,29 @@ export default function OwnerChatScreen({ navigation }) {
           style={[
             styles.bubble,
             isOwner
-              ? { backgroundColor: colors.primary, borderBottomRightRadius: 4 }
+              ? { backgroundColor: hub.ctaBg, borderBottomRightRadius: 4 }
               : isBot
               ? {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.surfaceTint,
+                  borderColor: hub.borderColor,
                   borderWidth: 1,
                   borderBottomLeftRadius: 4,
                 }
               : {
-                  backgroundColor: colors.surface,
-                  borderColor: cardBorder,
-                  borderWidth: 1.5,
+                  backgroundColor: hub.cardBg,
+                  borderColor: hub.borderColor,
+                  borderWidth: 1,
                   borderBottomLeftRadius: 4,
                 },
           ]}
         >
           {!isOwner && (
-            <Text style={[styles.who, { color: colors.textSecondary }]}>
+            <Text style={[styles.who, { color: hub.textSecondary }]}>
               {isBot ? "Auto-reply" : "Customer"}
             </Text>
           )}
           {isOwner && (
-            <Text style={[styles.whoOwner, { color: activeBtnText }]}>
+            <Text style={[styles.whoOwner, { color: hub.ctaText }]}>
               You (Owner)
             </Text>
           )}
@@ -245,16 +245,16 @@ export default function OwnerChatScreen({ navigation }) {
                 styles.quoteBox,
                 {
                   backgroundColor: isDark
-                    ? "rgba(0,0,0,0.2)"
-                    : "rgba(0,0,0,0.06)",
-                  borderLeftColor: isOwner ? activeBtnText : colors.primary,
+                    ? "rgba(255,255,255,0.08)"
+                    : "rgba(36,34,36,0.06)",
+                  borderLeftColor: isOwner ? hub.accent : hub.accent,
                 },
               ]}
             >
               <Text
                 style={[
                   styles.quoteText,
-                  { color: isOwner ? activeBtnText : colors.textSecondary },
+                  { color: isOwner ? hub.ctaText : hub.textSecondary },
                 ]}
                 numberOfLines={2}
               >
@@ -265,7 +265,7 @@ export default function OwnerChatScreen({ navigation }) {
           <Text
             style={[
               styles.text,
-              { color: isOwner ? activeBtnText : colors.text },
+              { color: isOwner ? hub.ctaText : hub.textPrimary },
             ]}
           >
             {item.text}
@@ -274,8 +274,8 @@ export default function OwnerChatScreen({ navigation }) {
             style={[
               styles.time,
               {
-                color: isOwner ? activeBtnText : colors.textMuted,
-                opacity: isOwner ? 0.85 : 1,
+                color: isOwner ? hub.ctaText : hub.textSecondary,
+                opacity: isOwner ? 0.8 : 1,
               },
             ]}
           >
@@ -288,13 +288,13 @@ export default function OwnerChatScreen({ navigation }) {
 
   if (selected) {
     return (
-      <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      <SafeAreaView style={[styles.safe, { backgroundColor: hub.pageBg }]}>
         <View
           style={[
             styles.header,
             {
-              backgroundColor: colors.surface,
-              borderBottomColor: cardBorder,
+              backgroundColor: hub.pageBg,
+              borderBottomColor: hub.borderColor,
             },
           ]}
         >
@@ -308,27 +308,27 @@ export default function OwnerChatScreen({ navigation }) {
               style={[
                 styles.backBtn,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.cardBg,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
               <AppIcon
                 name="arrow-left"
                 size={15}
-                color={colors.text}
+                color={hub.textPrimary}
                 style={{ marginRight: 6 }}
               />
-              <Text style={[styles.backText, { color: colors.text }]}>
+              <Text style={[styles.backText, { color: hub.textPrimary }]}>
                 Back
               </Text>
             </TouchableOpacity>
           </View>
 
-          <Text style={[styles.headerTitle, { color: colors.text }]}>
+          <Text style={[styles.headerTitle, { color: hub.textPrimary }]}>
             {selected.name}
           </Text>
-          <Text style={[styles.headerSub, { color: colors.textSecondary }]}>
+          <Text style={[styles.headerSub, { color: hub.textSecondary }]}>
             {selected.shopName ? `${selected.shopName} · ` : ""}
             {selected.phone ? `${selected.phone} · ` : ""}
             {threadType === "pending"
@@ -357,8 +357,8 @@ export default function OwnerChatScreen({ navigation }) {
               style={[
                 styles.inputRow,
                 {
-                  backgroundColor: colors.surface,
-                  borderTopColor: cardBorder,
+                  backgroundColor: hub.cardBg,
+                  borderTopColor: hub.borderColor,
                 },
               ]}
             >
@@ -367,13 +367,13 @@ export default function OwnerChatScreen({ navigation }) {
                   style={[
                     styles.input,
                     {
-                      backgroundColor: colors.inputBg,
-                      borderColor: cardBorder,
-                      color: colors.text,
+                      backgroundColor: hub.inputBg,
+                      borderColor: hub.borderColor,
+                      color: hub.textPrimary,
                     },
                   ]}
                   placeholder={`Reply to ${selected.name}...`}
-                  placeholderTextColor={colors.textMuted}
+                  placeholderTextColor={hub.textSecondary}
                   value={input}
                   onChangeText={setInput}
                   onSubmitEditing={sendReply}
@@ -384,9 +384,11 @@ export default function OwnerChatScreen({ navigation }) {
                     styles.sendBtn,
                     {
                       backgroundColor: input.trim()
-                        ? colors.primary
-                        : colors.surfaceAlt,
-                      borderColor: cardBorder,
+                        ? hub.ctaBg
+                        : hub.surfaceTint,
+                      borderColor: input.trim()
+                        ? hub.ctaBg
+                        : hub.borderColor,
                     },
                   ]}
                   disabled={!input.trim()}
@@ -397,8 +399,8 @@ export default function OwnerChatScreen({ navigation }) {
                       styles.sendText,
                       {
                         color: input.trim()
-                          ? activeBtnText
-                          : colors.textMuted,
+                          ? hub.ctaText
+                          : hub.textSecondary,
                       },
                     ]}
                   >
@@ -412,12 +414,18 @@ export default function OwnerChatScreen({ navigation }) {
               style={[
                 styles.sentNote,
                 {
-                  backgroundColor: colors.surface,
-                  borderTopColor: cardBorder,
+                  backgroundColor: hub.accentSoft,
+                  borderTopColor: hub.borderColor,
                 },
               ]}
             >
-              <Text style={{ color: colors.badgeText, fontSize: 14, fontWeight: "600" }}>
+              <Text
+                style={{
+                  color: hub.accentText,
+                  fontSize: 14,
+                  fontWeight: "700",
+                }}
+              >
                 Already replied. This conversation is in Sent.
               </Text>
             </View>
@@ -429,13 +437,13 @@ export default function OwnerChatScreen({ navigation }) {
 
   const list = tab === "inbox" ? inbox : sent;
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: hub.pageBg }]}>
       <View
         style={[
           styles.header,
           {
-            backgroundColor: colors.surface,
-            borderBottomColor: cardBorder,
+            backgroundColor: hub.pageBg,
+            borderBottomColor: hub.borderColor,
           },
         ]}
       >
@@ -445,27 +453,33 @@ export default function OwnerChatScreen({ navigation }) {
             style={[
               styles.backBtn,
               {
-                backgroundColor: colors.surfaceAlt,
-                borderColor: cardBorder,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
               },
             ]}
           >
             <AppIcon
               name="arrow-left"
               size={15}
-              color={colors.text}
+              color={hub.textPrimary}
               style={{ marginRight: 6 }}
             />
-            <Text style={[styles.backText, { color: colors.text }]}>
+            <Text style={[styles.backText, { color: hub.textPrimary }]}>
               Dashboard
             </Text>
           </TouchableOpacity>
         </View>
 
-        <Text style={[styles.headerTitle, { color: colors.text }]}>
+        <View style={styles.kickerRow}>
+          <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+          <Text style={[styles.kicker, { color: hub.accentText }]}>
+            OWNER CONSOLE
+          </Text>
+        </View>
+        <Text style={[styles.headerTitle, { color: hub.textPrimary }]}>
           Chat Management
         </Text>
-        <Text style={[styles.headerSub, { color: colors.textSecondary }]}>
+        <Text style={[styles.headerSub, { color: hub.textSecondary }]}>
           Inbox = need reply · Sent = already replied
         </Text>
       </View>
@@ -474,8 +488,8 @@ export default function OwnerChatScreen({ navigation }) {
         style={[
           styles.tabRow,
           {
-            backgroundColor: colors.surface,
-            borderBottomColor: cardBorder,
+            backgroundColor: hub.cardBg,
+            borderBottomColor: hub.borderColor,
           },
         ]}
       >
@@ -483,9 +497,8 @@ export default function OwnerChatScreen({ navigation }) {
           style={[
             styles.tab,
             {
-              backgroundColor:
-                tab === "inbox" ? colors.primary : colors.surfaceAlt,
-              borderColor: tab === "inbox" ? colors.primary : cardBorder,
+              backgroundColor: tab === "inbox" ? hub.ctaBg : hub.surfaceTint,
+              borderColor: tab === "inbox" ? hub.ctaBg : hub.borderColor,
             },
           ]}
           onPress={() => setTab("inbox")}
@@ -493,7 +506,7 @@ export default function OwnerChatScreen({ navigation }) {
           <Text
             style={[
               styles.tabText,
-              { color: tab === "inbox" ? activeBtnText : colors.text },
+              { color: tab === "inbox" ? hub.ctaText : hub.textPrimary },
             ]}
           >
             Inbox ({inbox.length})
@@ -504,9 +517,8 @@ export default function OwnerChatScreen({ navigation }) {
           style={[
             styles.tab,
             {
-              backgroundColor:
-                tab === "sent" ? colors.primary : colors.surfaceAlt,
-              borderColor: tab === "sent" ? colors.primary : cardBorder,
+              backgroundColor: tab === "sent" ? hub.ctaBg : hub.surfaceTint,
+              borderColor: tab === "sent" ? hub.ctaBg : hub.borderColor,
             },
           ]}
           onPress={() => setTab("sent")}
@@ -514,7 +526,7 @@ export default function OwnerChatScreen({ navigation }) {
           <Text
             style={[
               styles.tabText,
-              { color: tab === "sent" ? activeBtnText : colors.text },
+              { color: tab === "sent" ? hub.ctaText : hub.textPrimary },
             ]}
           >
             Sent ({sent.length})
@@ -528,8 +540,8 @@ export default function OwnerChatScreen({ navigation }) {
             style={[
               styles.emptyCard,
               {
-                backgroundColor: colors.surface,
-                borderColor: cardBorder,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
               },
             ]}
           >
@@ -537,19 +549,19 @@ export default function OwnerChatScreen({ navigation }) {
               style={[
                 styles.emptyIconBox,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.accentSoft,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <AppIcon name="chat" size={28} color={colors.primary} />
+              <AppIcon name="chat" size={28} color={hub.accentText} />
             </View>
-            <Text style={[styles.emptyTitle, { color: colors.text }]}>
+            <Text style={[styles.emptyTitle, { color: hub.textPrimary }]}>
               {tab === "inbox"
                 ? "No Questions Waiting"
                 : "No Replied Chats Yet"}
             </Text>
-            <Text style={[styles.muted, { color: colors.textSecondary }]}>
+            <Text style={[styles.muted, { color: hub.textSecondary }]}>
               {tab === "inbox"
                 ? "New customer questions will appear here. Auto-answered questions will not come here."
                 : "When you reply from Inbox, that chat will move here."}
@@ -565,8 +577,8 @@ export default function OwnerChatScreen({ navigation }) {
               style={[
                 styles.inboxRow,
                 {
-                  backgroundColor: colors.surface,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.cardBg,
+                  borderColor: hub.borderColor,
                 },
               ]}
               onPress={() =>
@@ -577,20 +589,20 @@ export default function OwnerChatScreen({ navigation }) {
                 style={[
                   styles.avatar,
                   {
-                    backgroundColor: colors.surfaceAlt,
-                    borderColor: cardBorder,
+                    backgroundColor: hub.accentSoft,
+                    borderColor: hub.borderColor,
                   },
                 ]}
               >
-                <AppIcon name="user" size={20} color={colors.primary} />
+                <AppIcon name="user" size={20} color={hub.accentText} />
               </View>
 
               <View style={{ flex: 1 }}>
                 <View style={styles.rowHeader}>
-                  <Text style={[styles.customerName, { color: colors.text }]}>
+                  <Text style={[styles.customerName, { color: hub.textPrimary }]}>
                     {item.name}
                   </Text>
-                  <Text style={{ fontSize: 12, color: colors.textMuted }}>
+                  <Text style={{ fontSize: 12, color: hub.textSecondary }}>
                     {item.lastTime
                       ? new Date(item.lastTime).toLocaleDateString("en-IN", {
                           day: "numeric",
@@ -602,8 +614,8 @@ export default function OwnerChatScreen({ navigation }) {
                 <Text
                   style={{
                     fontSize: 13,
-                    color: colors.primary,
-                    fontWeight: "600",
+                    color: hub.accentText,
+                    fontWeight: "700",
                     marginTop: 2,
                   }}
                 >
@@ -613,7 +625,7 @@ export default function OwnerChatScreen({ navigation }) {
                   numberOfLines={1}
                   style={{
                     fontSize: 14,
-                    color: colors.textSecondary,
+                    color: hub.textSecondary,
                     marginTop: 4,
                   }}
                 >
@@ -624,7 +636,7 @@ export default function OwnerChatScreen({ navigation }) {
                     numberOfLines={1}
                     style={{
                       fontSize: 13,
-                      color: colors.badgeText,
+                      color: hub.accentText,
                       fontWeight: "600",
                       marginTop: 3,
                     }}
@@ -638,14 +650,14 @@ export default function OwnerChatScreen({ navigation }) {
                 <View
                   style={[
                     styles.unreadDot,
-                    { backgroundColor: colors.danger },
+                    { backgroundColor: hub.accent },
                   ]}
                 >
                   <Text
                     style={{
                       color: "#FFFFFF",
                       fontSize: 12,
-                      fontWeight: "700",
+                      fontWeight: "800",
                     }}
                   >
                     {item.pendingCount || 1}
@@ -666,7 +678,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingTop: 14,
     paddingBottom: 14,
-    borderBottomWidth: 1.5,
+    borderBottomWidth: 1,
   },
   headerTopRow: {
     flexDirection: "row",
@@ -679,26 +691,42 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 20,
-    borderWidth: 1.2,
+    borderRadius: HUB_THEME.radii.pill,
+    borderWidth: 1,
   },
   backText: { fontSize: 14, fontWeight: "600" },
-  headerTitle: { fontSize: 22, fontWeight: "700" },
+  kickerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 4,
+  },
+  roseBar: {
+    width: 4,
+    height: 14,
+    borderRadius: 2,
+  },
+  kicker: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+  headerTitle: { fontSize: 22, fontWeight: "800" },
   headerSub: { fontSize: 13, marginTop: 4 },
   tabRow: {
     flexDirection: "row",
     gap: 10,
     padding: 12,
-    borderBottomWidth: 1.5,
+    borderBottomWidth: 1,
   },
   tab: {
     flex: 1,
-    paddingVertical: 11,
-    borderRadius: 10,
-    borderWidth: 1.2,
+    paddingVertical: 10,
+    borderRadius: HUB_THEME.radii.pill,
+    borderWidth: 1,
     alignItems: "center",
   },
-  tabText: { fontWeight: "700", fontSize: 15 },
+  tabText: { fontWeight: "700", fontSize: 14 },
   center: {
     flex: 1,
     justifyContent: "center",
@@ -708,15 +736,15 @@ const styles = StyleSheet.create({
   emptyCard: {
     width: "100%",
     maxWidth: 420,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     padding: 28,
     alignItems: "center",
   },
   emptyIconBox: {
     width: 58,
     height: 58,
-    borderRadius: 16,
+    borderRadius: 29,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
@@ -727,7 +755,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     lineHeight: 21,
   },
-  emptyTitle: { marginTop: 14, fontSize: 19, fontWeight: "700" },
+  emptyTitle: { marginTop: 14, fontSize: 19, fontWeight: "800" },
   listScroll: {
     paddingTop: 12,
     paddingBottom: 30,
@@ -740,15 +768,15 @@ const styles = StyleSheet.create({
     marginHorizontal: 14,
     marginBottom: 10,
     padding: 14,
-    borderRadius: 14,
+    borderRadius: HUB_THEME.radii.card,
     alignItems: "center",
     gap: 12,
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
   avatar: {
     width: 48,
     height: 48,
-    borderRadius: 14,
+    borderRadius: 24,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
@@ -778,7 +806,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", marginVertical: 6 },
   rowRight: { justifyContent: "flex-end" },
   rowLeft: { justifyContent: "flex-start" },
-  bubble: { maxWidth: "82%", borderRadius: 16, padding: 14 },
+  bubble: { maxWidth: "82%", borderRadius: HUB_THEME.radii.card, padding: 14 },
   who: { fontSize: 12, fontWeight: "700", marginBottom: 4 },
   whoOwner: { fontSize: 12, fontWeight: "700", marginBottom: 4 },
   quoteBox: {
@@ -792,7 +820,7 @@ const styles = StyleSheet.create({
   time: { fontSize: 11, marginTop: 6, alignSelf: "flex-end" },
   inputRow: {
     padding: 12,
-    borderTopWidth: 1.5,
+    borderTopWidth: 1,
   },
   inputInner: {
     flexDirection: "row",
@@ -805,8 +833,8 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderRadius: 12,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.input,
+    borderWidth: 1,
     fontSize: 16,
     outlineStyle: "none",
   },
@@ -814,13 +842,13 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     paddingHorizontal: 22,
     paddingVertical: 13,
-    borderRadius: 12,
-    borderWidth: 1.2,
+    borderRadius: HUB_THEME.radii.input,
+    borderWidth: 1,
   },
   sendText: { fontSize: 16, fontWeight: "700" },
   sentNote: {
     padding: 14,
     alignItems: "center",
-    borderTopWidth: 1.5,
+    borderTopWidth: 1,
   },
 });

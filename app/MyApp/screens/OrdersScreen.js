@@ -12,11 +12,11 @@ import { fetchOrders, updateOrderStatus } from "../src/api/ordersApi";
 import { getImageUrl } from "../constants/api";
 import AppIcon from "../src/components/AppIcon";
 import { useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 export default function OrdersScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
-  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+  const hub = getHubTokens(colors, isDark);
 
   const [orders, setOrders] = useState([]);
   const [confirmOrder, setConfirmOrder] = useState(null);
@@ -67,18 +67,20 @@ export default function OrdersScreen({ navigation }) {
       style={[
         styles.card,
         {
-          backgroundColor: colors.surface,
-          borderColor: cardBorder,
+          backgroundColor: hub.cardBg,
+          borderColor: hub.borderColor,
+          borderLeftColor: hub.accent,
         },
       ]}
     >
       <View style={styles.cardHeader}>
-        <Text style={[styles.orderId, { color: colors.text }]}>ORD{o.id}</Text>
+        <Text style={[styles.orderId, { color: hub.textPrimary }]}>ORD{o.id}</Text>
         <View
           style={[
             styles.statusPill,
             {
-              backgroundColor: isPast ? colors.badgeBg : colors.warningSoft,
+              backgroundColor: isPast ? hub.accentSoft : hub.surfaceTint,
+              borderColor: hub.borderColor,
             },
           ]}
         >
@@ -86,7 +88,7 @@ export default function OrdersScreen({ navigation }) {
             style={{
               fontSize: 12,
               fontWeight: "700",
-              color: isPast ? colors.badgeText : colors.warning,
+              color: isPast ? hub.accentText : hub.textSecondary,
             }}
           >
             {isPast ? "Delivered" : "On the Way"}
@@ -94,7 +96,7 @@ export default function OrdersScreen({ navigation }) {
         </View>
       </View>
 
-      <Text style={[styles.dateText, { color: colors.textSecondary }]}>
+      <Text style={[styles.dateText, { color: hub.textSecondary }]}>
         Placed on: {fmt(o.placedAt || o.createdAt)} ·{" "}
         {isPast
           ? `Delivered: ${fmt(o.deliveryDate)}`
@@ -104,32 +106,32 @@ export default function OrdersScreen({ navigation }) {
       {/* DELIVERY PROGRESS BAR */}
       <View style={styles.progressRow}>
         <View style={styles.step}>
-          <View style={[styles.dot, { backgroundColor: colors.primary }]} />
-          <Text style={[styles.stepText, { color: colors.textSecondary }]}>
+          <View style={[styles.dot, { backgroundColor: hub.accent }]} />
+          <Text style={[styles.stepText, { color: hub.textSecondary }]}>
             Placed
           </Text>
         </View>
-        <View style={[styles.line, { backgroundColor: colors.primary }]} />
+        <View style={[styles.line, { backgroundColor: hub.accent }]} />
         <View style={styles.step}>
-          <View style={[styles.dot, { backgroundColor: colors.primary }]} />
-          <Text style={[styles.stepText, { color: colors.textSecondary }]}>
+          <View style={[styles.dot, { backgroundColor: hub.accent }]} />
+          <Text style={[styles.stepText, { color: hub.textSecondary }]}>
             On the Way
           </Text>
         </View>
         <View
           style={[
             styles.line,
-            { backgroundColor: isPast ? colors.primary : colors.border },
+            { backgroundColor: isPast ? hub.accent : hub.borderColor },
           ]}
         />
         <View style={styles.step}>
           <View
             style={[
               styles.dot,
-              { backgroundColor: isPast ? colors.primary : colors.border },
+              { backgroundColor: isPast ? hub.accent : hub.borderColor },
             ]}
           />
-          <Text style={[styles.stepText, { color: colors.textSecondary }]}>
+          <Text style={[styles.stepText, { color: hub.textSecondary }]}>
             Delivered
           </Text>
         </View>
@@ -151,8 +153,8 @@ export default function OrdersScreen({ navigation }) {
             style={[
               styles.productRow,
               {
-                backgroundColor: colors.surfaceAlt,
-                borderColor: cardBorder,
+                backgroundColor: hub.surfaceTint,
+                borderColor: hub.borderColor,
               },
             ]}
             onPress={() => {
@@ -167,8 +169,8 @@ export default function OrdersScreen({ navigation }) {
               style={[
                 styles.thumb,
                 {
-                  backgroundColor: colors.surface,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.cardBg,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
@@ -182,28 +184,28 @@ export default function OrdersScreen({ navigation }) {
                 <AppIcon
                   name="smartphone"
                   size={22}
-                  color={colors.textMuted}
+                  color={hub.textSecondary}
                 />
               )}
             </View>
             <View style={{ flex: 1 }}>
               <Text
                 numberOfLines={1}
-                style={[styles.prodTitle, { color: colors.text }]}
+                style={[styles.prodTitle, { color: hub.textPrimary }]}
               >
                 {i.name}
               </Text>
-              <Text style={[styles.prodMeta, { color: colors.textSecondary }]}>
+              <Text style={[styles.prodMeta, { color: hub.textSecondary }]}>
                 {i.quantity} × ₹{i.price} = ₹{i.quantity * i.price}
               </Text>
-              <Text style={[styles.viewText, { color: colors.primary }]}>
+              <Text style={[styles.viewText, { color: hub.accentText }]}>
                 Tap to view product
               </Text>
             </View>
             <AppIcon
               name="chevron-right"
               size={22}
-              color={colors.textMuted}
+              color={hub.accentText}
             />
           </TouchableOpacity>
         );
@@ -213,28 +215,28 @@ export default function OrdersScreen({ navigation }) {
       <View
         style={[
           styles.totalRow,
-          { borderTopColor: colors.border },
+          { borderTopColor: hub.borderColor },
         ]}
       >
-        <Text style={[styles.totalQty, { color: colors.textSecondary }]}>
+        <Text style={[styles.totalQty, { color: hub.textSecondary }]}>
           Total Qty: {o.totalQuantity}
         </Text>
-        <Text style={[styles.totalPrice, { color: colors.primary }]}>
+        <Text style={[styles.totalPrice, { color: hub.textPrimary }]}>
           ₹{o.total || o.totalAmount}
         </Text>
       </View>
 
       {!isPast && (
         <>
-          <Text style={[styles.confirmHint, { color: colors.textSecondary }]}>
+          <Text style={[styles.confirmHint, { color: hub.textSecondary }]}>
             Tap below only after you have received your items
           </Text>
           <TouchableOpacity
             activeOpacity={0.85}
-            style={[styles.confirmBtn, { backgroundColor: colors.primary }]}
+            style={[styles.confirmBtn, { backgroundColor: hub.ctaBg }]}
             onPress={() => setConfirmOrder(o)}
           >
-            <Text style={[styles.confirmBtnText, { color: activeBtnText }]}>
+            <Text style={[styles.confirmBtnText, { color: hub.ctaText }]}>
               Confirm Delivery
             </Text>
           </TouchableOpacity>
@@ -245,13 +247,13 @@ export default function OrdersScreen({ navigation }) {
 
   if (orders.length === 0) {
     return (
-      <View style={[styles.emptyCenter, { backgroundColor: colors.background }]}>
+      <View style={[styles.emptyCenter, { backgroundColor: hub.pageBg }]}>
         <View
           style={[
             styles.emptyCard,
             {
-              backgroundColor: colors.surface,
-              borderColor: cardBorder,
+              backgroundColor: hub.cardBg,
+              borderColor: hub.borderColor,
             },
           ]}
         >
@@ -259,22 +261,22 @@ export default function OrdersScreen({ navigation }) {
             style={[
               styles.emptyIconBox,
               {
-                backgroundColor: colors.surfaceAlt,
-                borderColor: cardBorder,
+                backgroundColor: hub.accentSoft,
+                borderColor: hub.borderColor,
               },
             ]}
           >
-            <AppIcon name="box" size={30} color={colors.primary} />
+            <AppIcon name="box" size={30} color={hub.accentText} />
           </View>
-          <Text style={[styles.emptyTitle, { color: colors.text }]}>
+          <Text style={[styles.emptyTitle, { color: hub.textPrimary }]}>
             No Orders Yet
           </Text>
           {loadError ? (
-            <Text style={{ color: colors.danger, marginTop: 8, fontSize: 14 }}>
+            <Text style={{ color: hub.dangerText, marginTop: 8, fontSize: 14 }}>
               {loadError}
             </Text>
           ) : (
-            <Text style={[styles.emptySub, { color: colors.textSecondary }]}>
+            <Text style={[styles.emptySub, { color: hub.textSecondary }]}>
               Your orders will appear here
             </Text>
           )}
@@ -284,24 +286,30 @@ export default function OrdersScreen({ navigation }) {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: hub.pageBg }]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={[styles.section, { color: colors.text }]}>
-          Current Orders ({current.length})
-        </Text>
+        <View style={styles.sectionHeaderRow}>
+          <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+          <Text style={[styles.section, { color: hub.textPrimary }]}>
+            Current Orders ({current.length})
+          </Text>
+        </View>
         {current.length === 0 ? (
-          <Text style={[styles.empty, { color: colors.textSecondary }]}>
+          <Text style={[styles.empty, { color: hub.textSecondary }]}>
             No current orders
           </Text>
         ) : (
           current.map((o) => renderOrder(o, false))
         )}
 
-        <Text style={[styles.section, { color: colors.text, marginTop: 10 }]}>
-          Previous Orders ({past.length})
-        </Text>
+        <View style={[styles.sectionHeaderRow, { marginTop: 10 }]}>
+          <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+          <Text style={[styles.section, { color: hub.textPrimary }]}>
+            Previous Orders ({past.length})
+          </Text>
+        </View>
         {past.length === 0 ? (
-          <Text style={[styles.empty, { color: colors.textSecondary }]}>
+          <Text style={[styles.empty, { color: hub.textSecondary }]}>
             No previous orders
           </Text>
         ) : (
@@ -316,8 +324,8 @@ export default function OrdersScreen({ navigation }) {
             style={[
               styles.modalCard,
               {
-                backgroundColor: colors.surface,
-                borderColor: cardBorder,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
               },
             ]}
           >
@@ -325,29 +333,29 @@ export default function OrdersScreen({ navigation }) {
               style={[
                 styles.modalIconBox,
                 {
-                  backgroundColor: colors.primarySoft,
-                  borderColor: colors.primary,
+                  backgroundColor: hub.accentSoft,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <AppIcon name="box" size={28} color={colors.primary} />
+              <AppIcon name="box" size={28} color={hub.accentText} />
             </View>
-            <Text style={[styles.modalTitle, { color: colors.text }]}>
+            <Text style={[styles.modalTitle, { color: hub.textPrimary }]}>
               Confirm Delivery
             </Text>
-            <Text style={[styles.modalText, { color: colors.textSecondary }]}>
+            <Text style={[styles.modalText, { color: hub.textSecondary }]}>
               Have you received order ORD{confirmOrder.id}?
             </Text>
             <TouchableOpacity
               activeOpacity={0.85}
               style={[
                 styles.confirmModalBtn,
-                { backgroundColor: colors.primary },
+                { backgroundColor: hub.ctaBg },
               ]}
               onPress={confirmDelivery}
             >
               <Text
-                style={[styles.confirmModalBtnText, { color: activeBtnText }]}
+                style={[styles.confirmModalBtnText, { color: hub.ctaText }]}
               >
                 Yes, I Received It
               </Text>
@@ -357,13 +365,13 @@ export default function OrdersScreen({ navigation }) {
               style={[
                 styles.cancelBtn,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.surfaceTint,
+                  borderColor: hub.borderColor,
                 },
               ]}
               onPress={() => setConfirmOrder(null)}
             >
-              <Text style={[styles.cancelBtnText, { color: colors.text }]}>
+              <Text style={[styles.cancelBtnText, { color: hub.textPrimary }]}>
                 Not Yet
               </Text>
             </TouchableOpacity>
@@ -390,37 +398,56 @@ const styles = StyleSheet.create({
   emptyCard: {
     width: "100%",
     maxWidth: 400,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     padding: 28,
     alignItems: "center",
   },
   emptyIconBox: {
     width: 60,
     height: 60,
-    borderRadius: 16,
+    borderRadius: 30,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
   },
-  emptyTitle: { fontWeight: "700", fontSize: 20, marginTop: 14 },
+  emptyTitle: { fontWeight: "800", fontSize: 20, marginTop: 14 },
   emptySub: { fontSize: 15, marginTop: 6 },
-  section: { fontSize: 18, fontWeight: "700", padding: 16, paddingBottom: 6 },
+  sectionHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 6,
+  },
+  roseBar: {
+    width: 4,
+    height: 15,
+    borderRadius: 2,
+  },
+  section: { fontSize: 18, fontWeight: "800" },
   empty: { paddingHorizontal: 16, fontSize: 15, marginBottom: 8 },
   card: {
     marginHorizontal: 14,
     marginBottom: 12,
     padding: 16,
-    borderRadius: 14,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
+    borderLeftWidth: 4,
   },
   cardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
-  orderId: { fontWeight: "700", fontSize: 16 },
-  statusPill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 },
+  orderId: { fontWeight: "800", fontSize: 16 },
+  statusPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: HUB_THEME.radii.pill,
+    borderWidth: 1,
+  },
   dateText: { fontSize: 13, marginTop: 6 },
   progressRow: {
     flexDirection: "row",
@@ -438,13 +465,13 @@ const styles = StyleSheet.create({
     marginTop: 10,
     alignItems: "center",
     padding: 10,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     borderWidth: 1,
   },
   thumb: {
     width: 54,
     height: 54,
-    borderRadius: 8,
+    borderRadius: HUB_THEME.radii.input,
     justifyContent: "center",
     alignItems: "center",
     overflow: "hidden",
@@ -452,7 +479,7 @@ const styles = StyleSheet.create({
   },
   prodTitle: { fontSize: 15, fontWeight: "700" },
   prodMeta: { fontSize: 13, marginTop: 2 },
-  viewText: { fontSize: 12, fontWeight: "600", marginTop: 4 },
+  viewText: { fontSize: 12, fontWeight: "700", marginTop: 4 },
   totalRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -462,12 +489,12 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   totalQty: { fontSize: 15, fontWeight: "600" },
-  totalPrice: { fontWeight: "700", fontSize: 18 },
+  totalPrice: { fontWeight: "800", fontSize: 18 },
   confirmHint: { fontSize: 13, marginTop: 12, textAlign: "center" },
   confirmBtn: {
     marginTop: 8,
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
   },
   confirmBtnText: { fontWeight: "700", fontSize: 16 },
@@ -477,14 +504,14 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(0,0,0,0.65)",
+    backgroundColor: "rgba(36, 34, 36, 0.65)",
     justifyContent: "center",
     alignItems: "center",
     zIndex: 1000,
   },
   modalCard: {
-    borderRadius: 18,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card + 4,
+    borderWidth: 1,
     padding: 26,
     alignItems: "center",
     width: "88%",
@@ -493,12 +520,12 @@ const styles = StyleSheet.create({
   modalIconBox: {
     width: 60,
     height: 60,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: 30,
+    borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
   },
-  modalTitle: { fontSize: 20, fontWeight: "700", marginTop: 14 },
+  modalTitle: { fontSize: 20, fontWeight: "800", marginTop: 14 },
   modalText: {
     textAlign: "center",
     marginTop: 8,
@@ -507,7 +534,7 @@ const styles = StyleSheet.create({
   },
   confirmModalBtn: {
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
     marginTop: 20,
     width: "100%",
@@ -515,11 +542,11 @@ const styles = StyleSheet.create({
   confirmModalBtnText: { fontWeight: "700", fontSize: 16 },
   cancelBtn: {
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
     marginTop: 10,
     width: "100%",
-    borderWidth: 1.2,
+    borderWidth: 1,
   },
   cancelBtnText: { fontWeight: "700", fontSize: 15 },
 });

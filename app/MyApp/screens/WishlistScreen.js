@@ -11,10 +11,11 @@ import { useShop } from "../src/context/ShopContext";
 import { getImageUrl } from "../constants/api";
 import AppIcon from "../src/components/AppIcon";
 import { useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 export default function WishlistScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
+  const hub = getHubTokens(colors, isDark);
 
   const { wishlist, loadWishlist, removeFromWishlist } = useShop();
 
@@ -26,15 +27,13 @@ export default function WishlistScreen({ navigation }) {
 
   if (wishlist.length === 0) {
     return (
-      <View
-        style={[styles.centerContainer, { backgroundColor: colors.background }]}
-      >
+      <View style={[styles.centerContainer, { backgroundColor: hub.pageBg }]}>
         <View
           style={[
             styles.emptyCard,
             {
-              backgroundColor: colors.surface,
-              borderColor: cardBorder,
+              backgroundColor: hub.cardBg,
+              borderColor: hub.borderColor,
             },
           ]}
         >
@@ -42,17 +41,17 @@ export default function WishlistScreen({ navigation }) {
             style={[
               styles.emptyIconBox,
               {
-                backgroundColor: colors.surfaceAlt,
-                borderColor: cardBorder,
+                backgroundColor: hub.accentSoft,
+                borderColor: hub.borderColor,
               },
             ]}
           >
-            <AppIcon name="heart" size={30} color={colors.primary} />
+            <AppIcon name="heart" size={30} color={hub.accent} />
           </View>
-          <Text style={[styles.emptyTitle, { color: colors.text }]}>
+          <Text style={[styles.emptyTitle, { color: hub.textPrimary }]}>
             Your Wishlist is Empty
           </Text>
-          <Text style={[styles.emptySub, { color: colors.textSecondary }]}>
+          <Text style={[styles.emptySub, { color: hub.textSecondary }]}>
             Tap the heart on any product to save it here
           </Text>
         </View>
@@ -62,12 +61,15 @@ export default function WishlistScreen({ navigation }) {
 
   return (
     <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
+      style={[styles.container, { backgroundColor: hub.pageBg }]}
       contentContainerStyle={styles.scrollContent}
     >
-      <Text style={[styles.header, { color: colors.textSecondary }]}>
-        {wishlist.length} item(s) saved
-      </Text>
+      <View style={styles.headerRow}>
+        <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+        <Text style={[styles.header, { color: hub.accentText }]}>
+          {wishlist.length} item(s) saved
+        </Text>
+      </View>
 
       {wishlist.map((item) => {
         const pid = item.productId || item.id;
@@ -79,8 +81,8 @@ export default function WishlistScreen({ navigation }) {
             style={[
               styles.itemCard,
               {
-                backgroundColor: colors.surface,
-                borderColor: cardBorder,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
               },
             ]}
             onPress={() =>
@@ -94,8 +96,8 @@ export default function WishlistScreen({ navigation }) {
               style={[
                 styles.imageBox,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.surfaceTint,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
@@ -110,7 +112,7 @@ export default function WishlistScreen({ navigation }) {
                   <AppIcon
                     name="smartphone"
                     size={26}
-                    color={colors.textMuted}
+                    color={hub.textSecondary}
                   />
                 </View>
               )}
@@ -118,25 +120,25 @@ export default function WishlistScreen({ navigation }) {
 
             <View style={styles.itemInfo}>
               <Text
-                style={[styles.itemName, { color: colors.text }]}
+                style={[styles.itemName, { color: hub.textPrimary }]}
                 numberOfLines={2}
               >
                 {item.name}
               </Text>
-              <Text style={[styles.itemPrice, { color: colors.primary }]}>
-                MRP: ₹{item.mrp ?? item.price}
+              <Text style={[styles.itemPrice, { color: hub.textPrimary }]}>
+                ₹{item.mrp ?? item.price}
               </Text>
               <TouchableOpacity
                 style={[
                   styles.removeBtn,
                   {
-                    backgroundColor: colors.dangerSoft,
-                    borderColor: colors.danger,
+                    backgroundColor: hub.dangerBg,
+                    borderColor: hub.dangerText,
                   },
                 ]}
                 onPress={() => removeFromWishlist(pid)}
               >
-                <Text style={[styles.removeText, { color: colors.danger }]}>
+                <Text style={[styles.removeText, { color: hub.dangerText }]}>
                   Remove
                 </Text>
               </TouchableOpacity>
@@ -145,7 +147,7 @@ export default function WishlistScreen({ navigation }) {
             <AppIcon
               name="chevron-right"
               size={20}
-              color={colors.textMuted}
+              color={hub.accentText}
             />
           </TouchableOpacity>
         );
@@ -172,22 +174,22 @@ const styles = StyleSheet.create({
   emptyCard: {
     width: "100%",
     maxWidth: 400,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     padding: 28,
     alignItems: "center",
   },
   emptyIconBox: {
     width: 60,
     height: 60,
-    borderRadius: 16,
+    borderRadius: 30,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
   },
   emptyTitle: {
     fontSize: 20,
-    fontWeight: "700",
+    fontWeight: "800",
     marginTop: 14,
   },
   emptySub: {
@@ -196,25 +198,39 @@ const styles = StyleSheet.create({
     textAlign: "center",
     lineHeight: 22,
   },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 10,
+  },
+  roseBar: {
+    width: 4,
+    height: 14,
+    borderRadius: 2,
+  },
   header: {
-    fontSize: 15,
-    fontWeight: "700",
-    padding: 16,
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 0.8,
+    textTransform: "uppercase",
   },
   itemCard: {
     flexDirection: "row",
     marginHorizontal: 14,
     marginBottom: 12,
-    borderRadius: 14,
+    borderRadius: HUB_THEME.radii.card,
     padding: 14,
     gap: 14,
     alignItems: "center",
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
   imageBox: {
     width: 74,
     height: 74,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     borderWidth: 1,
     overflow: "hidden",
   },
@@ -229,7 +245,7 @@ const styles = StyleSheet.create({
   itemName: { fontSize: 16, fontWeight: "700", lineHeight: 22 },
   itemPrice: {
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "800",
     marginTop: 4,
   },
   removeBtn: {
@@ -237,7 +253,7 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: HUB_THEME.radii.input,
     borderWidth: 1,
   },
   removeText: { fontSize: 12, fontWeight: "700" },

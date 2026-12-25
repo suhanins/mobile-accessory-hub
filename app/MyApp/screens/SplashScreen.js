@@ -3,12 +3,12 @@ import React, { useEffect, useState } from "react";
 import { ActivityIndicator, SafeAreaView, StyleSheet, Text, View } from "react-native";
 import AppIcon from "../src/components/AppIcon";
 import { useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 export default function SplashScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
+  const hub = getHubTokens(colors, isDark);
   const [error, setError] = useState("");
-
-  const cardBorder = isDark ? "#0284C7" : colors.border;
 
   useEffect(() => {
     const check = async () => {
@@ -36,46 +36,52 @@ export default function SplashScreen({ navigation }) {
   }, []);
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: hub.pageBg }]}>
       <View
         style={[
           styles.brandCard,
           {
-            backgroundColor: colors.surface,
-            borderColor: cardBorder,
-            shadowColor: colors.shadow,
+            backgroundColor: hub.cardBg,
+            borderColor: hub.borderColor,
           },
         ]}
       >
         <View
           style={[
             styles.logoBadge,
-            { backgroundColor: colors.primary },
+            { backgroundColor: hub.ctaBg },
           ]}
         >
           <AppIcon
             name="smartphone"
             size={30}
-            color={isDark ? "#0B1120" : "#FFFFFF"}
+            color={hub.ctaText}
           />
         </View>
 
-        <Text style={[styles.logo, { color: colors.text }]}>
+        <View style={styles.kickerRow}>
+          <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+          <Text style={[styles.kicker, { color: hub.accentText }]}>
+            WHOLESALE EDIT
+          </Text>
+        </View>
+
+        <Text style={[styles.logo, { color: hub.textPrimary }]}>
           Mobile Accessory Hub
         </Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+        <Text style={[styles.subtitle, { color: hub.textSecondary }]}>
           Wholesale Accessories Store
         </Text>
 
         <View style={styles.loaderRow}>
-          <ActivityIndicator size="small" color={colors.primary} />
-          <Text style={[styles.loading, { color: colors.textMuted }]}>
+          <ActivityIndicator size="small" color={hub.accent} />
+          <Text style={[styles.loading, { color: hub.textSecondary }]}>
             Loading...
           </Text>
         </View>
 
         {error ? (
-          <Text style={[styles.error, { color: colors.danger }]}>{error}</Text>
+          <Text style={[styles.error, { color: hub.dangerText }]}>{error}</Text>
         ) : null}
       </View>
     </SafeAreaView>
@@ -92,15 +98,15 @@ const styles = StyleSheet.create({
   brandCard: {
     width: "100%",
     maxWidth: 380,
-    borderRadius: 20,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card + 6,
+    borderWidth: 1,
     paddingVertical: 38,
     paddingHorizontal: 28,
     alignItems: "center",
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 4,
+    shadowOpacity: 0.05,
+    shadowRadius: 14,
+    elevation: 3,
   },
   logoBadge: {
     width: 64,
@@ -108,11 +114,27 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 20,
+    marginBottom: 16,
+  },
+  kickerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 6,
+  },
+  roseBar: {
+    width: 4,
+    height: 12,
+    borderRadius: 2,
+  },
+  kicker: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
   },
   logo: {
     fontSize: 24,
-    fontWeight: "700",
+    fontWeight: "800",
     textAlign: "center",
     letterSpacing: -0.4,
   },
@@ -129,7 +151,7 @@ const styles = StyleSheet.create({
   },
   loading: {
     fontSize: 14,
-    fontWeight: "500",
+    fontWeight: "600",
   },
   error: {
     marginTop: 14,

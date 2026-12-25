@@ -13,10 +13,11 @@ import { productService } from "../services/productService";
 import { getImageUrl } from "../constants/api";
 import AppIcon from "../src/components/AppIcon";
 import { useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 export default function SearchScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
+  const hub = getHubTokens(colors, isDark);
 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
@@ -43,13 +44,13 @@ export default function SearchScreen({ navigation }) {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: hub.pageBg }]}>
       <View
         style={[
           styles.searchBox,
           {
-            backgroundColor: colors.surface,
-            borderBottomColor: cardBorder,
+            backgroundColor: hub.pageBg,
+            borderBottomColor: hub.borderColor,
           },
         ]}
       >
@@ -57,22 +58,22 @@ export default function SearchScreen({ navigation }) {
           style={[
             styles.inputWrap,
             {
-              backgroundColor: colors.inputBg,
-              borderColor: cardBorder,
+              backgroundColor: hub.inputBg,
+              borderColor: hub.borderColor,
             },
           ]}
         >
           <AppIcon
             name="search"
             size={18}
-            color={colors.textMuted}
+            color={hub.accentText}
             style={{ marginRight: 10 }}
           />
           <TextInput
-            style={[styles.input, { color: colors.text }]}
+            style={[styles.input, { color: hub.textPrimary }]}
             autoFocus
             placeholder="Search product, brand, category, or phone model..."
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={hub.textSecondary}
             value={query}
             onChangeText={handleSearch}
           />
@@ -81,7 +82,13 @@ export default function SearchScreen({ navigation }) {
               onPress={() => handleSearch("")}
               style={styles.clearBtn}
             >
-              <Text style={{ fontWeight: "700", color: colors.textSecondary, fontSize: 15 }}>
+              <Text
+                style={{
+                  fontWeight: "700",
+                  color: hub.textSecondary,
+                  fontSize: 15,
+                }}
+              >
                 ✕
               </Text>
             </TouchableOpacity>
@@ -91,7 +98,7 @@ export default function SearchScreen({ navigation }) {
 
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={hub.ctaBg} />
         </View>
       ) : !searched ? (
         <View style={styles.center}>
@@ -99,8 +106,8 @@ export default function SearchScreen({ navigation }) {
             style={[
               styles.hintCard,
               {
-                backgroundColor: colors.surface,
-                borderColor: cardBorder,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
               },
             ]}
           >
@@ -108,17 +115,17 @@ export default function SearchScreen({ navigation }) {
               style={[
                 styles.iconBadge,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.accentSoft,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <AppIcon name="search" size={28} color={colors.primary} />
+              <AppIcon name="search" size={28} color={hub.accentText} />
             </View>
-            <Text style={[styles.hintTitle, { color: colors.text }]}>
+            <Text style={[styles.hintTitle, { color: hub.textPrimary }]}>
               Search Catalog
             </Text>
-            <Text style={[styles.hint, { color: colors.textSecondary }]}>
+            <Text style={[styles.hint, { color: hub.textSecondary }]}>
               Type a product name, category, or phone model (e.g. iPhone 15)
             </Text>
           </View>
@@ -129,8 +136,8 @@ export default function SearchScreen({ navigation }) {
             style={[
               styles.hintCard,
               {
-                backgroundColor: colors.surface,
-                borderColor: cardBorder,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
               },
             ]}
           >
@@ -138,24 +145,24 @@ export default function SearchScreen({ navigation }) {
               style={[
                 styles.iconBadge,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.surfaceTint,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <AppIcon name="box" size={28} color={colors.textMuted} />
+              <AppIcon name="box" size={28} color={hub.textSecondary} />
             </View>
-            <Text style={[styles.hintTitle, { color: colors.text }]}>
+            <Text style={[styles.hintTitle, { color: hub.textPrimary }]}>
               No Results
             </Text>
-            <Text style={[styles.hint, { color: colors.textSecondary }]}>
+            <Text style={[styles.hint, { color: hub.textSecondary }]}>
               No matching accessories found for "{query}"
             </Text>
           </View>
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.scrollContent}>
-          <Text style={[styles.countText, { color: colors.textSecondary }]}>
+          <Text style={[styles.countText, { color: hub.accentText }]}>
             Found {results.length} result(s)
           </Text>
           {results.map((item) => {
@@ -167,8 +174,8 @@ export default function SearchScreen({ navigation }) {
                 style={[
                   styles.resultRow,
                   {
-                    backgroundColor: colors.surface,
-                    borderColor: cardBorder,
+                    backgroundColor: hub.cardBg,
+                    borderColor: hub.borderColor,
                   },
                 ]}
                 onPress={() =>
@@ -183,7 +190,7 @@ export default function SearchScreen({ navigation }) {
                     source={{ uri: imgUri }}
                     style={[
                       styles.thumb,
-                      { backgroundColor: colors.surfaceAlt },
+                      { backgroundColor: hub.surfaceTint },
                     ]}
                     resizeMode="contain"
                   />
@@ -193,36 +200,36 @@ export default function SearchScreen({ navigation }) {
                       styles.thumb,
                       styles.noThumb,
                       {
-                        backgroundColor: colors.surfaceAlt,
-                        borderColor: cardBorder,
+                        backgroundColor: hub.surfaceTint,
+                        borderColor: hub.borderColor,
                       },
                     ]}
                   >
                     <AppIcon
                       name="smartphone"
                       size={24}
-                      color={colors.textMuted}
+                      color={hub.textSecondary}
                     />
                   </View>
                 )}
                 <View style={{ flex: 1 }}>
                   <Text
-                    style={[styles.name, { color: colors.text }]}
+                    style={[styles.name, { color: hub.textPrimary }]}
                     numberOfLines={2}
                   >
                     {item.name}
                   </Text>
-                  <Text style={[styles.meta, { color: colors.textSecondary }]}>
+                  <Text style={[styles.meta, { color: hub.textSecondary }]}>
                     {item.category}
                   </Text>
-                  <Text style={[styles.mrp, { color: colors.primary }]}>
-                    MRP: ₹{item.mrp ?? item.price}
+                  <Text style={[styles.mrp, { color: hub.textPrimary }]}>
+                    ₹{item.mrp ?? item.price}
                   </Text>
                 </View>
                 <AppIcon
                   name="chevron-right"
                   size={20}
-                  color={colors.textMuted}
+                  color={hub.accentText}
                 />
               </TouchableOpacity>
             );
@@ -236,8 +243,8 @@ export default function SearchScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   searchBox: {
-    padding: 12,
-    borderBottomWidth: 1.5,
+    padding: 14,
+    borderBottomWidth: 1,
   },
   inputWrap: {
     flexDirection: "row",
@@ -246,8 +253,8 @@ const styles = StyleSheet.create({
     width: "100%",
     alignSelf: "center",
     paddingHorizontal: 14,
-    borderRadius: 12,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.input,
+    borderWidth: 1,
   },
   input: {
     flex: 1,
@@ -265,15 +272,15 @@ const styles = StyleSheet.create({
   hintCard: {
     width: "100%",
     maxWidth: 400,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     padding: 28,
     alignItems: "center",
   },
   iconBadge: {
     width: 58,
     height: 58,
-    borderRadius: 16,
+    borderRadius: 29,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
@@ -281,7 +288,7 @@ const styles = StyleSheet.create({
   },
   hintTitle: {
     fontSize: 19,
-    fontWeight: "700",
+    fontWeight: "800",
     marginBottom: 6,
   },
   hint: {
@@ -296,15 +303,17 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   countText: {
-    fontSize: 14,
-    fontWeight: "700",
+    fontSize: 12,
+    fontWeight: "800",
+    letterSpacing: 0.6,
+    textTransform: "uppercase",
     marginBottom: 12,
   },
   resultRow: {
     flexDirection: "row",
     padding: 14,
-    borderRadius: 14,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     marginBottom: 12,
     gap: 14,
     alignItems: "center",
@@ -312,7 +321,7 @@ const styles = StyleSheet.create({
   thumb: {
     width: 68,
     height: 68,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
   },
   noThumb: {
     justifyContent: "center",
@@ -321,5 +330,5 @@ const styles = StyleSheet.create({
   },
   name: { fontSize: 16, fontWeight: "700", lineHeight: 22 },
   meta: { fontSize: 13, marginTop: 3 },
-  mrp: { fontSize: 16, fontWeight: "700", marginTop: 4 },
+  mrp: { fontSize: 16, fontWeight: "800", marginTop: 4 },
 });

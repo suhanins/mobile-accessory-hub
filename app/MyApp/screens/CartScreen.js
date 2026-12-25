@@ -14,11 +14,11 @@ import { getImageUrl } from "../../constants/api";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import AppIcon from "../components/AppIcon";
 import { useAppTheme } from "../context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../../theme/hubTheme";
 
 export default function CartScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
-  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+  const hub = getHubTokens(colors, isDark);
 
   const { cart, changeQuantity, removeFromCart, getCartTotal, loadCart } =
     useShop();
@@ -76,13 +76,13 @@ export default function CartScreen({ navigation }) {
 
   if (cart.length === 0) {
     return (
-      <View style={[styles.center, { backgroundColor: colors.background }]}>
+      <View style={[styles.center, { backgroundColor: hub.pageBg }]}>
         <View
           style={[
             styles.emptyCard,
             {
-              backgroundColor: colors.surface,
-              borderColor: cardBorder,
+              backgroundColor: hub.cardBg,
+              borderColor: hub.borderColor,
             },
           ]}
         >
@@ -90,25 +90,25 @@ export default function CartScreen({ navigation }) {
             style={[
               styles.emptyIconBox,
               {
-                backgroundColor: colors.surfaceAlt,
-                borderColor: cardBorder,
+                backgroundColor: hub.accentSoft,
+                borderColor: hub.borderColor,
               },
             ]}
           >
-            <AppIcon name="cart" size={30} color={colors.primary} />
+            <AppIcon name="cart" size={30} color={hub.accent} />
           </View>
-          <Text style={[styles.emptyTitle, { color: colors.text }]}>
+          <Text style={[styles.emptyTitle, { color: hub.textPrimary }]}>
             Your Cart is Empty
           </Text>
-          <Text style={[styles.emptySub, { color: colors.textSecondary }]}>
+          <Text style={[styles.emptySub, { color: hub.textSecondary }]}>
             Browse products and add items to place an order
           </Text>
           <TouchableOpacity
             activeOpacity={0.85}
-            style={[styles.shopBtn, { backgroundColor: colors.primary }]}
+            style={[styles.shopBtn, { backgroundColor: hub.ctaBg }]}
             onPress={() => navigation.navigate("Home")}
           >
-            <Text style={[styles.shopBtnText, { color: activeBtnText }]}>
+            <Text style={[styles.shopBtnText, { color: hub.ctaText }]}>
               Start Shopping
             </Text>
           </TouchableOpacity>
@@ -118,11 +118,14 @@ export default function CartScreen({ navigation }) {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: hub.pageBg }]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <Text style={[styles.header, { color: colors.text }]}>
-          {cart.length} item(s) in cart
-        </Text>
+        <View style={styles.headerRow}>
+          <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+          <Text style={[styles.header, { color: hub.textPrimary }]}>
+            {cart.length} item(s) in cart
+          </Text>
+        </View>
 
         {cart.map((item, index) => {
           const id = item.productId || item.id;
@@ -137,15 +140,18 @@ export default function CartScreen({ navigation }) {
               style={[
                 styles.itemCard,
                 {
-                  backgroundColor: colors.surface,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.cardBg,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
               <View
                 style={[
                   styles.imageBox,
-                  { backgroundColor: colors.surfaceAlt },
+                  {
+                    backgroundColor: hub.surfaceTint,
+                    borderColor: hub.borderColor,
+                  },
                 ]}
               >
                 {imgUri ? (
@@ -159,7 +165,7 @@ export default function CartScreen({ navigation }) {
                     <AppIcon
                       name="smartphone"
                       size={26}
-                      color={colors.textMuted}
+                      color={hub.textSecondary}
                     />
                   </View>
                 )}
@@ -167,17 +173,17 @@ export default function CartScreen({ navigation }) {
 
               <View style={{ flex: 1 }}>
                 <Text
-                  style={[styles.itemName, { color: colors.text }]}
+                  style={[styles.itemName, { color: hub.textPrimary }]}
                   numberOfLines={2}
                 >
                   {item.name}
                 </Text>
                 <Text
-                  style={[styles.itemPrice, { color: colors.textSecondary }]}
+                  style={[styles.itemPrice, { color: hub.textSecondary }]}
                 >
                   ₹{item.price} each
                 </Text>
-                <Text style={[styles.itemTotal, { color: colors.primary }]}>
+                <Text style={[styles.itemTotal, { color: hub.accentText }]}>
                   Total: ₹{(item.price || 0) * item.quantity}
                 </Text>
 
@@ -186,8 +192,8 @@ export default function CartScreen({ navigation }) {
                     style={[
                       styles.qtyBtn,
                       {
-                        backgroundColor: colors.surfaceAlt,
-                        borderColor: cardBorder,
+                        backgroundColor: hub.surfaceTint,
+                        borderColor: hub.borderColor,
                       },
                     ]}
                     onPress={() =>
@@ -196,24 +202,24 @@ export default function CartScreen({ navigation }) {
                         : changeQuantity(id, item.quantity - 1)
                     }
                   >
-                    <Text style={[styles.qtyBtnText, { color: colors.text }]}>
+                    <Text style={[styles.qtyBtnText, { color: hub.textPrimary }]}>
                       −
                     </Text>
                   </TouchableOpacity>
-                  <Text style={[styles.qtyValue, { color: colors.primary }]}>
+                  <Text style={[styles.qtyValue, { color: hub.textPrimary }]}>
                     {item.quantity}
                   </Text>
                   <TouchableOpacity
                     style={[
                       styles.qtyBtn,
                       {
-                        backgroundColor: colors.surfaceAlt,
-                        borderColor: cardBorder,
+                        backgroundColor: hub.surfaceTint,
+                        borderColor: hub.borderColor,
                       },
                     ]}
                     onPress={() => changeQuantity(id, item.quantity + 1)}
                   >
-                    <Text style={[styles.qtyBtnText, { color: colors.text }]}>
+                    <Text style={[styles.qtyBtnText, { color: hub.textPrimary }]}>
                       +
                     </Text>
                   </TouchableOpacity>
@@ -223,25 +229,21 @@ export default function CartScreen({ navigation }) {
                       styles.actionPill,
                       {
                         marginLeft: "auto",
-                        backgroundColor: colors.surfaceAlt,
-                        borderColor: cardBorder,
+                        backgroundColor: hub.accentSoft,
+                        borderColor: hub.borderColor,
                       },
                     ]}
                     onPress={() => addWishlist(item)}
                   >
-                    <AppIcon
-                      name="heart"
-                      size={16}
-                      color={colors.textSecondary}
-                    />
+                    <AppIcon name="heart" size={16} color={hub.accent} />
                   </TouchableOpacity>
 
                   <TouchableOpacity
                     style={[
                       styles.actionPill,
                       {
-                        backgroundColor: colors.dangerSoft,
-                        borderColor: colors.danger,
+                        backgroundColor: hub.dangerBg,
+                        borderColor: hub.dangerText,
                       },
                     ]}
                     onPress={() => confirmRemove(id, item.name)}
@@ -249,7 +251,7 @@ export default function CartScreen({ navigation }) {
                     <Text
                       style={[
                         styles.removeLabel,
-                        { color: colors.danger },
+                        { color: hub.dangerText },
                       ]}
                     >
                       Remove
@@ -265,36 +267,38 @@ export default function CartScreen({ navigation }) {
           style={[
             styles.summaryCard,
             {
-              backgroundColor: colors.surface,
-              borderColor: cardBorder,
+              backgroundColor: hub.cardBg,
+              borderColor: hub.borderColor,
+              borderLeftColor: hub.accent,
+              borderLeftWidth: 4,
             },
           ]}
         >
-          <Text style={[styles.summaryTitle, { color: colors.text }]}>
+          <Text style={[styles.summaryTitle, { color: hub.textPrimary }]}>
             Price Details
           </Text>
           <View style={styles.row}>
-            <Text style={[styles.rowText, { color: colors.textSecondary }]}>
+            <Text style={[styles.rowText, { color: hub.textSecondary }]}>
               Total MRP
             </Text>
-            <Text style={[styles.rowVal, { color: colors.text }]}>
+            <Text style={[styles.rowVal, { color: hub.textPrimary }]}>
               ₹{total}
             </Text>
           </View>
           <View style={styles.row}>
-            <Text style={[styles.rowText, { color: colors.textSecondary }]}>
+            <Text style={[styles.rowText, { color: hub.textSecondary }]}>
               Delivery
             </Text>
-            <Text style={[styles.freeText, { color: colors.badgeText }]}>
+            <Text style={[styles.freeText, { color: hub.accentText }]}>
               FREE
             </Text>
           </View>
-          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <View style={[styles.divider, { backgroundColor: hub.borderColor }]} />
           <View style={styles.row}>
-            <Text style={[styles.totalLabel, { color: colors.text }]}>
+            <Text style={[styles.totalLabel, { color: hub.textPrimary }]}>
               Total Amount
             </Text>
-            <Text style={[styles.totalValue, { color: colors.primary }]}>
+            <Text style={[styles.totalValue, { color: hub.textPrimary }]}>
               ₹{total}
             </Text>
           </View>
@@ -305,28 +309,28 @@ export default function CartScreen({ navigation }) {
         style={[
           styles.bottomBar,
           {
-            backgroundColor: colors.surface,
-            borderTopColor: cardBorder,
+            backgroundColor: hub.cardBg,
+            borderTopColor: hub.borderColor,
           },
         ]}
       >
         <View style={styles.bottomInner}>
           <View>
-            <Text style={[styles.bottomSub, { color: colors.textSecondary }]}>
+            <Text style={[styles.bottomSub, { color: hub.textSecondary }]}>
               Total
             </Text>
-            <Text style={[styles.bottomTotal, { color: colors.primary }]}>
+            <Text style={[styles.bottomTotal, { color: hub.textPrimary }]}>
               ₹{total}
             </Text>
           </View>
           <TouchableOpacity
             activeOpacity={0.85}
-            style={[styles.buyBtn, { backgroundColor: colors.primary }]}
+            style={[styles.buyBtn, { backgroundColor: hub.ctaBg }]}
             onPress={() =>
               navigation.navigate("BuyScreen", { items: cart, source: "cart" })
             }
           >
-            <Text style={[styles.buyBtnText, { color: activeBtnText }]}>
+            <Text style={[styles.buyBtnText, { color: hub.ctaText }]}>
               Buy Now ({cart.length})
             </Text>
           </TouchableOpacity>
@@ -353,20 +357,20 @@ const styles = StyleSheet.create({
   emptyCard: {
     width: "100%",
     maxWidth: 400,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     padding: 28,
     alignItems: "center",
   },
   emptyIconBox: {
     width: 60,
     height: 60,
-    borderRadius: 16,
+    borderRadius: 30,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
   },
-  emptyTitle: { fontSize: 20, fontWeight: "700", marginTop: 14 },
+  emptyTitle: { fontSize: 20, fontWeight: "800", marginTop: 14 },
   emptySub: {
     fontSize: 14,
     textAlign: "center",
@@ -376,31 +380,45 @@ const styles = StyleSheet.create({
   shopBtn: {
     paddingHorizontal: 26,
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     marginTop: 20,
   },
   shopBtnText: { fontWeight: "700", fontSize: 16 },
-  header: { fontSize: 17, fontWeight: "700", padding: 16 },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 10,
+  },
+  roseBar: {
+    width: 4,
+    height: 15,
+    borderRadius: 2,
+  },
+  header: { fontSize: 17, fontWeight: "800" },
   itemCard: {
     flexDirection: "row",
     marginHorizontal: 14,
     marginBottom: 12,
-    borderRadius: 14,
+    borderRadius: HUB_THEME.radii.card,
     padding: 14,
     gap: 14,
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
   imageBox: {
     width: 74,
     height: 74,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
+    borderWidth: 1,
     overflow: "hidden",
   },
   image: { width: "100%", height: "100%" },
   noImage: { flex: 1, justifyContent: "center", alignItems: "center" },
   itemName: { fontSize: 16, fontWeight: "700" },
   itemPrice: { fontSize: 13, marginTop: 2 },
-  itemTotal: { fontSize: 15, fontWeight: "700", marginTop: 3 },
+  itemTotal: { fontSize: 15, fontWeight: "800", marginTop: 3 },
   qtyRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -410,22 +428,22 @@ const styles = StyleSheet.create({
   qtyBtn: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: 1.2,
+    borderWidth: 1,
   },
   qtyBtnText: { fontSize: 18, fontWeight: "700" },
   qtyValue: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "800",
     minWidth: 28,
     textAlign: "center",
   },
   actionPill: {
     paddingHorizontal: 10,
     paddingVertical: 7,
-    borderRadius: 8,
+    borderRadius: HUB_THEME.radii.input,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
@@ -437,11 +455,11 @@ const styles = StyleSheet.create({
   summaryCard: {
     marginHorizontal: 14,
     marginTop: 6,
-    borderRadius: 14,
+    borderRadius: HUB_THEME.radii.card,
     padding: 18,
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
-  summaryTitle: { fontSize: 17, fontWeight: "700", marginBottom: 12 },
+  summaryTitle: { fontSize: 17, fontWeight: "800", marginBottom: 12 },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -449,17 +467,17 @@ const styles = StyleSheet.create({
   },
   rowText: { fontSize: 15 },
   rowVal: { fontSize: 15, fontWeight: "700" },
-  freeText: { fontSize: 15, fontWeight: "700" },
+  freeText: { fontSize: 15, fontWeight: "800" },
   divider: { height: 1, marginVertical: 10 },
-  totalLabel: { fontSize: 16, fontWeight: "700" },
-  totalValue: { fontSize: 19, fontWeight: "700" },
+  totalLabel: { fontSize: 16, fontWeight: "800" },
+  totalValue: { fontSize: 19, fontWeight: "800" },
   bottomBar: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
     padding: 14,
-    borderTopWidth: 1.5,
+    borderTopWidth: 1,
   },
   bottomInner: {
     flexDirection: "row",
@@ -470,11 +488,11 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   bottomSub: { fontSize: 13 },
-  bottomTotal: { fontSize: 21, fontWeight: "700" },
+  bottomTotal: { fontSize: 21, fontWeight: "800" },
   buyBtn: {
     paddingHorizontal: 26,
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
   },
   buyBtnText: { fontWeight: "700", fontSize: 16 },
 });

@@ -21,6 +21,7 @@ import CategoryIcon, {
   normalizeCategoryKey,
 } from "../src/components/CategoryIcon";
 import { useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 const PRESET_PHONES = [
   "iPhone 15",
@@ -36,8 +37,7 @@ const CATEGORY_ICON_KEYS = CATEGORY_PRESETS;
 
 export default function AdminProducts() {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
-  const activeBtnText = isDark ? "#0B1120" : "#FFFFFF";
+  const hub = getHubTokens(colors, isDark);
 
   // Tabs: 'add' | 'edit' | 'categories'
   const [activeTab, setActiveTab] = useState("add");
@@ -293,8 +293,8 @@ export default function AdminProducts() {
     if (n <= 0)
       return {
         label: "Out of Stock",
-        bg: colors.dangerSoft,
-        color: colors.danger,
+        bg: hub.dangerBg,
+        color: hub.dangerText,
       };
     if (n <= 5)
       return {
@@ -304,8 +304,8 @@ export default function AdminProducts() {
       };
     return {
       label: `In Stock (${n})`,
-      bg: colors.badgeBg,
-      color: colors.badgeText,
+      bg: hub.accentSoft,
+      color: hub.accentText,
     };
   };
 
@@ -320,8 +320,8 @@ export default function AdminProducts() {
         style={[
           styles.formCard,
           {
-            backgroundColor: colors.surface,
-            borderColor: cardBorder,
+            backgroundColor: hub.cardBg,
+            borderColor: hub.borderColor,
             shadowColor: colors.shadow,
           },
         ]}
@@ -331,8 +331,8 @@ export default function AdminProducts() {
             style={[
               styles.backToListBtn,
               {
-                backgroundColor: colors.surfaceAlt,
-                borderColor: cardBorder,
+                backgroundColor: hub.surfaceTint,
+                borderColor: hub.borderColor,
               },
             ]}
             onPress={() => setEditingProduct(null)}
@@ -340,48 +340,54 @@ export default function AdminProducts() {
             <AppIcon
               name="arrow-left"
               size={15}
-              color={colors.text}
+              color={hub.textPrimary}
               style={{ marginRight: 6 }}
             />
-            <Text style={[styles.backToListText, { color: colors.text }]}>
+            <Text style={[styles.backToListText, { color: hub.textPrimary }]}>
               Back to Product List
             </Text>
           </TouchableOpacity>
         )}
 
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+        <View style={styles.kickerRow}>
+          <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+          <Text style={[styles.kicker, { color: hub.accentText }]}>
+            CATALOG MANAGER
+          </Text>
+        </View>
+        <Text style={[styles.sectionTitle, { color: hub.textPrimary }]}>
           {isEditMode ? `Edit: ${editingProduct?.name}` : "Add New Product"}
         </Text>
 
         {/* 1. PRODUCT NAME */}
-        <Text style={[styles.label, { color: colors.textSecondary }]}>
+        <Text style={[styles.label, { color: hub.textSecondary }]}>
           Product Name *
         </Text>
         <TextInput
           style={[
             styles.input,
             {
-              backgroundColor: colors.inputBg,
-              borderColor: cardBorder,
-              color: colors.text,
+              backgroundColor: hub.inputBg,
+              borderColor: hub.borderColor,
+              color: hub.textPrimary,
             },
           ]}
           placeholder="e.g. MagSafe Clear Shockproof Case"
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={hub.textSecondary}
           value={name}
           onChangeText={setName}
         />
 
         {/* 2. CATEGORY SELECTOR */}
-        <Text style={[styles.label, { color: colors.textSecondary }]}>
+        <Text style={[styles.label, { color: hub.textSecondary }]}>
           Category * (Tap to choose)
         </Text>
         <TouchableOpacity
           style={[
             styles.selectorBox,
             {
-              backgroundColor: colors.inputBg,
-              borderColor: colors.primary,
+              backgroundColor: hub.inputBg,
+              borderColor: hub.borderColor,
             },
           ]}
           onPress={() => setCategoryModalVisible(true)}
@@ -389,12 +395,12 @@ export default function AdminProducts() {
           <Text
             style={[
               category ? styles.selectorValue : styles.selectorPlaceholder,
-              { color: category ? colors.text : colors.textMuted },
+              { color: category ? hub.textPrimary : hub.textSecondary },
             ]}
           >
             {category || "Tap here to select a category"}
           </Text>
-          <Text style={[styles.selectorArrow, { color: colors.primary }]}>
+          <Text style={[styles.selectorArrow, { color: hub.accentText }]}>
             Select
           </Text>
         </TouchableOpacity>
@@ -402,40 +408,40 @@ export default function AdminProducts() {
         {/* 3. MRP & BRAND */}
         <View style={styles.row}>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.label, { color: colors.textSecondary }]}>
+            <Text style={[styles.label, { color: hub.textSecondary }]}>
               MRP (₹) *
             </Text>
             <TextInput
               style={[
                 styles.input,
                 {
-                  backgroundColor: colors.inputBg,
-                  borderColor: cardBorder,
-                  color: colors.text,
+                  backgroundColor: hub.inputBg,
+                  borderColor: hub.borderColor,
+                  color: hub.textPrimary,
                 },
               ]}
               placeholder="e.g. 499"
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor={hub.textSecondary}
               keyboardType="numeric"
               value={mrp}
               onChangeText={setMrp}
             />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.label, { color: colors.textSecondary }]}>
+            <Text style={[styles.label, { color: hub.textSecondary }]}>
               Brand
             </Text>
             <TextInput
               style={[
                 styles.input,
                 {
-                  backgroundColor: colors.inputBg,
-                  borderColor: cardBorder,
-                  color: colors.text,
+                  backgroundColor: hub.inputBg,
+                  borderColor: hub.borderColor,
+                  color: hub.textPrimary,
                 },
               ]}
               placeholder="e.g. Spigen / Anker"
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor={hub.textSecondary}
               value={brand}
               onChangeText={setBrand}
             />
@@ -443,7 +449,7 @@ export default function AdminProducts() {
         </View>
 
         {/* 4. STOCK QUANTITY */}
-        <Text style={[styles.label, { color: colors.textSecondary }]}>
+        <Text style={[styles.label, { color: hub.textSecondary }]}>
           Stock Quantity
         </Text>
         <View style={styles.stockRow}>
@@ -453,13 +459,13 @@ export default function AdminProducts() {
               {
                 flex: 1,
                 marginBottom: 0,
-                backgroundColor: colors.inputBg,
-                borderColor: cardBorder,
-                color: colors.text,
+                backgroundColor: hub.inputBg,
+                borderColor: hub.borderColor,
+                color: hub.textPrimary,
               },
             ]}
             placeholder="e.g. 50"
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={hub.textSecondary}
             keyboardType="numeric"
             value={stockQty}
             onChangeText={setStockQty}
@@ -472,7 +478,7 @@ export default function AdminProducts() {
         </View>
 
         {/* 5. PRODUCT PHOTOS */}
-        <Text style={[styles.label, { color: colors.textSecondary }]}>
+        <Text style={[styles.label, { color: hub.textSecondary }]}>
           Product Photos (Upload from Device)
         </Text>
         <View style={styles.photoRow}>
@@ -481,14 +487,14 @@ export default function AdminProducts() {
               style={[
                 styles.photoUploadBox,
                 {
-                  backgroundColor: colors.inputBg,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.inputBg,
+                  borderColor: hub.borderColor,
                 },
               ]}
               onPress={() => pickAndUploadImage(1)}
             >
               {uploadingSlot === 1 ? (
-                <ActivityIndicator color={colors.primary} />
+                <ActivityIndicator color={hub.accentText} />
               ) : image1 ? (
                 <Image
                   source={{ uri: getImageUrl(image1) }}
@@ -496,8 +502,8 @@ export default function AdminProducts() {
                 />
               ) : (
                 <View style={{ alignItems: "center", paddingHorizontal: 8 }}>
-                  <AppIcon name="smartphone" size={24} color={colors.primary} />
-                  <Text style={[styles.uploadHint, { color: colors.primary }]}>
+                  <AppIcon name="smartphone" size={24} color={hub.accentText} />
+                  <Text style={[styles.uploadHint, { color: hub.accentText }]}>
                     Main Photo
                   </Text>
                 </View>
@@ -505,7 +511,7 @@ export default function AdminProducts() {
             </TouchableOpacity>
             {image1 ? (
               <TouchableOpacity onPress={() => setImage1("")}>
-                <Text style={[styles.removePhotoText, { color: colors.danger }]}>
+                <Text style={[styles.removePhotoText, { color: hub.dangerText }]}>
                   Remove
                 </Text>
               </TouchableOpacity>
@@ -517,14 +523,14 @@ export default function AdminProducts() {
               style={[
                 styles.photoUploadBox,
                 {
-                  backgroundColor: colors.inputBg,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.inputBg,
+                  borderColor: hub.borderColor,
                 },
               ]}
               onPress={() => pickAndUploadImage(2)}
             >
               {uploadingSlot === 2 ? (
-                <ActivityIndicator color={colors.primary} />
+                <ActivityIndicator color={hub.accentText} />
               ) : image2 ? (
                 <Image
                   source={{ uri: getImageUrl(image2) }}
@@ -532,9 +538,9 @@ export default function AdminProducts() {
                 />
               ) : (
                 <View style={{ alignItems: "center", paddingHorizontal: 8 }}>
-                  <AppIcon name="box" size={24} color={colors.textSecondary} />
+                  <AppIcon name="box" size={24} color={hub.textSecondary} />
                   <Text
-                    style={[styles.uploadHint, { color: colors.textSecondary }]}
+                    style={[styles.uploadHint, { color: hub.textSecondary }]}
                   >
                     2nd Photo (Optional)
                   </Text>
@@ -543,7 +549,7 @@ export default function AdminProducts() {
             </TouchableOpacity>
             {image2 ? (
               <TouchableOpacity onPress={() => setImage2("")}>
-                <Text style={[styles.removePhotoText, { color: colors.danger }]}>
+                <Text style={[styles.removePhotoText, { color: hub.dangerText }]}>
                   Remove
                 </Text>
               </TouchableOpacity>
@@ -552,7 +558,7 @@ export default function AdminProducts() {
         </View>
 
         {/* 6. COMPATIBLE PHONE MODELS */}
-        <Text style={[styles.label, { color: colors.textSecondary }]}>
+        <Text style={[styles.label, { color: hub.textSecondary }]}>
           Compatible Phone Models (Tap to select)
         </Text>
         <View style={styles.chipWrap}>
@@ -564,10 +570,8 @@ export default function AdminProducts() {
                 style={[
                   styles.chip,
                   {
-                    backgroundColor: active
-                      ? colors.primarySoft
-                      : colors.surfaceAlt,
-                    borderColor: active ? colors.primary : cardBorder,
+                    backgroundColor: active ? hub.accentSoft : hub.surfaceTint,
+                    borderColor: active ? hub.accent : hub.borderColor,
                   },
                 ]}
                 onPress={() => togglePhoneModel(model)}
@@ -576,7 +580,7 @@ export default function AdminProducts() {
                   style={[
                     styles.chipText,
                     {
-                      color: active ? colors.primary : colors.text,
+                      color: active ? hub.accentText : hub.textPrimary,
                       fontWeight: active ? "700" : "500",
                     },
                   ]}
@@ -595,13 +599,13 @@ export default function AdminProducts() {
               {
                 flex: 1,
                 marginBottom: 0,
-                backgroundColor: colors.inputBg,
-                borderColor: cardBorder,
-                color: colors.text,
+                backgroundColor: hub.inputBg,
+                borderColor: hub.borderColor,
+                color: hub.textPrimary,
               },
             ]}
             placeholder="Add other phone (e.g. Vivo V30)"
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={hub.textSecondary}
             value={customPhone}
             onChangeText={setCustomPhone}
           />
@@ -609,20 +613,22 @@ export default function AdminProducts() {
             style={[
               styles.addSmallBtn,
               {
-                backgroundColor: colors.surfaceAlt,
-                borderColor: cardBorder,
+                backgroundColor: hub.surfaceTint,
+                borderColor: hub.borderColor,
               },
             ]}
             onPress={addCustomPhoneModel}
           >
-            <Text style={{ color: colors.text, fontWeight: "700", fontSize: 14 }}>
+            <Text
+              style={{ color: hub.textPrimary, fontWeight: "700", fontSize: 14 }}
+            >
               + Add
             </Text>
           </TouchableOpacity>
         </View>
 
         {/* 7. DESCRIPTION */}
-        <Text style={[styles.label, { color: colors.textSecondary }]}>
+        <Text style={[styles.label, { color: hub.textSecondary }]}>
           Product Description
         </Text>
         <TextInput
@@ -631,14 +637,14 @@ export default function AdminProducts() {
             {
               height: 86,
               textAlignVertical: "top",
-              backgroundColor: colors.inputBg,
-              borderColor: cardBorder,
-              color: colors.text,
+              backgroundColor: hub.inputBg,
+              borderColor: hub.borderColor,
+              color: hub.textPrimary,
             },
           ]}
           multiline
           placeholder="Write key features, material, warranty..."
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={hub.textSecondary}
           value={description}
           onChangeText={setDescription}
         />
@@ -646,11 +652,11 @@ export default function AdminProducts() {
         {/* SAVE / DELETE BUTTONS */}
         <TouchableOpacity
           activeOpacity={0.85}
-          style={[styles.saveBtn, { backgroundColor: colors.primary }]}
+          style={[styles.saveBtn, { backgroundColor: hub.ctaBg }]}
           onPress={handleSaveProduct}
           disabled={loading}
         >
-          <Text style={[styles.saveBtnText, { color: activeBtnText }]}>
+          <Text style={[styles.saveBtnText, { color: hub.ctaText }]}>
             {loading
               ? "Saving..."
               : isEditMode
@@ -665,13 +671,15 @@ export default function AdminProducts() {
             style={[
               styles.deleteFullBtn,
               {
-                backgroundColor: colors.dangerSoft,
-                borderColor: colors.danger,
+                backgroundColor: hub.dangerBg,
+                borderColor: hub.dangerText,
               },
             ]}
             onPress={() => handleDeleteProduct(editingProduct)}
           >
-            <Text style={[styles.deleteFullBtnText, { color: colors.danger }]}>
+            <Text
+              style={[styles.deleteFullBtnText, { color: hub.dangerText }]}
+            >
               Delete This Product
             </Text>
           </TouchableOpacity>
@@ -681,14 +689,14 @@ export default function AdminProducts() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: hub.pageBg }]}>
       {/* TOP 3-TAB BAR */}
       <View
         style={[
           styles.tabBar,
           {
-            backgroundColor: colors.surface,
-            borderBottomColor: cardBorder,
+            backgroundColor: hub.cardBg,
+            borderBottomColor: hub.borderColor,
           },
         ]}
       >
@@ -704,8 +712,8 @@ export default function AdminProducts() {
               style={[
                 styles.tabBtn,
                 {
-                  backgroundColor: active ? colors.primary : colors.surfaceAlt,
-                  borderColor: active ? colors.primary : cardBorder,
+                  backgroundColor: active ? hub.ctaBg : hub.surfaceTint,
+                  borderColor: active ? hub.ctaBg : hub.borderColor,
                 },
               ]}
               onPress={() => handleTabSwitch(tab.key)}
@@ -713,7 +721,7 @@ export default function AdminProducts() {
               <Text
                 style={[
                   styles.tabText,
-                  { color: active ? activeBtnText : colors.text },
+                  { color: active ? hub.ctaText : hub.textPrimary },
                 ]}
               >
                 {tab.label}
@@ -730,16 +738,16 @@ export default function AdminProducts() {
             styles.banner,
             {
               backgroundColor:
-                statusMsg.type === "ok" ? colors.badgeBg : colors.dangerSoft,
+                statusMsg.type === "ok" ? hub.accentSoft : hub.dangerBg,
               borderColor:
-                statusMsg.type === "ok" ? colors.primary : colors.danger,
+                statusMsg.type === "ok" ? hub.accent : hub.dangerText,
             },
           ]}
         >
           <Text
             style={{
               color:
-                statusMsg.type === "ok" ? colors.badgeText : colors.danger,
+                statusMsg.type === "ok" ? hub.accentText : hub.dangerText,
               fontWeight: "700",
               fontSize: 14,
             }}
@@ -762,27 +770,38 @@ export default function AdminProducts() {
             renderProductForm(true)
           ) : (
             <View>
-              <Text style={[styles.helperHeading, { color: colors.textSecondary }]}>
+              <Text
+                style={[styles.helperHeading, { color: hub.textSecondary }]}
+              >
                 Tap any product below to edit its details:
               </Text>
               {products.length === 0 ? (
                 <View
                   style={[
                     styles.emptyBox,
-                    { backgroundColor: colors.surface, borderColor: cardBorder },
+                    {
+                      backgroundColor: hub.cardBg,
+                      borderColor: hub.borderColor,
+                    },
                   ]}
                 >
-                  <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+                  <Text
+                    style={[styles.emptyText, { color: hub.textSecondary }]}
+                  >
                     No products in database yet.
                   </Text>
                   <TouchableOpacity
                     style={[
                       styles.saveBtn,
-                      { backgroundColor: colors.primary, marginTop: 14, paddingHorizontal: 20 },
+                      {
+                        backgroundColor: hub.ctaBg,
+                        marginTop: 14,
+                        paddingHorizontal: 20,
+                      },
                     ]}
                     onPress={() => handleTabSwitch("add")}
                   >
-                    <Text style={[styles.saveBtnText, { color: activeBtnText }]}>
+                    <Text style={[styles.saveBtnText, { color: hub.ctaText }]}>
                       Add Your First Product
                     </Text>
                   </TouchableOpacity>
@@ -798,8 +817,10 @@ export default function AdminProducts() {
                       style={[
                         styles.productRowCard,
                         {
-                          backgroundColor: colors.surface,
-                          borderColor: cardBorder,
+                          backgroundColor: hub.cardBg,
+                          borderColor: hub.borderColor,
+                          borderLeftColor: hub.accent,
+                          borderLeftWidth: 3,
                         },
                       ]}
                       onPress={() => startEditingProduct(item)}
@@ -807,34 +828,47 @@ export default function AdminProducts() {
                       {imgUri ? (
                         <Image
                           source={{ uri: imgUri }}
-                          style={[styles.rowThumb, { backgroundColor: colors.surfaceAlt }]}
+                          style={[
+                            styles.rowThumb,
+                            { backgroundColor: hub.surfaceTint },
+                          ]}
                         />
                       ) : (
                         <View
                           style={[
                             styles.rowThumb,
                             styles.noThumb,
-                            { backgroundColor: colors.surfaceAlt },
+                            { backgroundColor: hub.surfaceTint },
                           ]}
                         >
                           <AppIcon
                             name="smartphone"
                             size={22}
-                            color={colors.textMuted}
+                            color={hub.textSecondary}
                           />
                         </View>
                       )}
 
                       <View style={{ flex: 1 }}>
-                        <Text style={[styles.rowTitle, { color: colors.text }]}>
+                        <Text
+                          style={[styles.rowTitle, { color: hub.textPrimary }]}
+                        >
                           {item.name}
                         </Text>
-                        <Text style={[styles.rowMeta, { color: colors.textSecondary }]}>
+                        <Text
+                          style={[
+                            styles.rowMeta,
+                            { color: hub.textSecondary },
+                          ]}
+                        >
                           {item.category} · MRP: ₹{item.mrp ?? item.price}
                         </Text>
                         <View style={{ flexDirection: "row", marginTop: 6 }}>
                           <View
-                            style={[styles.miniBadge, { backgroundColor: badge.bg }]}
+                            style={[
+                              styles.miniBadge,
+                              { backgroundColor: badge.bg },
+                            ]}
                           >
                             <Text
                               style={{
@@ -850,11 +884,17 @@ export default function AdminProducts() {
                       </View>
 
                       <View style={{ alignItems: "flex-end", gap: 10 }}>
-                        <Text style={[styles.editLink, { color: colors.primary }]}>
+                        <Text
+                          style={[styles.editLink, { color: hub.accentText }]}
+                        >
                           Edit
                         </Text>
-                        <TouchableOpacity onPress={() => handleDeleteProduct(item)}>
-                          <Text style={[styles.delLink, { color: colors.danger }]}>
+                        <TouchableOpacity
+                          onPress={() => handleDeleteProduct(item)}
+                        >
+                          <Text
+                            style={[styles.delLink, { color: hub.dangerText }]}
+                          >
                             Delete
                           </Text>
                         </TouchableOpacity>
@@ -873,16 +913,16 @@ export default function AdminProducts() {
               style={[
                 styles.formCard,
                 {
-                  backgroundColor: colors.surface,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.cardBg,
+                  borderColor: hub.borderColor,
                   shadowColor: colors.shadow,
                 },
               ]}
             >
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              <Text style={[styles.sectionTitle, { color: hub.textPrimary }]}>
                 Add New Category
               </Text>
-              <Text style={[styles.label, { color: colors.textSecondary }]}>
+              <Text style={[styles.label, { color: hub.textSecondary }]}>
                 Select Icon
               </Text>
               <ScrollView
@@ -899,9 +939,9 @@ export default function AdminProducts() {
                         styles.iconOption,
                         {
                           backgroundColor: active
-                            ? colors.primarySoft
-                            : colors.surfaceAlt,
-                          borderColor: active ? colors.primary : cardBorder,
+                            ? hub.accentSoft
+                            : hub.surfaceTint,
+                          borderColor: active ? hub.accent : hub.borderColor,
                         },
                       ]}
                       onPress={() => setNewCatIcon(ic.key)}
@@ -910,14 +950,14 @@ export default function AdminProducts() {
                         category={ic.key}
                         icon={ic.key}
                         size={20}
-                        color={active ? colors.primary : colors.textSecondary}
+                        color={active ? hub.accentText : hub.textSecondary}
                       />
                       <Text
                         style={{
                           fontSize: 11,
                           marginTop: 3,
                           fontWeight: active ? "700" : "500",
-                          color: active ? colors.primary : colors.textSecondary,
+                          color: active ? hub.accentText : hub.textSecondary,
                         }}
                         numberOfLines={1}
                       >
@@ -928,20 +968,20 @@ export default function AdminProducts() {
                 })}
               </ScrollView>
 
-              <Text style={[styles.label, { color: colors.textSecondary }]}>
+              <Text style={[styles.label, { color: hub.textSecondary }]}>
                 Category Name *
               </Text>
               <TextInput
                 style={[
                   styles.input,
                   {
-                    backgroundColor: colors.inputBg,
-                    borderColor: cardBorder,
-                    color: colors.text,
+                    backgroundColor: hub.inputBg,
+                    borderColor: hub.borderColor,
+                    color: hub.textPrimary,
                   },
                 ]}
                 placeholder="e.g. Fast Chargers, Power Bank, Headphones"
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={hub.textSecondary}
                 value={newCatName}
                 onChangeText={(txt) => {
                   setNewCatName(txt);
@@ -954,10 +994,10 @@ export default function AdminProducts() {
 
               <TouchableOpacity
                 activeOpacity={0.85}
-                style={[styles.saveBtn, { backgroundColor: colors.primary }]}
+                style={[styles.saveBtn, { backgroundColor: hub.ctaBg }]}
                 onPress={handleAddCategory}
               >
-                <Text style={[styles.saveBtnText, { color: activeBtnText }]}>
+                <Text style={[styles.saveBtnText, { color: hub.ctaText }]}>
                   Add Category
                 </Text>
               </TouchableOpacity>
@@ -966,7 +1006,7 @@ export default function AdminProducts() {
             <Text
               style={[
                 styles.helperHeading,
-                { color: colors.textSecondary, marginTop: 20 },
+                { color: hub.textSecondary, marginTop: 20 },
               ]}
             >
               Live Categories on Customer Home ({categories.length}):
@@ -978,8 +1018,8 @@ export default function AdminProducts() {
                 style={[
                   styles.catRow,
                   {
-                    backgroundColor: colors.surface,
-                    borderColor: cardBorder,
+                    backgroundColor: hub.cardBg,
+                    borderColor: hub.borderColor,
                   },
                 ]}
               >
@@ -987,8 +1027,8 @@ export default function AdminProducts() {
                   style={[
                     styles.catIconBadge,
                     {
-                      backgroundColor: colors.surfaceAlt,
-                      borderColor: cardBorder,
+                      backgroundColor: hub.accentSoft,
+                      borderColor: hub.borderColor,
                     },
                   ]}
                 >
@@ -996,19 +1036,21 @@ export default function AdminProducts() {
                     category={cat.name}
                     icon={cat.icon}
                     size={20}
-                    color={colors.primary}
+                    color={hub.accentText}
                   />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.rowTitle, { color: colors.text }]}>
+                  <Text style={[styles.rowTitle, { color: hub.textPrimary }]}>
                     {cat.name}
                   </Text>
-                  <Text style={[styles.rowMeta, { color: colors.textSecondary }]}>
+                  <Text
+                    style={[styles.rowMeta, { color: hub.textSecondary }]}
+                  >
                     {cat.productCount || 0} product(s) in this category
                   </Text>
                 </View>
                 <TouchableOpacity onPress={() => handleDeleteCategory(cat)}>
-                  <Text style={[styles.delLink, { color: colors.danger }]}>
+                  <Text style={[styles.delLink, { color: hub.dangerText }]}>
                     Remove
                   </Text>
                 </TouchableOpacity>
@@ -1030,17 +1072,19 @@ export default function AdminProducts() {
             style={[
               styles.modalSheet,
               {
-                backgroundColor: colors.surface,
-                borderColor: cardBorder,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
               },
             ]}
           >
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: colors.text }]}>
+              <Text style={[styles.modalTitle, { color: hub.textPrimary }]}>
                 Select a Category
               </Text>
               <TouchableOpacity onPress={() => setCategoryModalVisible(false)}>
-                <Text style={[styles.modalClose, { color: colors.textSecondary }]}>
+                <Text
+                  style={[styles.modalClose, { color: hub.textSecondary }]}
+                >
                   Close
                 </Text>
               </TouchableOpacity>
@@ -1048,7 +1092,9 @@ export default function AdminProducts() {
 
             {categories.length === 0 ? (
               <View style={{ padding: 20, alignItems: "center" }}>
-                <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+                <Text
+                  style={[styles.emptyText, { color: hub.textSecondary }]}
+                >
                   No categories created yet. Add one first.
                 </Text>
               </View>
@@ -1062,9 +1108,9 @@ export default function AdminProducts() {
                       style={[
                         styles.modalCatItem,
                         {
-                          borderBottomColor: colors.border,
+                          borderBottomColor: hub.borderColor,
                           backgroundColor: selected
-                            ? colors.primarySoft
+                            ? hub.accentSoft
                             : "transparent",
                         },
                       ]}
@@ -1077,14 +1123,14 @@ export default function AdminProducts() {
                         category={cat.name}
                         icon={cat.icon}
                         size={20}
-                        color={selected ? colors.primary : colors.textSecondary}
+                        color={selected ? hub.accentText : hub.textSecondary}
                       />
                       <View style={{ width: 12 }} />
                       <Text
                         style={[
                           styles.modalCatText,
                           {
-                            color: selected ? colors.primary : colors.text,
+                            color: selected ? hub.accentText : hub.textPrimary,
                             fontWeight: selected ? "700" : "500",
                           },
                         ]}
@@ -1092,7 +1138,9 @@ export default function AdminProducts() {
                         {cat.name}
                       </Text>
                       {selected && (
-                        <Text style={{ color: colors.primary, fontWeight: "700" }}>
+                        <Text
+                          style={{ color: hub.accentText, fontWeight: "700" }}
+                        >
                           ✓
                         </Text>
                       )}
@@ -1106,8 +1154,8 @@ export default function AdminProducts() {
               style={[
                 styles.modalAddCatBtn,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: cardBorder,
+                  backgroundColor: hub.surfaceTint,
+                  borderColor: hub.borderColor,
                 },
               ]}
               onPress={() => {
@@ -1115,7 +1163,9 @@ export default function AdminProducts() {
                 handleTabSwitch("categories");
               }}
             >
-              <Text style={[styles.modalAddCatText, { color: colors.primary }]}>
+              <Text
+                style={[styles.modalAddCatText, { color: hub.accentText }]}
+              >
                 + Need a new category? Go to Categories Tab
               </Text>
             </TouchableOpacity>
@@ -1132,13 +1182,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     padding: 10,
     gap: 8,
-    borderBottomWidth: 1.5,
+    borderBottomWidth: 1,
   },
   tabBtn: {
     flex: 1,
     paddingVertical: 11,
-    borderRadius: 10,
-    borderWidth: 1.2,
+    borderRadius: HUB_THEME.radii.input,
+    borderWidth: 1,
     alignItems: "center",
   },
   tabText: { fontWeight: "700", fontSize: 14 },
@@ -1146,7 +1196,7 @@ const styles = StyleSheet.create({
     padding: 12,
     marginHorizontal: 16,
     marginTop: 12,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     borderWidth: 1,
   },
   scrollContent: {
@@ -1158,18 +1208,34 @@ const styles = StyleSheet.create({
   },
   formCard: {
     padding: 20,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.05,
     shadowRadius: 10,
     elevation: 2,
   },
-  sectionTitle: { fontSize: 20, fontWeight: "700", marginBottom: 14 },
+  kickerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 4,
+  },
+  roseBar: {
+    width: 4,
+    height: 12,
+    borderRadius: 2,
+  },
+  kicker: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+  sectionTitle: { fontSize: 20, fontWeight: "800", marginBottom: 14 },
   label: { fontSize: 14, fontWeight: "600", marginBottom: 6, marginTop: 8 },
   input: {
-    borderWidth: 1.5,
-    borderRadius: 10,
+    borderWidth: 1,
+    borderRadius: HUB_THEME.radii.input,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
@@ -1178,8 +1244,8 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: "row", gap: 12 },
   selectorBox: {
-    borderWidth: 1.5,
-    borderRadius: 10,
+    borderWidth: 1,
+    borderRadius: HUB_THEME.radii.input,
     padding: 13,
     flexDirection: "row",
     justifyContent: "space-between",
@@ -1195,7 +1261,11 @@ const styles = StyleSheet.create({
     gap: 12,
     marginBottom: 10,
   },
-  badge: { paddingHorizontal: 12, paddingVertical: 11, borderRadius: 10 },
+  badge: {
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    borderRadius: HUB_THEME.radii.input,
+  },
   badgeText: { fontWeight: "700", fontSize: 14 },
   photoRow: { flexDirection: "row", gap: 12, marginBottom: 12 },
   photoBoxWrapper: { flex: 1, alignItems: "center" },
@@ -1204,20 +1274,25 @@ const styles = StyleSheet.create({
     height: 130,
     borderWidth: 1.5,
     borderStyle: "dashed",
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.card,
     justifyContent: "center",
     alignItems: "center",
     overflow: "hidden",
   },
   uploadedImg: { width: "100%", height: "100%", resizeMode: "cover" },
-  uploadHint: { fontSize: 13, marginTop: 8, fontWeight: "600", textAlign: "center" },
+  uploadHint: {
+    fontSize: 13,
+    marginTop: 8,
+    fontWeight: "600",
+    textAlign: "center",
+  },
   removePhotoText: { fontSize: 13, marginTop: 6, fontWeight: "600" },
   chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 10 },
   chip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 20,
-    borderWidth: 1.2,
+    borderRadius: HUB_THEME.radii.pill,
+    borderWidth: 1,
   },
   chipText: { fontSize: 13 },
   customPhoneRow: {
@@ -1229,20 +1304,20 @@ const styles = StyleSheet.create({
   addSmallBtn: {
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderRadius: 10,
-    borderWidth: 1.2,
+    borderRadius: HUB_THEME.radii.input,
+    borderWidth: 1,
   },
   saveBtn: {
     paddingVertical: 15,
-    borderRadius: 12,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
     marginTop: 14,
   },
   saveBtnText: { fontWeight: "700", fontSize: 16 },
   deleteFullBtn: {
     paddingVertical: 13,
-    borderRadius: 12,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.input,
+    borderWidth: 1,
     alignItems: "center",
     marginTop: 12,
   },
@@ -1253,7 +1328,7 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 8,
+    borderRadius: HUB_THEME.radii.input,
     borderWidth: 1,
     marginBottom: 14,
   },
@@ -1263,12 +1338,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 14,
-    borderRadius: 14,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     marginBottom: 12,
     gap: 12,
   },
-  rowThumb: { width: 62, height: 62, borderRadius: 10 },
+  rowThumb: { width: 62, height: 62, borderRadius: HUB_THEME.radii.input },
   noThumb: { justifyContent: "center", alignItems: "center" },
   rowTitle: { fontSize: 16, fontWeight: "700" },
   rowMeta: { fontSize: 14, marginTop: 3 },
@@ -1279,15 +1354,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: 14,
-    borderRadius: 14,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     marginBottom: 10,
     gap: 12,
   },
   catIconBadge: {
     width: 40,
     height: 40,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
@@ -1296,28 +1371,28 @@ const styles = StyleSheet.create({
     minWidth: 68,
     paddingHorizontal: 10,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     marginRight: 10,
-    borderWidth: 1.5,
+    borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
   },
   emptyBox: {
     padding: 28,
-    borderRadius: 14,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     alignItems: "center",
   },
   emptyText: { fontSize: 15 },
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.55)",
+    backgroundColor: "rgba(36, 34, 36, 0.55)",
     justifyContent: "flex-end",
   },
   modalSheet: {
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    borderWidth: 1.5,
+    borderWidth: 1,
     padding: 20,
     maxWidth: 680,
     width: "100%",
@@ -1329,7 +1404,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 14,
   },
-  modalTitle: { fontSize: 18, fontWeight: "700" },
+  modalTitle: { fontSize: 18, fontWeight: "800" },
   modalClose: { fontSize: 15, fontWeight: "700" },
   modalCatItem: {
     flexDirection: "row",
@@ -1343,7 +1418,7 @@ const styles = StyleSheet.create({
   modalAddCatBtn: {
     marginTop: 14,
     padding: 13,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     borderWidth: 1,
     alignItems: "center",
   },

@@ -13,28 +13,26 @@ import {
 import { API_BASE_URL } from "../src/api/config";
 import AppIcon from "../src/components/AppIcon";
 import { ThemeToggleButton, useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 export default function AdminLoginScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
+  const hub = getHubTokens(colors, isDark);
 
-  // mode: loading | setup | login | error
   const [mode, setMode] = useState("loading");
   const [loading, setLoading] = useState(false);
-  const [msg, setMsg] = useState(null); // { text, isError }
+  const [msg, setMsg] = useState(null);
 
-  // Login fields
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
 
-  // One-time setup fields
   const [setupEmail, setSetupEmail] = useState("");
   const [setupRecoveryEmail, setSetupRecoveryEmail] = useState("");
   const [setupPassword, setSetupPassword] = useState("");
   const [setupConfirmPassword, setSetupConfirmPassword] = useState("");
   const [showSetupPass, setShowSetupPass] = useState(false);
 
-  // Forgot password fields
   const [showForgotPass, setShowForgotPass] = useState(false);
   const [showForgotEmail, setShowForgotEmail] = useState(false);
   const [fpEmail, setFpEmail] = useState("");
@@ -43,11 +41,7 @@ export default function AdminLoginScreen({ navigation }) {
   const [showNewPass, setShowNewPass] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
 
-  // Forgot email field
   const [feRecoveryEmail, setFeRecoveryEmail] = useState("");
-
-  const cardBorder = isDark ? "#0284C7" : colors.border;
-  const subCardBorder = isDark ? "#0369A1" : colors.border;
 
   const showMsg = (text, isError = false) => setMsg({ text, isError });
   const isGmail = (v) => (v || "").trim().toLowerCase().endsWith("@gmail.com");
@@ -74,7 +68,6 @@ export default function AdminLoginScreen({ navigation }) {
     checkSetup();
   }, []);
 
-  // ONE-TIME OWNER SETUP - locked by backend after first owner
   const handleSetup = async () => {
     if (!setupEmail.trim() || !setupRecoveryEmail.trim() || !setupPassword) {
       showMsg("Please fill Primary Email, Recovery Email and Password", true);
@@ -125,7 +118,6 @@ export default function AdminLoginScreen({ navigation }) {
     setLoading(false);
   };
 
-  // OWNER LOGIN
   const handleLogin = async () => {
     if (!email.trim() || !password) {
       showMsg("Please enter Email and Password", true);
@@ -155,7 +147,6 @@ export default function AdminLoginScreen({ navigation }) {
     setLoading(false);
   };
 
-  // FORGOT PASSWORD - Step 1: OTP
   const handleRequestOtp = async () => {
     if (!isGmail(fpEmail)) {
       showMsg("Primary email must end with @gmail.com", true);
@@ -177,7 +168,6 @@ export default function AdminLoginScreen({ navigation }) {
     }
   };
 
-  // FORGOT PASSWORD - Step 2: reset
   const handleResetPass = async () => {
     if (!otp || !newPass) {
       showMsg("Enter OTP and New Password", true);
@@ -210,7 +200,6 @@ export default function AdminLoginScreen({ navigation }) {
     }
   };
 
-  // FORGOT EMAIL
   const handleForgotEmail = async () => {
     if (!isGmail(feRecoveryEmail)) {
       showMsg("Recovery email must end with @gmail.com", true);
@@ -232,9 +221,9 @@ export default function AdminLoginScreen({ navigation }) {
 
   if (mode === "loading") {
     return (
-      <SafeAreaView style={[styles.center, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={[styles.centerText, { color: colors.textSecondary }]}>
+      <SafeAreaView style={[styles.center, { backgroundColor: hub.pageBg }]}>
+        <ActivityIndicator size="large" color={hub.ctaBg} />
+        <Text style={[styles.centerText, { color: hub.textSecondary }]}>
           Checking owner setup...
         </Text>
       </SafeAreaView>
@@ -243,17 +232,17 @@ export default function AdminLoginScreen({ navigation }) {
 
   if (mode === "error") {
     return (
-      <SafeAreaView style={[styles.center, { backgroundColor: colors.background }]}>
+      <SafeAreaView style={[styles.center, { backgroundColor: hub.pageBg }]}>
         <View style={styles.topBar}>
           <TouchableOpacity
             onPress={() => navigation.goBack()}
             style={[
               styles.backBtn,
-              { backgroundColor: colors.surface, borderColor: cardBorder },
+              { backgroundColor: hub.cardBg, borderColor: hub.borderColor },
             ]}
           >
-            <AppIcon name="arrow-left" size={16} color={colors.text} style={{ marginRight: 6 }} />
-            <Text style={[styles.backText, { color: colors.text }]}>Back</Text>
+            <AppIcon name="arrow-left" size={16} color={hub.textPrimary} style={{ marginRight: 6 }} />
+            <Text style={[styles.backText, { color: hub.textPrimary }]}>Back</Text>
           </TouchableOpacity>
           <ThemeToggleButton />
         </View>
@@ -262,27 +251,25 @@ export default function AdminLoginScreen({ navigation }) {
           style={[
             styles.card,
             {
-              backgroundColor: colors.surface,
-              borderColor: cardBorder,
+              backgroundColor: hub.cardBg,
+              borderColor: hub.borderColor,
               marginTop: 40,
             },
           ]}
         >
-          <Text style={[styles.centerTitle, { color: colors.text }]}>
+          <Text style={[styles.centerTitle, { color: hub.textPrimary }]}>
             Backend Not Reachable
           </Text>
           {msg ? (
-            <Text style={[styles.centerText, { color: colors.textSecondary }]}>
+            <Text style={[styles.centerText, { color: hub.textSecondary }]}>
               {msg.text}
             </Text>
           ) : null}
           <TouchableOpacity
-            style={[styles.btn, { backgroundColor: colors.primary, marginTop: 18 }]}
+            style={[styles.btn, { backgroundColor: hub.ctaBg, marginTop: 18 }]}
             onPress={checkSetup}
           >
-            <Text style={[styles.btnText, { color: isDark ? "#0B1120" : "#FFFFFF" }]}>
-              Retry
-            </Text>
+            <Text style={[styles.btnText, { color: hub.ctaText }]}>Retry</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -290,17 +277,17 @@ export default function AdminLoginScreen({ navigation }) {
   }
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: hub.pageBg }]}>
       <View style={styles.topBar}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={[
             styles.backBtn,
-            { backgroundColor: colors.surface, borderColor: cardBorder },
+            { backgroundColor: hub.cardBg, borderColor: hub.borderColor },
           ]}
         >
-          <AppIcon name="arrow-left" size={16} color={colors.text} style={{ marginRight: 6 }} />
-          <Text style={[styles.backText, { color: colors.text }]}>Back</Text>
+          <AppIcon name="arrow-left" size={16} color={hub.textPrimary} style={{ marginRight: 6 }} />
+          <Text style={[styles.backText, { color: hub.textPrimary }]}>Back</Text>
         </TouchableOpacity>
         <ThemeToggleButton />
       </View>
@@ -314,17 +301,23 @@ export default function AdminLoginScreen({ navigation }) {
           style={[
             styles.card,
             {
-              backgroundColor: colors.surface,
-              borderColor: cardBorder,
-              shadowColor: colors.shadow,
+              backgroundColor: hub.cardBg,
+              borderColor: hub.borderColor,
             },
           ]}
         >
-          <Text style={[styles.title, { color: colors.text }]}>
-            {mode === "setup" ? "Create Owner Account" : "Owner Login"}
+          <View style={[styles.shieldBadge, { backgroundColor: hub.accentSoft, borderColor: hub.borderColor }]}>
+            <AppIcon name="user" size={24} color={hub.accentText} />
+          </View>
+
+          <Text style={[styles.kicker, { color: hub.accentText }]}>
+            STORE OWNER ACCESS
           </Text>
-          <Text style={[styles.sub, { color: colors.primary }]}>
-            Mobile Accessory Hub · Owner Only
+          <Text style={[styles.title, { color: hub.textPrimary }]}>
+            {mode === "setup" ? "Create Owner Account" : "Owner Sign In"}
+          </Text>
+          <Text style={[styles.sub, { color: hub.textSecondary }]}>
+            Mobile Accessory Hub · Executive Console
           </Text>
 
           {msg ? (
@@ -332,13 +325,13 @@ export default function AdminLoginScreen({ navigation }) {
               style={[
                 styles.msgBox,
                 msg.isError
-                  ? { backgroundColor: colors.dangerSoft, borderColor: colors.danger }
-                  : { backgroundColor: colors.badgeBg, borderColor: colors.primary },
+                  ? { backgroundColor: hub.dangerBg, borderColor: hub.dangerText }
+                  : { backgroundColor: hub.accentSoft, borderColor: hub.accent },
               ]}
             >
               <Text
                 style={{
-                  color: msg.isError ? colors.danger : colors.badgeText,
+                  color: msg.isError ? hub.dangerText : hub.accentText,
                   fontWeight: "600",
                   fontSize: 14,
                 }}
@@ -354,75 +347,75 @@ export default function AdminLoginScreen({ navigation }) {
                 style={[
                   styles.lockBox,
                   {
-                    backgroundColor: colors.surfaceAlt,
-                    borderColor: subCardBorder,
+                    backgroundColor: hub.accentSoft,
+                    borderColor: hub.borderColor,
                   },
                 ]}
               >
-                <Text style={[styles.lockTitle, { color: colors.primary }]}>
+                <Text style={[styles.lockTitle, { color: hub.accentText }]}>
                   One-Time Setup
                 </Text>
-                <Text style={[styles.lockText, { color: colors.textSecondary }]}>
+                <Text style={[styles.lockText, { color: hub.textSecondary }]}>
                   This owner account can be created only once. After creation, this setup is locked.
                 </Text>
               </View>
 
-              <Text style={[styles.label, { color: colors.textSecondary }]}>
+              <Text style={[styles.label, { color: hub.textSecondary }]}>
                 Primary Owner Email
               </Text>
               <TextInput
                 style={[
                   styles.input,
                   {
-                    backgroundColor: colors.inputBg,
-                    borderColor: subCardBorder,
-                    color: colors.text,
+                    backgroundColor: hub.inputBg,
+                    borderColor: hub.borderColor,
+                    color: hub.textPrimary,
                   },
                 ]}
                 placeholder="Primary Owner Email *"
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={hub.textSecondary}
                 value={setupEmail}
                 onChangeText={setSetupEmail}
                 autoCapitalize="none"
                 keyboardType="email-address"
               />
 
-              <Text style={[styles.label, { color: colors.textSecondary }]}>
+              <Text style={[styles.label, { color: hub.textSecondary }]}>
                 Recovery Email
               </Text>
               <TextInput
                 style={[
                   styles.input,
                   {
-                    backgroundColor: colors.inputBg,
-                    borderColor: subCardBorder,
-                    color: colors.text,
+                    backgroundColor: hub.inputBg,
+                    borderColor: hub.borderColor,
+                    color: hub.textPrimary,
                   },
                 ]}
                 placeholder="Recovery Email * (different Gmail)"
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={hub.textSecondary}
                 value={setupRecoveryEmail}
                 onChangeText={setSetupRecoveryEmail}
                 autoCapitalize="none"
                 keyboardType="email-address"
               />
 
-              <Text style={[styles.label, { color: colors.textSecondary }]}>
+              <Text style={[styles.label, { color: hub.textSecondary }]}>
                 Password
               </Text>
               <View
                 style={[
                   styles.passRow,
                   {
-                    backgroundColor: colors.inputBg,
-                    borderColor: subCardBorder,
+                    backgroundColor: hub.inputBg,
+                    borderColor: hub.borderColor,
                   },
                 ]}
               >
                 <TextInput
-                  style={[styles.passInput, { color: colors.text }]}
+                  style={[styles.passInput, { color: hub.textPrimary }]}
                   placeholder="Create Password *"
-                  placeholderTextColor={colors.textMuted}
+                  placeholderTextColor={hub.textSecondary}
                   secureTextEntry={!showSetupPass}
                   value={setupPassword}
                   onChangeText={setSetupPassword}
@@ -434,39 +427,39 @@ export default function AdminLoginScreen({ navigation }) {
                   <AppIcon
                     name={showSetupPass ? "eye-off" : "eye"}
                     size={19}
-                    color={colors.textMuted}
+                    color={hub.textSecondary}
                   />
                 </TouchableOpacity>
               </View>
 
-              <Text style={[styles.label, { color: colors.textSecondary }]}>
+              <Text style={[styles.label, { color: hub.textSecondary }]}>
                 Confirm Password
               </Text>
               <TextInput
                 style={[
                   styles.input,
                   {
-                    backgroundColor: colors.inputBg,
-                    borderColor: subCardBorder,
-                    color: colors.text,
+                    backgroundColor: hub.inputBg,
+                    borderColor: hub.borderColor,
+                    color: hub.textPrimary,
                   },
                 ]}
                 placeholder="Confirm Password *"
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={hub.textSecondary}
                 secureTextEntry={!showSetupPass}
                 value={setupConfirmPassword}
                 onChangeText={setSetupConfirmPassword}
               />
 
               <TouchableOpacity
-                style={[styles.btn, { backgroundColor: colors.primary }]}
+                style={[styles.btn, { backgroundColor: hub.ctaBg }]}
                 onPress={handleSetup}
                 disabled={loading}
               >
                 {loading ? (
-                  <ActivityIndicator color={isDark ? "#0B1120" : "#FFFFFF"} />
+                  <ActivityIndicator color={hub.ctaText} />
                 ) : (
-                  <Text style={[styles.btnText, { color: isDark ? "#0B1120" : "#FFFFFF" }]}>
+                  <Text style={[styles.btnText, { color: hub.ctaText }]}>
                     Create Owner Account
                   </Text>
                 )}
@@ -474,42 +467,42 @@ export default function AdminLoginScreen({ navigation }) {
             </>
           ) : (
             <>
-              <Text style={[styles.label, { color: colors.textSecondary }]}>
+              <Text style={[styles.label, { color: hub.textSecondary }]}>
                 Primary Owner Email
               </Text>
               <TextInput
                 style={[
                   styles.input,
                   {
-                    backgroundColor: colors.inputBg,
-                    borderColor: subCardBorder,
-                    color: colors.text,
+                    backgroundColor: hub.inputBg,
+                    borderColor: hub.borderColor,
+                    color: hub.textPrimary,
                   },
                 ]}
                 placeholder="Primary Owner Email"
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={hub.textSecondary}
                 value={email}
                 onChangeText={setEmail}
                 autoCapitalize="none"
                 keyboardType="email-address"
               />
 
-              <Text style={[styles.label, { color: colors.textSecondary }]}>
+              <Text style={[styles.label, { color: hub.textSecondary }]}>
                 Password
               </Text>
               <View
                 style={[
                   styles.passRow,
                   {
-                    backgroundColor: colors.inputBg,
-                    borderColor: subCardBorder,
+                    backgroundColor: hub.inputBg,
+                    borderColor: hub.borderColor,
                   },
                 ]}
               >
                 <TextInput
-                  style={[styles.passInput, { color: colors.text }]}
+                  style={[styles.passInput, { color: hub.textPrimary }]}
                   placeholder="Password"
-                  placeholderTextColor={colors.textMuted}
+                  placeholderTextColor={hub.textSecondary}
                   secureTextEntry={!showPass}
                   value={password}
                   onChangeText={setPassword}
@@ -522,21 +515,21 @@ export default function AdminLoginScreen({ navigation }) {
                   <AppIcon
                     name={showPass ? "eye-off" : "eye"}
                     size={19}
-                    color={colors.textMuted}
+                    color={hub.textSecondary}
                   />
                 </TouchableOpacity>
               </View>
 
               <TouchableOpacity
-                style={[styles.btn, { backgroundColor: colors.primary }]}
+                style={[styles.btn, { backgroundColor: hub.ctaBg }]}
                 onPress={handleLogin}
                 disabled={loading}
               >
                 {loading ? (
-                  <ActivityIndicator color={isDark ? "#0B1120" : "#FFFFFF"} />
+                  <ActivityIndicator color={hub.ctaText} />
                 ) : (
-                  <Text style={[styles.btnText, { color: isDark ? "#0B1120" : "#FFFFFF" }]}>
-                    Login
+                  <Text style={[styles.btnText, { color: hub.ctaText }]}>
+                    Access Dashboard →
                   </Text>
                 )}
               </TouchableOpacity>
@@ -548,7 +541,7 @@ export default function AdminLoginScreen({ navigation }) {
                     setShowForgotEmail(false);
                   }}
                 >
-                  <Text style={[styles.linkSmall, { color: colors.primary }]}>
+                  <Text style={[styles.linkSmall, { color: hub.accentText }]}>
                     Forgot Password?
                   </Text>
                 </TouchableOpacity>
@@ -558,7 +551,7 @@ export default function AdminLoginScreen({ navigation }) {
                     setShowForgotPass(false);
                   }}
                 >
-                  <Text style={[styles.linkSmall, { color: colors.primary }]}>
+                  <Text style={[styles.linkSmall, { color: hub.accentText }]}>
                     Forgot Email?
                   </Text>
                 </TouchableOpacity>
@@ -569,34 +562,34 @@ export default function AdminLoginScreen({ navigation }) {
                   style={[
                     styles.miniCard,
                     {
-                      backgroundColor: colors.surfaceAlt,
-                      borderColor: subCardBorder,
+                      backgroundColor: hub.surfaceTint,
+                      borderColor: hub.borderColor,
                     },
                   ]}
                 >
-                  <Text style={[styles.miniTitle, { color: colors.text }]}>
+                  <Text style={[styles.miniTitle, { color: hub.textPrimary }]}>
                     Reset Password via OTP
                   </Text>
                   <TextInput
                     style={[
                       styles.input,
                       {
-                        backgroundColor: colors.inputBg,
-                        borderColor: subCardBorder,
-                        color: colors.text,
+                        backgroundColor: hub.cardBg,
+                        borderColor: hub.borderColor,
+                        color: hub.textPrimary,
                       },
                     ]}
                     placeholder="Primary Owner Email"
-                    placeholderTextColor={colors.textMuted}
+                    placeholderTextColor={hub.textSecondary}
                     value={fpEmail}
                     onChangeText={setFpEmail}
                     autoCapitalize="none"
                   />
                   <TouchableOpacity
-                    style={[styles.smallBtn, { backgroundColor: colors.primary }]}
+                    style={[styles.smallBtn, { backgroundColor: hub.ctaBg }]}
                     onPress={handleRequestOtp}
                   >
-                    <Text style={[styles.btnText, { color: isDark ? "#0B1120" : "#FFFFFF" }]}>
+                    <Text style={[styles.btnText, { color: hub.ctaText }]}>
                       Send OTP to Primary Email
                     </Text>
                   </TouchableOpacity>
@@ -606,13 +599,13 @@ export default function AdminLoginScreen({ navigation }) {
                         style={[
                           styles.input,
                           {
-                            backgroundColor: colors.inputBg,
-                            borderColor: subCardBorder,
-                            color: colors.text,
+                            backgroundColor: hub.cardBg,
+                            borderColor: hub.borderColor,
+                            color: hub.textPrimary,
                           },
                         ]}
                         placeholder="6-Digit OTP"
-                        placeholderTextColor={colors.textMuted}
+                        placeholderTextColor={hub.textSecondary}
                         keyboardType="number-pad"
                         maxLength={6}
                         value={otp}
@@ -622,15 +615,15 @@ export default function AdminLoginScreen({ navigation }) {
                         style={[
                           styles.passRow,
                           {
-                            backgroundColor: colors.inputBg,
-                            borderColor: subCardBorder,
+                            backgroundColor: hub.cardBg,
+                            borderColor: hub.borderColor,
                           },
                         ]}
                       >
                         <TextInput
-                          style={[styles.passInput, { color: colors.text }]}
+                          style={[styles.passInput, { color: hub.textPrimary }]}
                           placeholder="New Password (min 4 chars)"
-                          placeholderTextColor={colors.textMuted}
+                          placeholderTextColor={hub.textSecondary}
                           secureTextEntry={!showNewPass}
                           value={newPass}
                           onChangeText={setNewPass}
@@ -642,15 +635,15 @@ export default function AdminLoginScreen({ navigation }) {
                           <AppIcon
                             name={showNewPass ? "eye-off" : "eye"}
                             size={19}
-                            color={colors.textMuted}
+                            color={hub.textSecondary}
                           />
                         </TouchableOpacity>
                       </View>
                       <TouchableOpacity
-                        style={[styles.smallBtn, { backgroundColor: colors.primary }]}
+                        style={[styles.smallBtn, { backgroundColor: hub.ctaBg }]}
                         onPress={handleResetPass}
                       >
-                        <Text style={[styles.btnText, { color: isDark ? "#0B1120" : "#FFFFFF" }]}>
+                        <Text style={[styles.btnText, { color: hub.ctaText }]}>
                           Reset Password
                         </Text>
                       </TouchableOpacity>
@@ -664,38 +657,38 @@ export default function AdminLoginScreen({ navigation }) {
                   style={[
                     styles.miniCard,
                     {
-                      backgroundColor: colors.surfaceAlt,
-                      borderColor: subCardBorder,
+                      backgroundColor: hub.surfaceTint,
+                      borderColor: hub.borderColor,
                     },
                   ]}
                 >
-                  <Text style={[styles.miniTitle, { color: colors.text }]}>
+                  <Text style={[styles.miniTitle, { color: hub.textPrimary }]}>
                     Recover Primary Email
                   </Text>
                   <TextInput
                     style={[
                       styles.input,
                       {
-                        backgroundColor: colors.inputBg,
-                        borderColor: subCardBorder,
-                        color: colors.text,
+                        backgroundColor: hub.cardBg,
+                        borderColor: hub.borderColor,
+                        color: hub.textPrimary,
                       },
                     ]}
                     placeholder="Recovery Email"
-                    placeholderTextColor={colors.textMuted}
+                    placeholderTextColor={hub.textSecondary}
                     value={feRecoveryEmail}
                     onChangeText={setFeRecoveryEmail}
                     autoCapitalize="none"
                   />
                   <TouchableOpacity
-                    style={[styles.smallBtn, { backgroundColor: colors.primary }]}
+                    style={[styles.smallBtn, { backgroundColor: hub.ctaBg }]}
                     onPress={handleForgotEmail}
                   >
-                    <Text style={[styles.btnText, { color: isDark ? "#0B1120" : "#FFFFFF" }]}>
+                    <Text style={[styles.btnText, { color: hub.ctaText }]}>
                       Send Primary Email to Recovery Email
                     </Text>
                   </TouchableOpacity>
-                  <Text style={[styles.hintText, { color: colors.textSecondary }]}>
+                  <Text style={[styles.hintText, { color: hub.textSecondary }]}>
                     We will email your Primary Owner Email to this Recovery Email.
                   </Text>
                 </View>
@@ -709,9 +702,7 @@ export default function AdminLoginScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-  },
+  safe: { flex: 1 },
   topBar: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -725,24 +716,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.pill,
+    borderWidth: 1,
   },
-  backText: {
-    fontSize: 14,
-    fontWeight: "600",
-  },
+  backText: { fontSize: 14, fontWeight: "600" },
   center: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
   },
-  centerTitle: {
-    fontSize: 22,
-    fontWeight: "700",
-    textAlign: "center",
-  },
+  centerTitle: { fontSize: 22, fontWeight: "800", textAlign: "center" },
   centerText: {
     fontSize: 15,
     marginTop: 10,
@@ -758,116 +742,103 @@ const styles = StyleSheet.create({
     maxWidth: 440,
     width: "100%",
     alignSelf: "center",
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     padding: 28,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 3,
+    shadowOpacity: 0.04,
+    shadowRadius: 10,
+    elevation: 2,
   },
-  title: {
-    fontSize: 25,
-    fontWeight: "700",
+  shieldBadge: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    borderWidth: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    alignSelf: "center",
+    marginBottom: 12,
   },
+  kicker: {
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 1.2,
+    textAlign: "center",
+    marginBottom: 4,
+  },
+  title: { fontSize: 24, fontWeight: "800", textAlign: "center" },
   sub: {
     fontSize: 14,
     marginTop: 6,
     marginBottom: 22,
-    fontWeight: "600",
+    fontWeight: "500",
+    textAlign: "center",
   },
-  label: {
-    fontSize: 14,
-    fontWeight: "600",
-    marginBottom: 6,
-  },
+  label: { fontSize: 13, fontWeight: "700", marginBottom: 6 },
   msgBox: {
     padding: 12,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     marginBottom: 16,
     borderWidth: 1,
   },
   lockBox: {
-    borderWidth: 1.5,
-    borderRadius: 10,
+    borderWidth: 1,
+    borderRadius: HUB_THEME.radii.input,
     padding: 14,
     marginBottom: 18,
   },
-  lockTitle: {
-    fontWeight: "700",
-    fontSize: 15,
-  },
-  lockText: {
-    marginTop: 4,
-    lineHeight: 21,
-    fontSize: 14,
-  },
+  lockTitle: { fontWeight: "800", fontSize: 14 },
+  lockText: { marginTop: 4, lineHeight: 20, fontSize: 13 },
   input: {
-    borderWidth: 1.5,
-    borderRadius: 10,
+    borderWidth: 1,
+    borderRadius: HUB_THEME.radii.input,
     paddingHorizontal: 14,
     paddingVertical: 13,
     marginBottom: 14,
-    fontSize: 16,
+    fontSize: 15,
     outlineStyle: "none",
   },
   passRow: {
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 1.5,
-    borderRadius: 10,
+    borderWidth: 1,
+    borderRadius: HUB_THEME.radii.input,
     marginBottom: 14,
   },
   passInput: {
     flex: 1,
     paddingHorizontal: 14,
     paddingVertical: 13,
-    fontSize: 16,
+    fontSize: 15,
     outlineStyle: "none",
   },
-  eyeBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
+  eyeBtn: { paddingHorizontal: 14, paddingVertical: 10 },
   btn: {
     paddingVertical: 15,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
     marginTop: 6,
   },
   smallBtn: {
     paddingVertical: 13,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
     marginTop: 6,
   },
-  btnText: {
-    fontSize: 16,
-    fontWeight: "700",
-  },
+  btnText: { fontSize: 15, fontWeight: "700", letterSpacing: 0.3 },
   forgotRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     marginTop: 18,
   },
-  linkSmall: {
-    fontWeight: "600",
-    fontSize: 15,
-  },
+  linkSmall: { fontWeight: "700", fontSize: 14 },
   miniCard: {
-    borderWidth: 1.5,
-    borderRadius: 12,
+    borderWidth: 1,
+    borderRadius: HUB_THEME.radii.card,
     padding: 16,
     marginTop: 18,
   },
-  miniTitle: {
-    fontWeight: "700",
-    fontSize: 16,
-    marginBottom: 12,
-  },
-  hintText: {
-    fontSize: 13,
-    marginTop: 10,
-    lineHeight: 19,
-  },
+  miniTitle: { fontWeight: "800", fontSize: 15, marginBottom: 12 },
+  hintText: { fontSize: 13, marginTop: 10, lineHeight: 19 },
 });

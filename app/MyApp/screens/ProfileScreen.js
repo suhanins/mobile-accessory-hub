@@ -12,10 +12,11 @@ import {
 import { BACKEND_URL } from "../src/api/config";
 import AppIcon from "../src/components/AppIcon";
 import { ThemeToggleButton, useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 export default function ProfileScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
-  const cardBorder = isDark ? "#0284C7" : colors.border;
+  const hub = getHubTokens(colors, isDark);
 
   const [user, setUser] = useState(null);
   const [details, setDetails] = useState(null);
@@ -57,8 +58,8 @@ export default function ProfileScreen({ navigation }) {
 
   if (loading) {
     return (
-      <View style={[styles.center, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
+      <View style={[styles.center, { backgroundColor: hub.pageBg }]}>
+        <ActivityIndicator size="large" color={hub.ctaBg} />
       </View>
     );
   }
@@ -66,22 +67,22 @@ export default function ProfileScreen({ navigation }) {
   const display = details || user;
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: hub.pageBg }]}>
       <View style={styles.topBar}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={[
             styles.backBtn,
-            { backgroundColor: colors.surface, borderColor: cardBorder },
+            { backgroundColor: hub.cardBg, borderColor: hub.borderColor },
           ]}
         >
           <AppIcon
             name="arrow-left"
             size={15}
-            color={colors.text}
+            color={hub.textPrimary}
             style={{ marginRight: 6 }}
           />
-          <Text style={[styles.backText, { color: colors.text }]}>Back</Text>
+          <Text style={[styles.backText, { color: hub.textPrimary }]}>Back</Text>
         </TouchableOpacity>
         <ThemeToggleButton />
       </View>
@@ -90,62 +91,68 @@ export default function ProfileScreen({ navigation }) {
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContent}
       >
-        <Text style={[styles.title, { color: colors.text }]}>My Profile</Text>
+        <View style={styles.titleRow}>
+          <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+          <Text style={[styles.titleKicker, { color: hub.accentText }]}>
+            ACCOUNT
+          </Text>
+        </View>
+        <Text style={[styles.title, { color: hub.textPrimary }]}>My Profile</Text>
 
         {/* CUSTOMER DETAILS */}
         <View
           style={[
             styles.card,
-            { backgroundColor: colors.surface, borderColor: cardBorder },
+            { backgroundColor: hub.cardBg, borderColor: hub.borderColor },
           ]}
         >
-          <Text style={[styles.section, { color: colors.primary }]}>
+          <Text style={[styles.section, { color: hub.accentText }]}>
             Customer Details
           </Text>
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Customer Name
           </Text>
-          <Text style={[styles.value, { color: colors.text }]}>
+          <Text style={[styles.value, { color: hub.textPrimary }]}>
             {display?.name || "-"}
           </Text>
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Shop Name
           </Text>
-          <Text style={[styles.value, { color: colors.text }]}>
+          <Text style={[styles.value, { color: hub.textPrimary }]}>
             {display?.shopName || "-"}
           </Text>
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Phone Number
           </Text>
-          <Text style={[styles.value, { color: colors.text }]}>
+          <Text style={[styles.value, { color: hub.textPrimary }]}>
             {display?.phone || "-"}
           </Text>
 
           {display?.alternatePhone ? (
             <>
-              <Text style={[styles.label, { color: colors.textSecondary }]}>
+              <Text style={[styles.label, { color: hub.textSecondary }]}>
                 Alternate Phone
               </Text>
-              <Text style={[styles.value, { color: colors.text }]}>
+              <Text style={[styles.value, { color: hub.textPrimary }]}>
                 {display.alternatePhone}
               </Text>
             </>
           ) : null}
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             Email Address
           </Text>
-          <Text style={[styles.value, { color: colors.text }]}>
+          <Text style={[styles.value, { color: hub.textPrimary }]}>
             {display?.email || "-"}
           </Text>
 
-          <Text style={[styles.label, { color: colors.textSecondary }]}>
+          <Text style={[styles.label, { color: hub.textSecondary }]}>
             GST Number
           </Text>
-          <Text style={[styles.value, { color: colors.text }]}>
+          <Text style={[styles.value, { color: hub.textPrimary }]}>
             {display?.gstNumber || "-"}
           </Text>
         </View>
@@ -154,23 +161,23 @@ export default function ProfileScreen({ navigation }) {
         <View
           style={[
             styles.card,
-            { backgroundColor: colors.surface, borderColor: cardBorder },
+            { backgroundColor: hub.cardBg, borderColor: hub.borderColor },
           ]}
         >
-          <Text style={[styles.section, { color: colors.primary }]}>
+          <Text style={[styles.section, { color: hub.accentText }]}>
             Shop Address
           </Text>
           {display?.address ? (
             <>
-              <Text style={[styles.value, { color: colors.text }]}>
+              <Text style={[styles.value, { color: hub.textPrimary }]}>
                 {display.address.line1}
               </Text>
               {display.address.line2 ? (
-                <Text style={[styles.value, { color: colors.text }]}>
+                <Text style={[styles.value, { color: hub.textPrimary }]}>
                   {display.address.line2}
                 </Text>
               ) : null}
-              <Text style={[styles.value, { color: colors.text }]}>
+              <Text style={[styles.value, { color: hub.textPrimary }]}>
                 {[
                   display.address.city,
                   display.address.state,
@@ -181,13 +188,13 @@ export default function ProfileScreen({ navigation }) {
               </Text>
             </>
           ) : (
-            <Text style={{ color: colors.textSecondary, fontSize: 15 }}>
+            <Text style={{ color: hub.textSecondary, fontSize: 15 }}>
               No address found
             </Text>
           )}
         </View>
 
-        <Text style={[styles.noteText, { color: colors.textSecondary }]}>
+        <Text style={[styles.noteText, { color: hub.textSecondary }]}>
           To update details, please contact shop owner.
         </Text>
 
@@ -197,13 +204,13 @@ export default function ProfileScreen({ navigation }) {
           style={[
             styles.logoutBtn,
             {
-              backgroundColor: colors.dangerSoft,
-              borderColor: colors.danger,
+              backgroundColor: hub.dangerBg,
+              borderColor: hub.dangerText,
             },
           ]}
           onPress={handleLogout}
         >
-          <Text style={[styles.logoutText, { color: colors.danger }]}>
+          <Text style={[styles.logoutText, { color: hub.dangerText }]}>
             Logout
           </Text>
         </TouchableOpacity>
@@ -227,8 +234,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 20,
-    borderWidth: 1.2,
+    borderRadius: HUB_THEME.radii.pill,
+    borderWidth: 1,
   },
   backText: { fontSize: 14, fontWeight: "600" },
   center: {
@@ -242,20 +249,36 @@ const styles = StyleSheet.create({
     width: "100%",
     alignSelf: "center",
   },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 4,
+  },
+  roseBar: {
+    width: 4,
+    height: 14,
+    borderRadius: 2,
+  },
+  titleKicker: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
   title: {
     fontSize: 24,
-    fontWeight: "700",
+    fontWeight: "800",
     marginBottom: 16,
   },
   card: {
     padding: 18,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.card,
+    borderWidth: 1,
     marginBottom: 16,
   },
   section: {
-    fontWeight: "700",
-    fontSize: 17,
+    fontWeight: "800",
+    fontSize: 16,
     marginBottom: 8,
   },
   label: { fontSize: 13, marginTop: 10 },
@@ -267,8 +290,8 @@ const styles = StyleSheet.create({
   },
   logoutBtn: {
     paddingVertical: 15,
-    borderRadius: 12,
-    borderWidth: 1.5,
+    borderRadius: HUB_THEME.radii.input,
+    borderWidth: 1,
     alignItems: "center",
     marginTop: 20,
     marginBottom: 40,

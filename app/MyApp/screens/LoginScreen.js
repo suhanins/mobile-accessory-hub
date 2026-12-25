@@ -16,9 +16,12 @@ import {
 import { BACKEND_URL } from "../src/api/config";
 import AppIcon from "../src/components/AppIcon";
 import { ThemeToggleButton, useAppTheme } from "../src/context/ThemeContext";
+import { getHubTokens, HUB_THEME } from "../theme/hubTheme";
 
 export default function LoginScreen({ navigation }) {
   const { colors, isDark } = useAppTheme();
+  const hub = getHubTokens(colors, isDark);
+
   const [identifier, setIdentifier] = useState("");
   const [pin, setPin] = useState("");
   const [showPin, setShowPin] = useState(false);
@@ -90,17 +93,22 @@ export default function LoginScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: hub.pageBg }]}>
       <View style={styles.topBar}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
           style={[
             styles.backBtn,
-            { backgroundColor: colors.surface, borderColor: colors.border },
+            { backgroundColor: hub.cardBg, borderColor: hub.borderColor },
           ]}
         >
-          <AppIcon name="arrow-left" size={15} color={colors.text} style={{ marginRight: 6 }} />
-          <Text style={[styles.backText, { color: colors.text }]}>Back</Text>
+          <AppIcon
+            name="arrow-left"
+            size={15}
+            color={hub.textPrimary}
+            style={{ marginRight: 6 }}
+          />
+          <Text style={[styles.backText, { color: hub.textPrimary }]}>Back</Text>
         </TouchableOpacity>
         <ThemeToggleButton />
       </View>
@@ -117,8 +125,8 @@ export default function LoginScreen({ navigation }) {
             style={[
               styles.card,
               {
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
+                backgroundColor: hub.cardBg,
+                borderColor: hub.borderColor,
                 shadowColor: colors.shadow,
               },
             ]}
@@ -127,61 +135,78 @@ export default function LoginScreen({ navigation }) {
               style={[
                 styles.iconBadge,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: colors.border,
+                  backgroundColor: hub.accentSoft,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <AppIcon name="user-check" size={22} color={colors.primary} />
+              <AppIcon name="user-check" size={22} color={hub.accentText} />
             </View>
 
-            <Text style={[styles.title, { color: colors.text }]}>
-              Customer 
+            <View style={styles.kickerRow}>
+              <View style={[styles.roseBar, { backgroundColor: hub.accent }]} />
+              <Text style={[styles.kicker, { color: hub.accentText }]}>
+                CUSTOMER PORTAL
+              </Text>
+            </View>
+
+            <Text style={[styles.title, { color: hub.textPrimary }]}>
+              Customer Login
             </Text>
-            <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+            <Text style={[styles.subtitle, { color: hub.textSecondary }]}>
               Sign in using your registered Phone or Name and 4-digit PIN
             </Text>
 
-            <Text style={[styles.label, { color: colors.textSecondary }]}>
+            <Text style={[styles.label, { color: hub.textSecondary }]}>
               PHONE NUMBER OR CUSTOMER NAME
             </Text>
             <View
               style={[
                 styles.inputBox,
                 {
-                  backgroundColor: colors.inputBg,
-                  borderColor: colors.border,
+                  backgroundColor: hub.inputBg,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <AppIcon name="phone" size={16} color={colors.textMuted} style={{ marginRight: 10 }} />
+              <AppIcon
+                name="phone"
+                size={16}
+                color={hub.accentText}
+                style={{ marginRight: 10 }}
+              />
               <TextInput
-                style={[styles.inputField, { color: colors.text }]}
+                style={[styles.inputField, { color: hub.textPrimary }]}
                 placeholder="e.g. 9686064550 or Store Name"
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={hub.textSecondary}
                 value={identifier}
                 onChangeText={setIdentifier}
                 autoCapitalize="none"
               />
             </View>
 
-            <Text style={[styles.label, { color: colors.textSecondary }]}>
+            <Text style={[styles.label, { color: hub.textSecondary }]}>
               4-DIGIT SECURITY PIN
             </Text>
             <View
               style={[
                 styles.inputBox,
                 {
-                  backgroundColor: colors.inputBg,
-                  borderColor: colors.border,
+                  backgroundColor: hub.inputBg,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <AppIcon name="lock" size={16} color={colors.textMuted} style={{ marginRight: 10 }} />
+              <AppIcon
+                name="lock"
+                size={16}
+                color={hub.accentText}
+                style={{ marginRight: 10 }}
+              />
               <TextInput
-                style={[styles.pinInput, { color: colors.text }]}
+                style={[styles.pinInput, { color: hub.textPrimary }]}
                 placeholder="••••"
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={hub.textSecondary}
                 keyboardType="number-pad"
                 secureTextEntry={!showPin}
                 maxLength={4}
@@ -196,7 +221,7 @@ export default function LoginScreen({ navigation }) {
                 <AppIcon
                   name={showPin ? "eye-off" : "eye"}
                   size={18}
-                  color={colors.textMuted}
+                  color={hub.textSecondary}
                 />
               </TouchableOpacity>
             </View>
@@ -206,12 +231,12 @@ export default function LoginScreen({ navigation }) {
                 style={[
                   styles.errorBox,
                   {
-                    backgroundColor: colors.dangerSoft,
-                    borderColor: colors.danger,
+                    backgroundColor: hub.dangerBg,
+                    borderColor: hub.dangerText,
                   },
                 ]}
               >
-                <Text style={[styles.errorMsg, { color: colors.danger }]}>
+                <Text style={[styles.errorMsg, { color: hub.dangerText }]}>
                   {debugMsg}
                 </Text>
               </View>
@@ -219,19 +244,14 @@ export default function LoginScreen({ navigation }) {
 
             <TouchableOpacity
               activeOpacity={0.85}
-              style={[styles.button, { backgroundColor: colors.primary }]}
+              style={[styles.button, { backgroundColor: hub.ctaBg }]}
               onPress={handleLogin}
               disabled={loading}
             >
               {loading ? (
-                <ActivityIndicator color={isDark ? "#0B1120" : "#FFFFFF"} />
+                <ActivityIndicator color={hub.ctaText} />
               ) : (
-                <Text
-                  style={[
-                    styles.buttonText,
-                    { color: isDark ? "#0B1120" : "#FFFFFF" },
-                  ]}
-                >
+                <Text style={[styles.buttonText, { color: hub.ctaText }]}>
                   Continue to Catalog
                 </Text>
               )}
@@ -241,15 +261,15 @@ export default function LoginScreen({ navigation }) {
               style={[
                 styles.infoNote,
                 {
-                  backgroundColor: colors.surfaceAlt,
-                  borderColor: colors.border,
+                  backgroundColor: hub.surfaceTint,
+                  borderColor: hub.borderColor,
                 },
               ]}
             >
-              <Text style={[styles.hint, { color: colors.text }]}>
+              <Text style={[styles.hint, { color: hub.textPrimary }]}>
                 Need an account?
               </Text>
-              <Text style={[styles.hintSmall, { color: colors.textSecondary }]}>
+              <Text style={[styles.hintSmall, { color: hub.textSecondary }]}>
                 Contact the shop owner to register your business. Your 4-digit PIN
                 will be sent directly to your registered Gmail.
               </Text>
@@ -277,7 +297,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 20,
+    borderRadius: HUB_THEME.radii.pill,
     borderWidth: 1,
   },
   backText: {
@@ -293,27 +313,44 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     width: "100%",
     alignSelf: "center",
-    borderRadius: 16,
+    borderRadius: HUB_THEME.radii.card + 6,
     borderWidth: 1,
     padding: 28,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.05,
+    shadowRadius: 14,
     elevation: 3,
   },
   iconBadge: {
     width: 50,
     height: 50,
-    borderRadius: 13,
+    borderRadius: 25,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
     alignSelf: "center",
-    marginBottom: 16,
+    marginBottom: 14,
+  },
+  kickerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    marginBottom: 4,
+  },
+  roseBar: {
+    width: 4,
+    height: 12,
+    borderRadius: 2,
+  },
+  kicker: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
   },
   title: {
     fontSize: 22,
-    fontWeight: "700",
+    fontWeight: "800",
     textAlign: "center",
     letterSpacing: -0.4,
   },
@@ -334,7 +371,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     paddingHorizontal: 14,
     marginBottom: 16,
   },
@@ -357,7 +394,7 @@ const styles = StyleSheet.create({
   },
   errorBox: {
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     padding: 10,
     marginBottom: 14,
   },
@@ -368,7 +405,7 @@ const styles = StyleSheet.create({
   },
   button: {
     paddingVertical: 14,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.input,
     alignItems: "center",
     marginTop: 4,
   },
@@ -380,13 +417,13 @@ const styles = StyleSheet.create({
   infoNote: {
     marginTop: 22,
     padding: 14,
-    borderRadius: 10,
+    borderRadius: HUB_THEME.radii.card,
     borderWidth: 1,
   },
   hint: {
     textAlign: "center",
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "700",
   },
   hintSmall: {
     textAlign: "center",
