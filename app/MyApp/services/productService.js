@@ -28,14 +28,14 @@ export const productService = {
       url += `?` + params.join(`&`);
     }
 
-    const response = await axios.get(url, { timeout: 8000 });
+    const response = await axios.get(url, { timeout: 60000 });
     return Array.isArray(response.data) ? response.data : [];
   },
 
   // 2. Get single product by ID
   getProductById: async (productId) => {
     const url = `${API_BASE_URL}${API_ENDPOINTS.productDetail.replace(':id', productId)}`;
-    const response = await axios.get(url, { timeout: 8000 });
+    const response = await axios.get(url, { timeout: 60000 });
     return response.data;
   },
 
@@ -43,7 +43,7 @@ export const productService = {
   getRelatedProducts: async (productId) => {
     try {
       const url = `${API_BASE_URL}${API_ENDPOINTS.relatedProducts.replace(':id', productId)}`;
-      const response = await axios.get(url, { timeout: 8000 });
+      const response = await axios.get(url, { timeout: 60000 });
       return Array.isArray(response.data) ? response.data : [];
     } catch (e) {
       return [];
@@ -53,13 +53,13 @@ export const productService = {
   // 4. Search products live from DB
   searchProducts: async (query) => {
     const url = `${API_BASE_URL}${API_ENDPOINTS.search}?q=${encodeURIComponent(query || '')}`;
-    const response = await axios.get(url, { timeout: 8000 });
+    const response = await axios.get(url, { timeout: 60000 });
     return Array.isArray(response.data) ? response.data : [];
   },
 
   // 5. Get live categories from DB
   getCategories: async () => {
-    const response = await axios.get(`${API_BASE_URL}${API_ENDPOINTS.categoriesAll}`, { timeout: 8000 });
+    const response = await axios.get(`${API_BASE_URL}${API_ENDPOINTS.categoriesAll}`, { timeout: 60000 });
     return Array.isArray(response.data) ? response.data : [];
   },
 
@@ -68,7 +68,7 @@ export const productService = {
     const response = await axios.post(
       `${API_BASE_URL}${API_ENDPOINTS.categories}`,
       { name, icon },
-      { timeout: 8000 }
+      { timeout: 60000 }
     );
     return response.data;
   },
@@ -76,7 +76,7 @@ export const productService = {
   // 7. Delete a category (Admin)
   deleteCategory: async (id) => {
     const response = await axios.delete(`${API_BASE_URL}${API_ENDPOINTS.categories}/${id}`, {
-      timeout: 8000,
+      timeout: 60000,
     });
     return response.data;
   },
@@ -126,26 +126,26 @@ export const productService = {
     const response = await axios.post(
       `${API_BASE_URL}${API_ENDPOINTS.uploads}`,
       { base64: base64Data, fileName },
-      { timeout: 20000 }
+      { timeout: 60000 }
     );
     return response.data.imageUrl; // returns "/api/products/uploads/img_xxxx.jpg"
   },
 
   // 9. Create Product (Admin)
   createProduct: async (data) => {
-    const res = await axios.post(`${API_BASE_URL}${API_ENDPOINTS.products}`, data, { timeout: 8000 });
+    const res = await axios.post(`${API_BASE_URL}${API_ENDPOINTS.products}`, data, { timeout: 60000 });
     return res.data;
   },
 
   // 10. Update Product (Admin)
   updateProduct: async (id, data) => {
-    const res = await axios.put(`${API_BASE_URL}${API_ENDPOINTS.products}/${id}`, data, { timeout: 8000 });
+    const res = await axios.put(`${API_BASE_URL}${API_ENDPOINTS.products}/${id}`, data, { timeout: 60000 });
     return res.data;
   },
 
   // 11. Delete Product (Admin)
   deleteProduct: async (id) => {
-    const res = await axios.delete(`${API_BASE_URL}${API_ENDPOINTS.products}/${id}`, { timeout: 8000 });
+    const res = await axios.delete(`${API_BASE_URL}${API_ENDPOINTS.products}/${id}`, { timeout: 60000 });
     return res.data;
   },
 

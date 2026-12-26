@@ -2,55 +2,57 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { TouchableOpacity, Text, StyleSheet } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import AppIcon from "../components/AppIcon";
-import { getHubTokens, HUB_THEME } from "../../theme/hubTheme";
+import { HUB_THEME } from "../../theme/hubTheme";
 
-// Light Mode: Refined Slate-Ivory & Deep Forest Emerald
 export const LIGHT_COLORS = {
   mode: "light",
-  background: "#EEF2F6",
+  background: "#FFFFFF",
   surface: "#FFFFFF",
-  surfaceAlt: "#F8FAFC",
-  primary: "#047857",
-  primarySoft: "#D1FAE5",
-  accent: "#0F766E",
-  text: "#0F172A",
-  textSecondary: "#334155",
-  textMuted: "#64748B",
-  border: "#CBD5E1",
+  surfaceAlt: "#FFF0F6",
+  primary: "#E80071",
+  primarySoft: "#FFE4F0",
+  accent: "#C2005B",
+  text: "#111111",
+  textSecondary: "#4A4A4A",
+  textMuted: "#666666",
+  border: "#E5E5E5",
   headerBg: "#FFFFFF",
-  headerText: "#0F172A",
-  badgeBg: "#DCFCE7",
-  badgeText: "#166534",
-  danger: "#DC2626",
-  dangerSoft: "#FEF2F2",
-  warning: "#D97706",
-  warningSoft: "#FFFBEB",
-  inputBg: "#F8FAFC",
-  shadow: "#0F172A",
+  headerText: "#111111",
+  tabBg: "#111111",
+  tabText: "#FFFFFF",
+  badgeBg: "#FFE4F0",
+  badgeText: "#C2005B",
+  danger: "#B0003A",
+  dangerSoft: "#FFE4EC",
+  warning: "#B45309",
+  warningSoft: "#FEF3C7",
+  inputBg: "#F7F7F7",
+  shadow: "#111111",
 };
 
-// Dark Mode: Obsidian & Electric Cyan
 export const DARK_COLORS = {
   mode: "dark",
-  background: "#0B1120",
-  surface: "#151F32",
-  surfaceAlt: "#1E293B",
-  primary: "#06B6D4",
-  primarySoft: "#164E63",
-  accent: "#6366F1",
-  text: "#F8FAFC",
-  textSecondary: "#CBD5E1",
-  textMuted: "#64748B",
-  border: "#263349",
-  headerBg: "#0F172A",
-  headerText: "#F8FAFC",
-  badgeBg: "#064E3B",
-  badgeText: "#34D399",
-  danger: "#F87171",
-  dangerSoft: "#450A0A",
+  background: "#000000",
+  surface: "#141414",
+  surfaceAlt: "#1F1F1F",
+  primary: "#FF3B9A",
+  primarySoft: "#3B0A22",
+  accent: "#E80071",
+  text: "#FFFFFF",
+  textSecondary: "#E0E0E0",
+  textMuted: "#A3A3A3",
+  border: "#3A3A3A",
+  headerBg: "#0A0A0A",
+  headerText: "#FFFFFF",
+  tabBg: "#141414",
+  tabText: "#FFFFFF",
+  badgeBg: "#3B0A22",
+  badgeText: "#FF70B5",
+  danger: "#FF6B8A",
+  dangerSoft: "#3D0E1B",
   warning: "#FBBF24",
-  warningSoft: "#451A03",
-  inputBg: "#1E293B",
+  warningSoft: "#3B2600",
+  inputBg: "#1F1F1F",
   shadow: "#000000",
 };
 
@@ -90,7 +92,6 @@ export function useAppTheme() {
 
 export function ThemeToggleButton({ style }) {
   const { isDark, colors, toggleTheme } = useAppTheme();
-  const hub = getHubTokens(colors, isDark);
 
   return (
     <TouchableOpacity
@@ -99,8 +100,8 @@ export function ThemeToggleButton({ style }) {
       style={[
         styles.toggleBtn,
         {
-          backgroundColor: hub.cardBg,
-          borderColor: hub.borderColor,
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
         },
         style,
       ]}
@@ -108,10 +109,10 @@ export function ThemeToggleButton({ style }) {
       <AppIcon
         name={isDark ? "sun" : "moon"}
         size={14}
-        color={hub.accentText}
+        color={colors.primary}
         style={{ marginRight: 6 }}
       />
-      <Text style={[styles.toggleText, { color: hub.textPrimary }]}>
+      <Text style={[styles.toggleText, { color: colors.text }]}>
         {isDark ? "Light" : "Dark"}
       </Text>
     </TouchableOpacity>

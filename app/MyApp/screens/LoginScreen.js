@@ -177,7 +177,7 @@ export default function LoginScreen({ navigation }) {
               />
               <TextInput
                 style={[styles.inputField, { color: hub.textPrimary }]}
-                placeholder="e.g. 9686064550 or Store Name"
+                placeholder=""
                 placeholderTextColor={hub.textSecondary}
                 value={identifier}
                 onChangeText={setIdentifier}

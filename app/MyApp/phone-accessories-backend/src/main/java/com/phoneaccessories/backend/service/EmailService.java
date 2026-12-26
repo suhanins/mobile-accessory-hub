@@ -1,58 +1,56 @@
 package com.phoneaccessories.backend.service;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.*;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
-import java.util.List;
-import java.util.Map;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 
 @Service
 public class EmailService {
 
-    @Value("${BREVO_API_KEY:}")
-    private String brevoApiKey;
+    private static final String SCRIPT_URL =
+        "https://script.google.com/macros/s/AKfycbwehxuhrPW7ETBmMZkyPBPx5Xl0DJDJhpMJtnveDWfjbWSd3_e4SCiWbCW7eZhwBH15pA/exec";
 
-    @Value("${MAIL_USERNAME:mobileaccessoryhub15@gmail.com}")
-    private String senderEmail;
-
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final HttpClient httpClient = HttpClient.newBuilder()
+        .followRedirects(HttpClient.Redirect.NORMAL)
+        .build();
 
     public void sendPinEmail(String toEmail, String name, String shopName, String pin, String phone) {
-        if (brevoApiKey == null || brevoApiKey.isBlank()) {
-            System.err.println("Email failed for " + toEmail + ": BREVO_API_KEY is missing");
-            return;
-        }
-
         try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.set("api-key", brevoApiKey.trim());
-
             String message = "Hello " + (name != null ? name : "Customer")
                 + (shopName != null && !shopName.isBlank() ? " (" + shopName + ")" : "")
                 + ",\nYour account is ready.\nPhone: " + phone
                 + "\nLogin PIN: " + pin;
 
-            Map<String, Object> body = Map.of(
-                "sender", Map.of("name", "Mobile Accessory Hub", "email", senderEmail),
-                "to", List.of(Map.of("email", toEmail)),
-                "subject", "Welcome to Mobile Accessory Hub - Your Login PIN",
-                "textContent", message
+            String subject = "Welcome to Mobile Accessory Hub - Your Login PIN";
+
+            String json = String.format(
+                "{\"to\":\"%s\",\"subject\":\"%s\",\"body\":\"%s\"}",
+                escapeJson(toEmail),
+                escapeJson(subject),
+                escapeJson(message)
             );
 
-            HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
-            ResponseEntity<String> response = restTemplate.postForEntity(
-                "https://api.brevo.com/v3/smtp/email",
-                request,
-                String.class
-            );
+            HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(SCRIPT_URL))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
 
-            System.out.println("Email sent successfully to " + toEmail + " (status " + response.getStatusCode() + ")");
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            System.out.println("Email sent via Google Script to " + toEmail + " (status " + response.statusCode() + "): " + response.body());
         } catch (Exception e) {
             System.err.println("Email failed for " + toEmail + ": " + e.getMessage());
         }
     }
-}
 
+    private String escapeJson(String text) {
+        if (text == null) return "";
+        return text.replace("\\", "\\\\")
+                   .replace("\"", "\\\"")
+                   .replace("\n", "\\n")
+                   .replace("\r", "\\r");
+    }
+}
