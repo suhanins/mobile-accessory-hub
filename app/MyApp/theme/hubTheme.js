@@ -1,4 +1,4 @@
-export const HUB_THEME = {
+﻿export const HUB_THEME = {
   palette: {
     black: "#111111",
     tabBg: "#111111",
@@ -27,7 +27,26 @@ export const HUB_THEME = {
 export function getHubTokens(colors, isDark) {
   const p = HUB_THEME.palette;
   const safeColors = colors || {};
-  void isDark;
+  if (isDark) {
+    return {
+      pageBg: safeColors.background || "#000000",
+      cardBg: safeColors.surface || "#141414",
+      surfaceTint: safeColors.surfaceAlt || "#1F141A",
+      inputBg: "#1C1C1E",
+      borderColor: safeColors.border || "#2C2C2E",
+      textPrimary: safeColors.text || "#FFFFFF",
+      textSecondary: safeColors.textMuted || "#B8B8C2",
+      accent: safeColors.primary || p.pink,
+      accentSoft: "#2A1220",
+      accentText: "#FF66B2",
+      tabBg: "#111111",
+      tabText: "#FFFFFF",
+      ctaBg: safeColors.primary || p.pink,
+      ctaText: "#FFFFFF",
+      dangerBg: safeColors.dangerSoft || "#3A111D",
+      dangerText: safeColors.danger || "#FF6B8B",
+    };
+  }
   return {
     pageBg: p.pageBg,
     cardBg: p.cardBg,
